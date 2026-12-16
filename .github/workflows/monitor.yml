@@ -1,0 +1,28 @@
+name: monitor
+
+# Confere a cada 30 minutos se o site responde. Se falhar, o GitHub avisa por e-mail
+# quem é dono do repositório (aviso de "workflow falhou").
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+jobs:
+  no-ar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Página inicial
+        run: curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/
+      - name: Fontes
+        run: curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/fontes/courier-prime-regular.woff2
+      - name: Página inicial com conteúdo (não só status 200)
+        run: curl --fail --silent --max-time 20 https://caramujo.blog/ | grep -q "<h1"
+      - name: Blog e texto (banco de dados respondendo)
+        run: |
+          curl --fail --silent --max-time 20 https://rastro.caramujo.blog/ | grep -q "Rastro do Caramujo"
+          curl --fail --silent --max-time 20 https://rastro.caramujo.blog/como-formatar-um-texto/ | grep -q "<h1"
+      - name: Feed, sitemap e imagem
+        run: |
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://rastro.caramujo.blog/feed/
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/sitemap.xml
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/i/1/4cnI_QDhEy7pzGXZ.jpg

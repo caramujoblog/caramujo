@@ -1,0 +1,114 @@
+// Configuração do Worker do Caramujo.
+// Em produção (Fase 5) os IDs reais do D1 e o domínio entram aqui.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "caramujo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "vars": {
+    "DOMINIO_PRINCIPAL": "caramujo.localhost",
+    "BLOG_EXEMPLO": "marta",
+    "AMBIENTE": "local",
+    "CORREIO_MODO": "simulado",
+    "PAGAMENTO_PROVEDOR": "falso"
+  },
+  "d1_databases": [
+    {
+      "binding": "BANCO",
+      "database_name": "caramujo",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "IMAGENS", "bucket_name": "caramujo-imagens" }
+  ],
+  "queues": {
+    "producers": [{ "binding": "FILA_CARTAS", "queue": "caramujo-cartas" }],
+    "consumers": [{ "queue": "caramujo-cartas", "max_batch_size": 20, "max_retries": 3 }]
+  },
+  "assets": {
+    "directory": "public",
+    "binding": "ARQUIVOS",
+    "run_worker_first": true
+  },
+  "observability": { "enabled": true },
+  "triggers": { "crons": ["17 3 * * *", "*/10 * * * *"] },
+
+  // Produção: npx wrangler deploy --env producao
+  // Plano grátis: imagens no KV (o R2 pede ativação no painel), e-mail pelo Resend,
+  // menos iterações no hash de senha (limite de 10 ms de CPU por requisição).
+  "env": {
+    "producao": {
+      "name": "caramujo",
+      "vars": {
+        "DOMINIO_PRINCIPAL": "caramujo.blog",
+        "AMBIENTE": "producao",
+        "CORREIO_MODO": "resend",
+        "CORREIO_REMETENTE": "Caramujo <naoresponda@caramujo.blog>",
+        "PAGAMENTO_PROVEDOR": "stripe",
+        "ITERACOES_SENHA": "10000",
+        "DOMINIOS_REDIRECIONADOS": "caramujoblog.com.br",
+        "BLOG_EXEMPLO": "rastro",
+        "TURNSTILE_CHAVE_SITE": "0x4AAAAAAGtA7plbtZiG-dth"
+      },
+      "routes": [
+        { "pattern": "caramujo.blog", "custom_domain": true },
+        { "pattern": "*.caramujo.blog/*", "zone_name": "caramujo.blog" },
+        { "pattern": "caramujoblog.com.br", "custom_domain": true },
+        { "pattern": "www.caramujoblog.com.br", "custom_domain": true }
+      ],
+      "d1_databases": [
+        {
+          "binding": "BANCO",
+          "database_name": "caramujo",
+          "database_id": "4f5d6f0c-d75a-4037-b7ae-da2e380cfa33",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [
+        { "binding": "IMAGENS_KV", "id": "f78dee5090744ea38bcabd02b0606f4e" }
+      ],
+      "queues": {
+        "producers": [{ "binding": "FILA_CARTAS", "queue": "caramujo-cartas" }],
+        "consumers": [{ "queue": "caramujo-cartas", "max_batch_size": 20, "max_retries": 3 }]
+      },
+      "triggers": { "crons": ["17 3 * * *", "*/10 * * * *"] },
+      "observability": { "enabled": true }
+    },
+
+    // Teste dos pagamentos: npx wrangler deploy --env teste
+    // Endereço workers.dev, banco e fila próprios, Stripe em modo de teste. Nunca libera o plano no site real.
+    "teste": {
+      "name": "caramujo-teste",
+      "workers_dev": false,
+      "routes": [{ "pattern": "teste.caramujoblog.com.br", "custom_domain": true }],
+      "vars": {
+        "DOMINIO_PRINCIPAL": "teste.caramujoblog.com.br",
+        "AMBIENTE": "producao",
+        "CORREIO_MODO": "simulado",
+        "PAGAMENTO_PROVEDOR": "stripe",
+        "ITERACOES_SENHA": "10000",
+        "MOSTRAR_ERROS": "1"
+      },
+      "d1_databases": [
+        {
+          "binding": "BANCO",
+          "database_name": "caramujo-teste",
+          "database_id": "63b9852c-4f59-4d92-bf53-fce13fbdb799",
+          "migrations_dir": "migrations"
+        }
+      ],
+      "kv_namespaces": [
+        { "binding": "IMAGENS_KV", "id": "ffe80e36c2174f64a5c07c9712b04596" }
+      ],
+      "queues": {
+        "producers": [{ "binding": "FILA_CARTAS", "queue": "caramujo-cartas-teste" }],
+        "consumers": [{ "queue": "caramujo-cartas-teste", "max_batch_size": 20, "max_retries": 3 }]
+      },
+      "triggers": { "crons": ["*/10 * * * *"] },
+      "observability": { "enabled": true }
+    }
+  }
+}

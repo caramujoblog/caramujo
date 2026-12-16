@@ -1,0 +1,28 @@
+# Legendas dos primeiros posts (publicar na ordem 1 a 9)
+
+**1. Por que um caramujo?** (01-1 a 01-4)
+O caramujo anda devagar, carrega a casa nas costas e deixa rastro por onde passa. Quisemos um lugar de escrever assim. O Caramujo hospeda blogs de texto: você escolhe um endereço e publica. Link na bio. #caramujoblog #escrita #blog
+
+**2. Escreva devagar, deixe seu rastro.** (02)
+Sem prazo, sem meta de seguidores. Um texto quando der vontade, no seu tempo. #caramujoblog #escrever
+
+**3. Seu blog em um minuto** (Reels 03-video.mp4, gerado por marca/gerar_video.py; capa 03-capa-reels.png)
+Escolha o endereço, confirme o e-mail e escreva. O blog nasce no ar, grátis e sem prazo para acabar. caramujo.blog, link na bio. #caramujoblog
+
+**4. Proposta de escrita nº 1** (04)
+Uma carta para alguém que não vai ler. Pode ser para quem já foi, para quem você foi, para quem nunca soube. Escreva no seu blog do Caramujo e mande o link por direct ou marque @caramujo.blog. As cartas escolhidas vão ao Varal. #caramujoblog #propostadeescrita
+
+**5. O que o Caramujo não tem** (05-1 a 05-3)
+Nenhum anúncio, nenhuma curtida pública, nenhum rastreador nos blogs, nenhum algoritmo decidindo quem lê o quê. Fica o texto, quem lê e um endereço que é seu. #caramujoblog
+
+**6. Sêneca** (06)
+"A perda mais vergonhosa é a que acontece por descuido." Sêneca, Cartas a Lucílio, carta I. O trecho inteiro, em tradução do Caramujo, está no Acervo: acervo.caramujo.blog. #filosofia #seneca #caramujoblog
+
+**7. Pascal** (07, no lugar do diário de bordo)
+"O homem não passa de um caniço, o mais fraco da natureza, mas é um caniço que pensa." Blaise Pascal, Pensamentos, fragmento 347. O trecho inteiro, em tradução do Caramujo, está no Acervo: acervo.caramujo.blog. #filosofia #pascal #caramujoblog
+
+**8. Sua casa vai com você** (08)
+Seus textos saem do Caramujo quando você quiser: um clique baixa tudo em Markdown, com as imagens, em qualquer plano. Se um dia o Caramujo fechar, avisamos com seis meses de antecedência. #caramujoblog
+
+**9. Procuramos os primeiros autores do Varal** (09)
+O Varal é a seleção semanal de textos dos blogs do Caramujo, sem curtidas e sem ranking. Estamos procurando os primeiros. Crie seu blog, publique um texto e mande o link por direct. #caramujoblog #varal

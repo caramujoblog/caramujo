@@ -1,0 +1,24 @@
+/* Cores e letra */
+:root {
+  --papel: #f3ecdf; --papel-2: #e8dfcd; --tinta: #2d2a24; --tinta-2: #6b6253;
+  --fita: #2f6b4f; --grifo: #d9c27a; --fonte: Georgia, "Times New Roman", serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --papel: #1f2a24; --papel-2: #2a362f; --tinta: #ece6d8; --tinta-2: #b5ad9c; --fita: #8fc9a8; --grifo: #6b5a22; }
+}
+
+/* Cabeçalho com fio duplo */
+.timbre { text-align: center; border-top: 3px double var(--fita); border-bottom: 3px double var(--fita); padding: 1.2em 0; margin-bottom: 2em; }
+.timbre__nome { font-size: 2rem; letter-spacing: .04em; text-decoration: none; }
+.timbre__nav { justify-content: center; }
+
+/* Lista de textos em fichas */
+.livro h2 { color: var(--fita); font-size: .9rem; text-transform: uppercase; letter-spacing: .25em; border-bottom: 1px solid var(--fita); }
+.livro li { list-style: none; background: var(--papel-2); border-left: 4px solid var(--fita); border-radius: 0 6px 6px 0; padding: .6em .9em; margin: .5em 0; }
+
+/* Texto */
+article h1 { font-size: 2.2rem; line-height: 1.15; color: var(--fita); }
+.carta-linha { font-style: italic; }
+blockquote { border-left: 4px solid var(--grifo); background: var(--papel-2); padding: .6em 1em; }
+.botao { border-radius: 999px; }
+.rodape { border-top: 3px double var(--fita); text-align: center; }

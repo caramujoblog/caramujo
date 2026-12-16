@@ -1,0 +1,162 @@
+// Regras de conta, separadas das rotas para poderem ser testadas sem HTML.
+
+import { enviarEmail } from "../lib/correio";
+import { apagarArquivos } from "../lib/armazem";
+import { conferirSenha, gerarHashSenha, iteracoesAlvo, sha256, tokenAleatorio } from "../lib/cripto";
+import { origemPrincipal } from "../lib/enderecos";
+import { emailValido, somarSegundos, subdominioValido } from "../lib/texto-util";
+import type { Ambiente, Idioma } from "../tipos";
+
+export const SENHA_MINIMA = 10;
+
+export type ErroCadastro = "email" | "senha" | "endereco-formato" | "endereco-curto" | "endereco-reservado" | "endereco-ocupado" | "email-ocupado" | "titulo";
+
+export interface DadosCadastro {
+  email: string;
+  senha: string;
+  subdominio: string;
+  titulo: string;
+  idioma: Idioma;
+}
+
+export async function cadastrar(env: Ambiente, dados: DadosCadastro): Promise<{ ok: true; usuarioId: number; blogId: number } | { ok: false; erro: ErroCadastro }> {
+  const email = dados.email.trim().toLowerCase();
+  const subdominio = dados.subdominio.trim().toLowerCase();
+  const titulo = dados.titulo.trim().slice(0, 120);
+  if (!emailValido(email)) return { ok: false, erro: "email" };
+  if (dados.senha.length < SENHA_MINIMA || dados.senha.length > 200) return { ok: false, erro: "senha" };
+  const problema = subdominioValido(subdominio);
+  if (problema) return { ok: false, erro: `endereco-${problema}` as ErroCadastro };
+  if (!titulo) return { ok: false, erro: "titulo" };
+
+  const [emailUsado, enderecoUsado] = await Promise.all([
+    env.BANCO.prepare("SELECT 1 FROM usuarios WHERE email = ?").bind(email).first(),
+    env.BANCO.prepare("SELECT 1 FROM blogs WHERE subdominio = ?").bind(subdominio).first(),
+  ]);
+  if (emailUsado) return { ok: false, erro: "email-ocupado" };
+  if (enderecoUsado) return { ok: false, erro: "endereco-ocupado" };
+
+  const senha = await gerarHashSenha(dados.senha, undefined, iteracoesAlvo(env));
+  const usuario = await env.BANCO.prepare(
+    "INSERT INTO usuarios (email, senha_hash, senha_sal, senha_iteracoes, idioma) VALUES (?, ?, ?, ?, ?) RETURNING id",
+  )
+    .bind(email, senha.hash, senha.sal, senha.iteracoes, dados.idioma)
+    .first<{ id: number }>();
+  if (!usuario) throw new Error("Falha ao criar usuário.");
+  const blog = await env.BANCO.prepare("INSERT INTO blogs (usuario_id, subdominio, titulo, idioma) VALUES (?, ?, ?, ?) RETURNING id")
+    .bind(usuario.id, subdominio, titulo, dados.idioma)
+    .first<{ id: number }>();
+  if (!blog) throw new Error("Falha ao criar blog.");
+  await env.BANCO.prepare("INSERT INTO assinaturas (usuario_id, plano) VALUES (?, 'gratis')").bind(usuario.id).run();
+  try {
+    await enviarLinkDeConfirmacao(env, usuario.id, email, dados.idioma);
+  } catch (erro) {
+    // A conta não depende do e-mail: dá para pedir o link de novo pela Escrivaninha.
+    console.error("Falha ao enviar confirmação de cadastro", erro);
+  }
+  return { ok: true, usuarioId: usuario.id, blogId: blog.id };
+}
+
+async function criarTokenEmail(env: Ambiente, usuarioId: number, tipo: "confirmar" | "senha", segundos: number): Promise<string> {
+  const token = tokenAleatorio();
+  await env.BANCO.prepare("INSERT INTO tokens_email (hash, usuario_id, tipo, expira_em) VALUES (?, ?, ?, ?)")
+    .bind(await sha256(token), usuarioId, tipo, somarSegundos(segundos))
+    .run();
+  return token;
+}
+
+export async function enviarLinkDeConfirmacao(env: Ambiente, usuarioId: number, email: string, idioma: Idioma): Promise<void> {
+  const token = await criarTokenEmail(env, usuarioId, "confirmar", 60 * 60 * 24 * 7);
+  const link = `${origemPrincipal(env)}/confirmar/?t=${token}`;
+  await enviarEmail(env, {
+    para: email,
+    assunto: idioma === "en" ? "Confirm your email on Caramujo" : "Confirme seu e-mail no Caramujo",
+    texto:
+      idioma === "en"
+        ? `Welcome to Caramujo. To confirm this address, open:\n\n${link}\n\nThe link is valid for seven days.`
+        : `Boas-vindas ao Caramujo. Para confirmar este endereço, abra:\n\n${link}\n\nO link vale por sete dias.`,
+  });
+}
+
+async function usarToken(env: Ambiente, token: string, tipo: "confirmar" | "senha"): Promise<number | null> {
+  const hash = await sha256(token);
+  const agora = new Date().toISOString();
+  const linha = await env.BANCO.prepare(
+    "UPDATE tokens_email SET usado_em = ? WHERE hash = ? AND tipo = ? AND usado_em IS NULL AND expira_em > ? RETURNING usuario_id",
+  )
+    .bind(agora, hash, tipo, agora)
+    .first<{ usuario_id: number }>();
+  return linha?.usuario_id ?? null;
+}
+
+export async function confirmarEmail(env: Ambiente, token: string): Promise<number | null> {
+  const usuarioId = await usarToken(env, token, "confirmar");
+  if (usuarioId) {
+    await env.BANCO.prepare("UPDATE usuarios SET email_confirmado_em = COALESCE(email_confirmado_em, strftime('%Y-%m-%dT%H:%M:%SZ','now')) WHERE id = ?")
+      .bind(usuarioId)
+      .run();
+  }
+  return usuarioId;
+}
+
+export async function autenticar(env: Ambiente, email: string, senha: string): Promise<number | null> {
+  const u = await env.BANCO.prepare("SELECT id, senha_hash, senha_sal, senha_iteracoes FROM usuarios WHERE email = ?")
+    .bind(email.trim().toLowerCase())
+    .first<{ id: number; senha_hash: string; senha_sal: string; senha_iteracoes: number }>();
+  if (!u) {
+    // Mesmo custo de tempo quando o e-mail não existe, para não revelar quem tem conta.
+    await gerarHashSenha(senha, undefined, iteracoesAlvo(env));
+    return null;
+  }
+  if (!(await conferirSenha(senha, u.senha_hash, u.senha_sal, u.senha_iteracoes))) return null;
+  const alvo = iteracoesAlvo(env);
+  if (u.senha_iteracoes !== alvo) {
+    // O alvo mudou (por exemplo, ao passar para o plano pago): refaz o hash com a senha que acabou de conferir.
+    const novo = await gerarHashSenha(senha, undefined, alvo);
+    await env.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ? WHERE id = ?")
+      .bind(novo.hash, novo.sal, novo.iteracoes, u.id)
+      .run();
+  }
+  return u.id;
+}
+
+export async function pedirTrocaDeSenha(env: Ambiente, email: string): Promise<void> {
+  const u = await env.BANCO.prepare("SELECT id, email, idioma FROM usuarios WHERE email = ?")
+    .bind(email.trim().toLowerCase())
+    .first<{ id: number; email: string; idioma: Idioma }>();
+  if (!u) return; // a resposta na tela é a mesma, exista ou não a conta
+  const token = await criarTokenEmail(env, u.id, "senha", 60 * 60);
+  const link = `${origemPrincipal(env)}/senha/nova/?t=${token}`;
+  await enviarEmail(env, {
+    para: u.email,
+    assunto: u.idioma === "en" ? "Change your Caramujo password" : "Troca de senha no Caramujo",
+    texto:
+      u.idioma === "en"
+        ? `To choose a new password, open:\n\n${link}\n\nThe link is valid for one hour. If you did not ask for this, ignore this message.`
+        : `Para escolher uma senha nova, abra:\n\n${link}\n\nO link vale por uma hora. Se não foi você quem pediu, ignore esta mensagem.`,
+  });
+}
+
+export async function trocarSenha(env: Ambiente, token: string, novaSenha: string): Promise<"ok" | "senha" | "token"> {
+  if (novaSenha.length < SENHA_MINIMA || novaSenha.length > 200) return "senha";
+  const usuarioId = await usarToken(env, token, "senha");
+  if (!usuarioId) return "token";
+  const s = await gerarHashSenha(novaSenha, undefined, iteracoesAlvo(env));
+  await env.BANCO.batch([
+    env.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ?, email_confirmado_em = COALESCE(email_confirmado_em, strftime('%Y-%m-%dT%H:%M:%SZ','now')) WHERE id = ?")
+      .bind(s.hash, s.sal, s.iteracoes, usuarioId),
+    env.BANCO.prepare("DELETE FROM sessoes WHERE usuario_id = ?").bind(usuarioId),
+  ]);
+  return "ok";
+}
+
+/** Apaga a conta, os blogs, os textos e as imagens. O backup do D1 expira sozinho em 30 dias. */
+export async function apagarConta(env: Ambiente, usuarioId: number): Promise<void> {
+  const { results } = await env.BANCO.prepare(
+    "SELECT i.chave FROM imagens i JOIN blogs b ON b.id = i.blog_id WHERE b.usuario_id = ?",
+  )
+    .bind(usuarioId)
+    .all<{ chave: string }>();
+  await apagarArquivos(env, results.map((r) => r.chave));
+  await env.BANCO.prepare("DELETE FROM usuarios WHERE id = ?").bind(usuarioId).run();
+}

@@ -1,0 +1,306 @@
+import { limparCssProprio, modeloCss } from "../src/temas/temas";
+import { vagasFundador } from "../src/lib/planos";
+import { createMessageBatch, getQueueResult } from "cloudflare:test";
+import { describe, expect, it } from "vitest";
+import worker from "../src/index";
+import { aplicarEvento } from "../src/pagamentos/servico";
+import { salvarTexto } from "../src/painel/publicacao";
+import { sinaisDeSpam } from "../src/painel/sinais-de-spam";
+import { markdownParaHtml } from "../src/lib/markdown";
+import type { Blog, MensagemCarta } from "../src/tipos";
+import { ambiente, chamar, entrar, enviarFormulario, linkDoEmail, novaConta, PRINCIPAL, ultimoEmail, urlDoBlog } from "./ajuda";
+import { createExecutionContext } from "cloudflare:test";
+
+describe("roteamento por endereço", () => {
+  it("domínio principal mostra o site", async () => {
+    const r = await chamar(`${PRINCIPAL}/`);
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain("Um blog para escrever sem pressa");
+    expect((await chamar(`${PRINCIPAL}/en/`)).status).toBe(200);
+    expect((await chamar(`${PRINCIPAL}/planos/`)).status).toBe(200);
+    expect((await chamar(`${PRINCIPAL}/ajuda/`)).status).toBe(200);
+    expect((await chamar(`${PRINCIPAL}/varal/`)).status).toBe(200);
+  });
+
+  it("subdomínio mostra o blog; subdomínio sem blog dá 404", async () => {
+    const { blog } = await novaConta("rota");
+    const r = await chamar(urlDoBlog(blog.subdominio));
+    expect(r.status).toBe(200);
+    expect(await r.text()).toContain(blog.titulo);
+    expect((await chamar(urlDoBlog("ninguem-mora-aqui"))).status).toBe(404);
+  });
+
+  it("domínio de proteção da marca redireciona para o principal", async () => {
+    const amb = { ...ambiente, DOMINIOS_REDIRECIONADOS: "caramujoblog.com.br" };
+    const ctx = createExecutionContext();
+    const r = await worker.fetch(new Request("https://www.caramujoblog.com.br/planos/?x=1"), amb, ctx);
+    expect(r.status).toBe(301);
+    expect(r.headers.get("location")).toBe("https://caramujo.localhost/planos/?x=1");
+  });
+
+  it("domínio desconhecido dá 404", async () => {
+    expect((await chamar("https://desconhecido.exemplo/")).status).toBe(404);
+  });
+
+  it("serve as fontes com CORS aberto", async () => {
+    const r = await chamar(`${PRINCIPAL}/fontes/courier-prime-regular.woff2`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("access-control-allow-origin")).toBe("*");
+  });
+});
+
+describe("visitas sem cookie", () => {
+  it("conta a visita no servidor e não grava cookie no leitor", async () => {
+    const { blog } = await novaConta("visita");
+    const r = await chamar(urlDoBlog(blog.subdominio), { headers: { "user-agent": "Mozilla/5.0 (Linux; Android 14) Mobile", "cf-connecting-ip": "203.0.113.9" } });
+    expect(r.headers.get("set-cookie")).toBeNull();
+    const linha = await ambiente.BANCO.prepare("SELECT SUM(visitas) AS v, SUM(unicos) AS u, MAX(aparelho) AS a FROM visitas_dia WHERE blog_id = ?")
+      .bind(blog.id)
+      .first<{ v: number; u: number; a: string }>();
+    expect(linha?.v).toBe(1);
+    expect(linha?.u).toBe(1);
+    expect(linha?.a).toBe("celular");
+    await chamar(urlDoBlog(blog.subdominio, "/robots.txt"), { headers: { "user-agent": "GPTBot" } });
+    await chamar(urlDoBlog(blog.subdominio), { headers: { "user-agent": "Googlebot/2.1" } });
+    const depois = await ambiente.BANCO.prepare("SELECT SUM(visitas) AS v FROM visitas_dia WHERE blog_id = ?").bind(blog.id).first<{ v: number }>();
+    expect(depois?.v).toBe(1);
+  });
+});
+
+describe("Cartas", () => {
+  it("assina com confirmação dupla, recebe o texto publicado e sai com um clique", async () => {
+    const { usuarioId, blog } = await novaConta("cartas");
+    await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "x" });
+    const leitor = `leitor${Date.now()}@exemplo.com`;
+    const r = await chamar(urlDoBlog(blog.subdominio, "/cartas/assinar"), {
+      method: "POST",
+      body: new URLSearchParams({ email: leitor }),
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    });
+    expect(r.status).toBe(200);
+    const confirmar = linkDoEmail((await ultimoEmail(leitor))?.texto ?? "");
+    expect((await chamar(confirmar)).status).toBe(200);
+
+    const atual = (await ambiente.BANCO.prepare("SELECT * FROM blogs WHERE id = ?").bind(blog.id).first<Blog>()) as Blog;
+    const p = await salvarTexto(ambiente, atual, { titulo: "Carta nova", corpo: "Conteúdo da carta.", acao: "publicar" });
+    if (!p.ok) throw new Error("falhou");
+
+    const lote = createMessageBatch<MensagemCarta>("caramujo-cartas", [{ id: "1", timestamp: new Date(), attempts: 1, body: { textoId: p.texto.id } }]);
+    const ctx = createExecutionContext();
+    await worker.queue(lote, ambiente);
+    await getQueueResult(lote, ctx);
+    const carta = await ultimoEmail(leitor);
+    expect(carta?.assunto).toBe("Carta nova");
+    expect(carta?.texto).toContain("Conteúdo da carta.");
+
+    const sair = carta?.texto.match(/https?:\/\/\S+\/cartas\/sair\?t=\S+/)?.[0] ?? "";
+    expect((await chamar(sair, { method: "POST" })).status).toBe(200);
+    const s = await ambiente.BANCO.prepare("SELECT situacao FROM assinantes WHERE email = ?").bind(leitor).first<{ situacao: string }>();
+    expect(s?.situacao).toBe("cancelado");
+  });
+
+  it("blog no plano grátis não aceita assinatura", async () => {
+    const { blog } = await novaConta("cartasgratis");
+    const r = await chamar(urlDoBlog(blog.subdominio, "/cartas/assinar"), {
+      method: "POST",
+      body: new URLSearchParams({ email: "x@exemplo.com" }),
+      headers: { "content-type": "application/x-www-form-urlencoded" },
+    });
+    expect(r.status).toBe(400);
+  });
+});
+
+describe("Sublinhar e Varal", () => {
+  it("sublinhado conta uma vez por leitor por dia e não aparece em público", async () => {
+    const { blog } = await novaConta("sublinha");
+    await salvarTexto(ambiente, blog, { titulo: "Bom texto", corpo: "x", acao: "publicar" });
+    const h = { "user-agent": "Mozilla/5.0", "cf-connecting-ip": "198.51.100.7" };
+    await chamar(urlDoBlog(blog.subdominio, "/bom-texto/sublinhar"), { method: "POST", headers: h });
+    await chamar(urlDoBlog(blog.subdominio, "/bom-texto/sublinhar"), { method: "POST", headers: h });
+    const n = await ambiente.BANCO.prepare("SELECT COUNT(*) AS n FROM sublinhados s JOIN textos t ON t.id = s.texto_id WHERE t.blog_id = ?")
+      .bind(blog.id)
+      .first<{ n: number }>();
+    expect(n?.n).toBe(1);
+    const html = await (await chamar(urlDoBlog(blog.subdominio, "/bom-texto/"))).text();
+    expect(html).not.toMatch(/\d+ sublinhad/);
+  });
+
+  it("curadoria só para administradores", async () => {
+    const { email, senha } = await novaConta("naoadmin");
+    const cookie = (await enviarFormulario(`${PRINCIPAL}/entrar/`, { email, senha })).headers.get("set-cookie")?.split(";")[0] ?? "";
+    expect((await chamar(`${PRINCIPAL}/varal/curadoria/`, { headers: { cookie } })).status).toBe(403);
+  });
+});
+
+describe("segurança e vagas do Lote Fundador", () => {
+  it("toda resposta proíbe ser mostrada dentro de outro site", async () => {
+    const r = await chamar(`${PRINCIPAL}/planos/`);
+    expect(r.headers.get("x-frame-options")).toBe("DENY");
+    expect(r.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  });
+
+  it("cada compra do Lote Fundador ocupa uma vaga e o reembolso devolve", async () => {
+    const antes = await vagasFundador(ambiente);
+    const { usuarioId } = await novaConta("fundadorvaga");
+    await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "pi_f", periodo: "vitalicio" });
+    expect(await vagasFundador(ambiente)).toBe(antes - 1);
+    expect(await (await chamar(`${PRINCIPAL}/planos/`)).text()).toContain(`Restam ${antes - 1}`);
+    await ambiente.BANCO.prepare("UPDATE assinaturas SET situacao = 'cancelada' WHERE usuario_id = ?").bind(usuarioId).run();
+    expect(await vagasFundador(ambiente)).toBe(antes);
+  });
+});
+
+describe("CSS próprio", () => {
+  it("limpa endereços externos, mantém imagens do blog e só vale na Concha", async () => {
+    expect(limparCssProprio("body{background:url(https://x.com/a.png)} p{background:url('/i/foto.jpg')}")).toBe(
+      "body{background:none} p{background:url('/i/foto.jpg')}",
+    );
+    const { usuarioId, blog } = await novaConta("cssproprio");
+    await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "sub_css" });
+    await ambiente.BANCO.prepare("UPDATE blogs SET css_proprio = '.timbre{color:#123456}', versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
+    expect(await (await chamar(urlDoBlog(blog.subdominio))).text()).toContain(".timbre{color:#123456}");
+    await ambiente.BANCO.prepare("UPDATE assinaturas SET situacao = 'cancelada', valido_ate = '2000-01-01T00:00:00Z' WHERE usuario_id = ?").bind(usuarioId).run();
+    await ambiente.BANCO.prepare("UPDATE blogs SET versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
+    expect(await (await chamar(urlDoBlog(blog.subdominio))).text()).not.toContain(".timbre{color:#123456}");
+  });
+
+  it("o modelo traz as variáveis do tema", () => {
+    expect(modeloCss("datilografado")).toContain("--papel:");
+    expect(modeloCss("datilografado")).toContain(".timbre { }");
+  });
+});
+
+describe("cache do navegador nos blogs", () => {
+  it("responde 304 com a mesma versão e página nova depois de trocar o tema", async () => {
+    const { blog } = await novaConta("etiqueta");
+    const url = urlDoBlog(blog.subdominio);
+    const primeira = await chamar(url);
+    const etag = primeira.headers.get("etag") ?? "";
+    expect(primeira.headers.get("cache-control")).toBe("no-cache");
+    expect((await chamar(url, { headers: { "if-none-match": etag } })).status).toBe(304);
+    await ambiente.BANCO.prepare("UPDATE blogs SET tema = 'carbono', versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
+    expect((await chamar(url, { headers: { "if-none-match": etag } })).status).toBe(200);
+  });
+});
+
+describe("página de blogs", () => {
+  it("lista só blogs com texto, com uma semana de casa, e-mail confirmado e a opção ligada", async () => {
+    const { usuarioId, blog } = await novaConta("lista");
+    await salvarTexto(ambiente, blog, { titulo: "Primeiro texto", corpo: "Olá.", acao: "publicar" });
+    const pagina = async () => (await chamar(`${PRINCIPAL}/blogs/`)).text();
+    expect(await pagina()).not.toContain(blog.titulo);
+    await ambiente.BANCO.prepare("UPDATE blogs SET criado_em = '2026-01-01T00:00:00Z' WHERE id = ?").bind(blog.id).run();
+    await ambiente.BANCO.prepare("UPDATE usuarios SET email_confirmado_em = '2026-01-01T00:00:00Z' WHERE id = ?").bind(usuarioId).run();
+    const html = await pagina();
+    expect(html).toContain(blog.titulo);
+    expect(html).toContain("1 texto");
+    await ambiente.BANCO.prepare("UPDATE blogs SET pode_ir_ao_varal = 0 WHERE id = ?").bind(blog.id).run();
+    expect(await pagina()).not.toContain(blog.titulo);
+  });
+});
+
+describe("grade de blogs com páginas", () => {
+  it("passa de 24 blogs para uma segunda página, com a mesma ordem na semana", async () => {
+    for (let i = 0; i < 25; i++) {
+      const { usuarioId, blog } = await novaConta("grade");
+      await salvarTexto(ambiente, blog, { titulo: "Um texto", corpo: "Olá.", acao: "publicar" });
+      await ambiente.BANCO.prepare("UPDATE blogs SET criado_em = '2026-01-01T00:00:00Z' WHERE id = ?").bind(blog.id).run();
+      await ambiente.BANCO.prepare("UPDATE usuarios SET email_confirmado_em = '2026-01-01T00:00:00Z' WHERE id = ?").bind(usuarioId).run();
+    }
+    const primeira = await (await chamar(`${PRINCIPAL}/blogs/`)).text();
+    expect(primeira).toContain("próxima página");
+    expect(primeira).toContain("página 1 de 2");
+    expect(primeira).toBe(await (await chamar(`${PRINCIPAL}/blogs/`)).text());
+    const segunda = await (await chamar(`${PRINCIPAL}/blogs/?pagina=2`)).text();
+    expect(segunda).toContain("página anterior");
+    expect(segunda).toContain("página 2 de 2");
+  }, 60000);
+});
+
+describe("contas criadas", () => {
+  it("só a conta administradora vê a lista de contas", async () => {
+    const comum = await novaConta("comum");
+    const cookieComum = await entrar(comum.email, comum.senha);
+    expect((await chamar(`${PRINCIPAL}/escrivaninha/contas/`, { headers: { cookie: cookieComum } })).status).toBe(403);
+    const adm = await novaConta("adm");
+    await ambiente.BANCO.prepare("UPDATE usuarios SET admin = 1 WHERE id = ?").bind(adm.usuarioId).run();
+    const cookieAdm = await entrar(adm.email, adm.senha);
+    const r = await chamar(`${PRINCIPAL}/escrivaninha/contas/`, { headers: { cookie: cookieAdm } });
+    expect(r.status).toBe(200);
+    const html = await r.text();
+    expect(html).toContain(comum.email);
+    expect(html).toContain(comum.blog.subdominio);
+  });
+});
+
+describe("denúncias e suspensão", () => {
+  it("leitor denuncia, administração vê, suspende e reativa", async () => {
+    const autor = await novaConta("denunciado");
+    const blogUrl = urlDoBlog(autor.blog.subdominio);
+    const form = await (await chamar(new URL("denunciar/", blogUrl).toString())).text();
+    expect(form).toContain("Denunciar este blog");
+    // armadilha para robôs: nada é guardado
+    await enviarFormulario(new URL("denunciar", blogUrl).toString(), { motivo: "spam", site: "http://robo" });
+    const r = await enviarFormulario(new URL("denunciar", blogUrl).toString(), { motivo: "golpe", detalhe: "link estranho", endereco: "javascript:alert(1)" });
+    expect(r.status).toBe(200);
+    const linhas = await ambiente.BANCO.prepare("SELECT motivo FROM denuncias WHERE blog_id = ?").bind(autor.blog.id).all<{ motivo: string }>();
+    expect(linhas.results.map((l) => l.motivo)).toEqual(["golpe"]);
+
+    const adm = await novaConta("moderador");
+    await ambiente.BANCO.prepare("UPDATE usuarios SET admin = 1 WHERE id = ?").bind(adm.usuarioId).run();
+    const cookie = await entrar(adm.email, adm.senha);
+    const painel = await (await chamar(`${PRINCIPAL}/escrivaninha/contas/`, { headers: { cookie } })).text();
+    expect(painel).toContain("link estranho");
+    expect(painel).not.toContain("javascript:");
+
+    const cookieAutor = await entrar(autor.email, autor.senha);
+    const tentativa = await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/blog/${autor.blog.id}/suspender`, {}, cookieAutor);
+    expect(tentativa.status).toBe(403);
+
+    await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/blog/${autor.blog.id}/suspender`, {}, cookie);
+    const fora = await chamar(blogUrl);
+    expect(fora.status).toBe(410);
+    expect(await fora.text()).toContain("Este blog está suspenso");
+
+    await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/blog/${autor.blog.id}/reativar`, {}, cookie);
+    expect((await chamar(blogUrl)).status).toBe(200);
+  });
+});
+
+describe("contas novas e divulgação", () => {
+  it("sem e-mail confirmado não publica, mas salva rascunho", async () => {
+    const { usuarioId, blog } = await novaConta("semconfirmar");
+    await ambiente.BANCO.prepare("UPDATE usuarios SET email_confirmado_em = NULL WHERE id = ?").bind(usuarioId).run();
+    const rascunho = await salvarTexto(ambiente, blog, { titulo: "Oi", corpo: "x", acao: "rascunho" });
+    expect(rascunho.ok).toBe(true);
+    const publicar = await salvarTexto(ambiente, blog, { titulo: "Oi", corpo: "x", acao: "publicar" }, rascunho.ok ? rascunho.texto.id : 0);
+    expect(publicar).toEqual({ ok: false, erro: "email-nao-confirmado" });
+  });
+
+  it("blog com menos de uma semana sai com noindex; depois, não", async () => {
+    const { blog } = await novaConta("novinho");
+    expect((await chamar(urlDoBlog(blog.subdominio))).headers.get("x-robots-tag")).toBe("noindex");
+    await ambiente.BANCO.prepare("UPDATE blogs SET criado_em = '2026-01-01T00:00:00Z' WHERE id = ?").bind(blog.id).run();
+    expect((await chamar(urlDoBlog(blog.subdominio))).headers.get("x-robots-tag")).toBeNull();
+    const adm = await novaConta("oficialnovo");
+    await ambiente.BANCO.prepare("UPDATE usuarios SET admin = 1 WHERE id = ?").bind(adm.usuarioId).run();
+    expect((await chamar(urlDoBlog(adm.blog.subdominio))).headers.get("x-robots-tag")).toBeNull();
+  });
+
+  it("sinais de divulgação viram denúncia automática, sem bloquear", async () => {
+    const agora = Date.parse("2026-12-16T10:00:00Z");
+    const blog = { subdominio: "lojaxyz", titulo: "Loja XYZ" } as Blog;
+    const html = markdownParaHtml("Compre na [Loja XYZ](https://lojaxyz.com/oferta). A Loja XYZ entrega rápido.");
+    const sinais = sinaisDeSpam(blog, { corpo_md: "Compre na Loja XYZ. A Loja XYZ entrega rápido.", corpo_html: html }, "2026-12-16T09:59:30Z", agora);
+    expect(sinais.length).toBe(3);
+    const normal = sinaisDeSpam({ subdominio: "marta", titulo: "Cadernos de Marta" } as Blog, { corpo_md: "Hoje choveu.", corpo_html: "<p>Hoje choveu.</p>" }, "2026-12-15T09:00:00Z", agora);
+    expect(normal).toEqual([]);
+
+    const { blog: real } = await novaConta("divulga");
+    const r = await salvarTexto(ambiente, real, { titulo: "Oferta", corpo: "Texto qualquer.", acao: "publicar" });
+    expect(r.ok).toBe(true);
+    const d = await ambiente.BANCO.prepare("SELECT motivo, detalhe FROM denuncias WHERE blog_id = ?").bind(real.id).first<{ motivo: string; detalhe: string }>();
+    expect(d?.motivo).toBe("spam");
+    expect(d?.detalhe).toContain("depois de criar a conta");
+  });
+});

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ajuda | Caramujo</title>
+<meta name="description" content="Como criar um blog no Caramujo, escrever em Markdown, ligar um domínio próprio, receber leitores por e-mail e exportar seus textos.">
+<link rel="stylesheet" href="../tema.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="site">
+<div class="folha">
+
+<header class="barra">
+  <a class="barra__nome" href="index.html">caramujo <span class="marca"><span class="marca__concha">@</span>_/</span></a>
+  <a href="varal.html">Varal</a>
+  <a href="planos.html">Planos</a>
+  <a href="ajuda.html" aria-current="page">Ajuda</a>
+  <a href="#entrar">Entrar</a>
+  <a href="/en/help/" lang="en" hreflang="en">English</a>
+</header>
+
+<main>
+  <section class="abertura" aria-labelledby="titulo">
+    <h1 id="titulo">Ajuda</h1>
+    <p class="abertura__apoio">Respostas curtas para as dúvidas mais comuns. Se a sua não estiver aqui, escreva para ajuda@caramujo.blog e alguém responde em até dois dias úteis.</p>
+  </section>
+
+  <section class="secao" aria-labelledby="comecar">
+    <h2 id="comecar">Começar</h2>
+    <dl class="perguntas">
+      <dt>Como crio um blog?</dt>
+      <dd><p>Na página inicial, escolha o endereço, informe e-mail e senha e confirme o e-mail. O blog já nasce no ar, com uma página de boas-vindas que você pode apagar.</p></dd>
+      <dt>Preciso saber programar?</dt>
+      <dd><p>Não. O editor é um campo de texto comum, parecido com o de um e-mail, com a pré-visualização ao lado. O Markdown só entra se você quiser formatar alguma coisa.</p></dd>
+      <dt>Qual a diferença entre texto e página fixa?</dt>
+      <dd><p>Textos têm data e aparecem na lista do blog e no RSS. Páginas fixas, como "sobre" ou "contato", ficam no menu e não envelhecem.</p></dd>
+    </dl>
+  </section>
+
+  <section class="secao" aria-labelledby="markdown">
+    <h2 id="markdown">Formatar com Markdown</h2>
+    <p>Estes são os comandos que resolvem quase tudo.</p>
+<pre><code># Título grande
+## Título menor
+
+*itálico*   **negrito**
+
+[texto do link](https://endereco.com)
+
+- item de lista
+1. item numerado
+
+&gt; citação
+
+![descrição da imagem](imagem.jpg)
+
+Uma nota de rodapé.[^1]
+[^1]: O texto da nota.</code></pre>
+    <p>Para enviar uma imagem, arraste o arquivo para dentro do campo de texto. O Caramujo guarda a imagem e escreve o código no lugar certo.</p>
+  </section>
+
+  <section class="secao" aria-labelledby="dominio">
+    <h2 id="dominio">Usar um domínio próprio</h2>
+    <p>Disponível no plano Casa própria. O domínio precisa ser comprado antes, num registrador como o Registro.br.</p>
+    <ol>
+      <li>No painel do blog, abra "Domínio" e digite o endereço, por exemplo cadernodamarta.com.br.</li>
+      <li>O Caramujo mostra o registro que você precisa criar no registrador. Copie e cole os valores.</li>
+      <li>Volte ao painel e clique em "Verificar". A página diz o que já está certo e o que falta.</li>
+      <li>Quando tudo estiver certo, o HTTPS é ativado sozinho, em geral em menos de uma hora.</li>
+    </ol>
+  </section>
+
+  <section class="secao" aria-labelledby="leitores">
+    <h2 id="leitores">Leitores, Varal e Estante</h2>
+    <dl class="perguntas">
+      <dt>Como alguém acompanha o meu blog?</dt>
+      <dd><p>Pelo RSS, que todo blog tem, ou pelas Cartas, quando o plano é Casa própria. Nas Cartas o leitor deixa o e-mail no rodapé do blog e recebe cada texto novo.</p></dd>
+      <dt>Como um texto meu vai para o Varal?</dt>
+      <dd><p>A equipe lê os blogs e escolhe. Autores também podem indicar textos de outros blogs pela Estante. Para participar, basta deixar marcada a opção "pode aparecer no Varal", que já vem ligada. Blogs com menos de uma semana ainda não entram.</p></dd>
+      <dt>O que é a Estante?</dt>
+      <dd><p>Uma lista de blogs que você lê e recomenda, mostrada no rodapé do seu blog. É a forma de apresentar seus leitores a outras pessoas que escrevem.</p></dd>
+      <dt>O que é sublinhar?</dt>
+      <dd><p>No fim de cada texto, o leitor pode sublinhar o que gostou. Só quem escreveu vê quantas vezes o texto foi sublinhado. Não existe contador público.</p></dd>
+    </dl>
+  </section>
+
+  <section class="secao" aria-labelledby="dados">
+    <h2 id="dados">Seus dados e os dos seus leitores</h2>
+    <dl class="perguntas">
+      <dt>O que vocês registram sobre quem lê?</dt>
+      <dd><p>Para contar visitas, guardamos o país, o tipo de aparelho e o site de onde a pessoa veio. O endereço IP é transformado num código que muda todo dia e não permite voltar ao IP. Não usamos cookies de rastreamento.</p></dd>
+      <dt>Como baixo tudo o que escrevi?</dt>
+      <dd><p>Em "Conta", clique em "Exportar". Você recebe um arquivo .zip com um arquivo Markdown por texto, as imagens e a lista de assinantes das Cartas.</p></dd>
+      <dt>Como apago minha conta?</dt>
+      <dd><p>Em "Conta", clique em "Apagar conta" e confirme. Os blogs saem do ar na hora e os dados são apagados em até trinta dias, inclusive das cópias de segurança.</p></dd>
+    </dl>
+  </section>
+</main>
+
+<footer class="fim">
+  <p class="fim__nome">caramujo <span class="marca__concha">@</span>_/</p>
+  <nav class="fim__links" aria-label="Rodapé">
+    <a href="varal.html">Varal</a>
+    <a href="planos.html">Planos</a>
+    <a href="ajuda.html">Ajuda</a>
+    <a href="#termos">Termos</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="/en/" lang="en" hreflang="en">English</a>
+  </nav>
+  <p>Feito no Brasil. Este site não usa cookies de rastreamento nem scripts de terceiros.</p>
+</footer>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+reports/
+node_modules/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+test-results/
+playwright-report/
+.taste-skill/
+research_notes/
+interno/

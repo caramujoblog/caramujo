@@ -1,0 +1,5 @@
+# Copie para .dev.vars (que fica fora do git) e ajuste.
+SEGREDO_HASH=troque-por-um-texto-longo-e-aleatorio
+SEGREDO_WEBHOOK=troque-por-outro-texto-longo
+# Chave de teste do Turnstile, que sempre aprova:
+TURNSTILE_SEGREDO=1x0000000000000000000000000000000AA

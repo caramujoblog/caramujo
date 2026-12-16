@@ -1,0 +1,4 @@
+#!/bin/sh
+# Antes de cada commit: originalidade (nada copiado de outra plataforma) e tipos.
+npm run --silent conferir || exit 1
+npx tsc --noEmit || exit 1

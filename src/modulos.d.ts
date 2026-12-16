@@ -1,0 +1,6 @@
+// Declarações para pacotes sem tipos próprios.
+declare module "markdown-it-footnote" {
+  import type MarkdownIt from "markdown-it";
+  const plugin: MarkdownIt.PluginSimple;
+  export default plugin;
+}

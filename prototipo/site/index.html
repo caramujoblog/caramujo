@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Caramujo: blogs de texto, leves e sem rastreadores</title>
+<meta name="description" content="Crie um blog de texto em um minuto. Páginas leves, sem anúncios e sem rastreadores. Escreva em Markdown e publique no seu endereço.">
+<link rel="alternate" hreflang="en" href="/en/">
+<link rel="stylesheet" href="../tema.css">
+<link rel="stylesheet" href="../site.css">
+</head>
+<body class="site">
+<div class="folha">
+
+<header class="barra">
+  <a class="barra__nome" href="index.html">caramujo <span class="marca"><span class="marca__concha">@</span>_/</span></a>
+  <a href="varal.html">Varal</a>
+  <a href="planos.html">Planos</a>
+  <a href="ajuda.html">Ajuda</a>
+  <a href="#entrar">Entrar</a>
+  <a href="/en/" lang="en" hreflang="en">English</a>
+</header>
+
+<main>
+  <section class="abertura" aria-labelledby="titulo">
+    <h1 id="titulo">Um blog para escrever sem pressa</h1>
+    <p class="abertura__apoio">O Caramujo hospeda blogs de texto. As páginas abrem rápido até em conexão ruim, não mostram anúncios e ninguém fica rastreando quem lê. Criar o seu é grátis e leva um minuto.</p>
+
+    <form class="endereco" action="#cadastro" method="get" aria-describedby="endereco-regra">
+      <label for="endereco">Escolha o endereço do seu blog</label>
+      <div class="endereco__linha">
+        <span class="endereco__campo">
+          <input id="endereco" name="endereco" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                 placeholder="seunome" pattern="[a-z0-9-]{2,30}" maxlength="30">
+          <span class="endereco__sufixo">.caramujo.blog</span>
+        </span>
+        <button class="botao" type="submit">Criar meu blog</button>
+      </div>
+      <p class="endereco__previa" id="endereco-regra" aria-live="polite">Letras minúsculas, números e hífen. Seu blog vai morar em <strong id="previa">seunome.caramujo.blog</strong></p>
+    </form>
+  </section>
+
+  <section class="secao" aria-labelledby="como-fica">
+    <h2 id="como-fica">Markdown com pré-visualização</h2>
+    <p>Markdown é um jeito de formatar com caracteres comuns. Um asterisco de cada lado deixa a palavra em itálico, e uma cerquilha no começo da linha vira título. A pré-visualização fica ao lado enquanto você digita.</p>
+    <div class="lado-a-lado">
+      <div>
+        <p class="lado-a-lado__rotulo">O que você digita</p>
+<pre><code># Carimbos que ninguém fabrica mais
+
+A fábrica de carimbos da rua XV fechou em 2019. Sobrou um *carimbo de datas* que vai até 2030.
+
+- tinta roxa
+- tinta azul
+- uma almofada seca</code></pre>
+      </div>
+      <div class="amostra">
+        <p class="lado-a-lado__rotulo">O que aparece no blog</p>
+        <h3>Carimbos que ninguém fabrica mais</h3>
+        <p>A fábrica de carimbos da rua XV fechou em 2019. Sobrou um <em>carimbo de datas</em> que vai até 2030.</p>
+        <ul>
+          <li>tinta roxa</li>
+          <li>tinta azul</li>
+          <li>uma almofada seca</li>
+        </ul>
+        <p><a href="../blog/index.html">Ver um blog de exemplo</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao" aria-labelledby="o-que-vem">
+    <h2 id="o-que-vem">O que todo blog recebe, de graça</h2>
+    <ul class="itens">
+      <li><strong>Um endereço seu</strong> Algo como marta.caramujo.blog, pronto para mandar para quem quiser.</li>
+      <li><strong>Textos e páginas fixas</strong> Quantos quiser. Uma página "sobre", uma lista de livros, um contato.</li>
+      <li><strong>RSS e Atom</strong> Quem usa leitor de feeds acompanha o seu blog sem depender de rede social.</li>
+      <li><strong>Visitas contadas sem cookies</strong> O painel mostra de onde vêm os leitores, sem acompanhá-los por outros sites.</li>
+      <li><strong>Imagens</strong> Até 50 MB de fotos guardadas aqui mesmo, sem serviço externo.</li>
+      <li><strong>Tudo exportável</strong> Um clique baixa todos os seus textos em Markdown, com as imagens.</li>
+    </ul>
+  </section>
+
+  <section class="secao" aria-labelledby="varal">
+    <h2 id="varal">O Varal</h2>
+    <p>No cordel, os folhetos ficam presos num barbante para quem passa poder ler. O Varal do Caramujo segue a mesma ideia. Toda semana, uma pessoa da equipe escolhe textos dos blogs daqui e pendura na página, junto com as indicações que os autores fazem na Estante de cada blog.</p>
+    <p>Lá não aparecem curtidas, ranking ou números de visita. Blogs recém-criados esperam uma semana antes de poder entrar, o que afasta quem chega só para divulgar produto. <a href="varal.html">Ver o Varal desta semana</a></p>
+  </section>
+
+  <section class="secao" aria-labelledby="cartas">
+    <h2 id="cartas">Seus textos também chegam por e-mail</h2>
+    <p>Cada blog tem um campo para o leitor deixar o e-mail. Todo texto publicado segue como carta para essa lista, sem programa extra e sem cobrança por assinante. Quem recebe cancela com um clique. As Cartas fazem parte do plano Casa própria.</p>
+  </section>
+
+  <section class="secao" aria-labelledby="planos">
+    <h2 id="planos">Dois planos, em reais</h2>
+    <div class="planos-resumo">
+      <div class="plano">
+        <h3>Grátis</h3>
+        <p class="plano__preco">R$ 0</p>
+        <p>Um blog completo no endereço caramujo.blog, sem prazo para acabar.</p>
+      </div>
+      <div class="plano">
+        <h3>Casa própria</h3>
+        <p class="plano__preco">R$ 12 <small>por mês, ou R$ 96 por ano</small></p>
+        <p>Seu próprio domínio, Cartas por e-mail, até dez blogs e mais espaço para imagens. Pix, Pix Automático ou cartão.</p>
+      </div>
+    </div>
+    <p><a href="planos.html">Comparar os planos</a></p>
+  </section>
+
+  <section class="secao" aria-labelledby="saida">
+    <h2 id="saida">Se um dia o Caramujo fechar</h2>
+    <p>Deixamos três compromissos por escrito. A exportação completa funciona a qualquer momento, em qualquer plano. Os endereços dos seus textos não mudam enquanto o blog existir. E, se o serviço encerrar, avisaremos com seis meses de antecedência, mantendo os blogs no ar só para leitura durante esse prazo.</p>
+  </section>
+</main>
+
+<footer class="fim">
+  <p class="fim__nome">caramujo <span class="marca__concha">@</span>_/</p>
+  <nav class="fim__links" aria-label="Rodapé">
+    <a href="varal.html">Varal</a>
+    <a href="planos.html">Planos</a>
+    <a href="ajuda.html">Ajuda</a>
+    <a href="#termos">Termos</a>
+    <a href="#privacidade">Privacidade</a>
+    <a href="/en/" lang="en" hreflang="en">English</a>
+  </nav>
+  <p>Feito no Brasil. Este site não usa cookies de rastreamento nem scripts de terceiros.</p>
+</footer>
+
+</div>
+<script>
+(function () {
+  var campo = document.getElementById("endereco");
+  var previa = document.getElementById("previa");
+  if (!campo || !previa) return;
+  campo.addEventListener("input", function () {
+    var limpo = campo.value.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/\s+/g, "-").replace(/[^a-z0-9-]/g, "").replace(/-{2,}/g, "-").slice(0, 30);
+    if (limpo !== campo.value) campo.value = limpo;
+    previa.textContent = (limpo || "seunome") + ".caramujo.blog";
+  });
+})();
+</script>
+</body>
+</html>

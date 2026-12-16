@@ -1,0 +1,4 @@
+/* Acervo: tema Livro com margem larga e títulos em versalete */
+article h1 { font-variant: small-caps; letter-spacing: .03em; }
+article p:last-of-type { color: var(--tinta-2); font-size: .9em; }
+.livro li { margin: .4em 0; }
