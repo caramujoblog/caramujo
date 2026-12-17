@@ -79,8 +79,8 @@ ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blo
 <section class="secao" aria-labelledby="saida">
 <h2 id="saida">${en ? "If Caramujo ever closes" : "Se um dia o Caramujo fechar"}</h2>
 <p>${en
-    ? "We have put three commitments in writing. Full export works at any time, on any plan. The addresses of your posts do not change while the blog exists. And if the service shuts down, we will give six months' notice and keep blogs online, read-only, during that period."
-    : "Deixamos três compromissos por escrito. A exportação completa funciona a qualquer momento, em qualquer plano. Os endereços dos seus textos não mudam enquanto o blog existir. E, se o serviço encerrar, avisaremos com seis meses de antecedência, mantendo os blogs no ar só para leitura durante esse prazo."}</p>
+    ? "We have put three commitments in writing. Full export works at any time, on any plan. The addresses of your posts do not change while the blog exists. And if the service shuts down, we will give six months' notice and keep blogs online, read-only, during that period. Caramujo's code is open: anyone can check how it works."
+    : "Deixamos três compromissos por escrito. A exportação completa funciona a qualquer momento, em qualquer plano. Os endereços dos seus textos não mudam enquanto o blog existir. E, se o serviço encerrar, avisaremos com seis meses de antecedência, mantendo os blogs no ar só para leitura durante esse prazo. O código do Caramujo é aberto: qualquer pessoa pode conferir como ele funciona."}</p>
 </section>`;
 }
 

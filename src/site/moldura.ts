@@ -136,6 +136,7 @@ ${conteudo}
 <a href="${ingles ? "/en/terms/" : "/termos/"}">${ingles ? "Terms" : "Termos"}</a>
 <a href="${ingles ? "/en/privacy/" : "/privacidade/"}">${ingles ? "Privacy" : "Privacidade"}</a>
 <a href="/dados-do-vendedor/">${ingles ? "Seller details" : "Dados do vendedor"}</a>
+<a href="https://github.com/caramujoblog/caramujo">${ingles ? "Open source" : "Código aberto"}</a>
 </nav>
 <p>${ingles
     ? "Made in Brazil. No tracking cookies."
