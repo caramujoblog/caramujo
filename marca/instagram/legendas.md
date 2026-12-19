@@ -26,3 +26,15 @@ Seus textos saem do Caramujo quando você quiser: um clique baixa tudo em Markdo
 
 **9. Procuramos os primeiros autores do Varal** (09)
 O Varal é a seleção semanal de textos dos blogs do Caramujo, sem curtidas e sem ranking. Estamos procurando os primeiros. Crie seu blog, publique um texto e mande o link por direct. #caramujoblog #varal
+
+**11. Proposta de escrita nº 2** (11)
+Um objeto que atravessou o ano com você. Pode ser a caneca que não quebrou, o casaco que voltou do conserto, a chave de uma casa que já não é sua. Escreva no seu blog do Caramujo e mande o link por direct ou marque @caramujo.blog. Os textos escolhidos vão ao Varal. #caramujoblog #propostadeescrita
+
+**12. Montaigne** (12-montaigne)
+"Quero que me vejam aqui no meu jeito simples, natural e comum, sem esforço nem artifício, pois é a mim mesmo que pinto. [...] Assim, leitor, sou eu mesmo a matéria do meu livro."
+
+Michel de Montaigne abre os Ensaios com este aviso ao leitor, datado de 1º de março de 1580. O texto inteiro, em tradução do Caramujo a partir do francês, está no Acervo: acervo.caramujo.blog
+
+Imagem: retrato de Michel de Montaigne, c. 1578, autor desconhecido (atribuído a Daniel Dumonstier). Musée Condé, Chantilly. Domínio público.
+
+#montaigne #ensaios #filosofia #literatura #caramujoblog

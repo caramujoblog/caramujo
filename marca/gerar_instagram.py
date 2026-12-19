@@ -125,6 +125,75 @@ post("08.png", False, [("Sua casa vai com você.", "bold", 84, "tinta"), ("Expor
 # 9. Chamada para o Varal
 post("09.png", True, [("Procuramos os primeiros autores do Varal", "bold", 76, "tinta"), ("Crie seu blog, publique um texto e mande o link. Os primeiros vão ao Varal.", "regular", 42, "cinza")], True)
 
+# 10. Código aberto (carrossel)
+post("10-1.png", True, [("O Caramujo tem código aberto", "bold", 84, "tinta"), ("deslize »", "regular", 40, "cinza")], True)
+post("10-2.png", True, [("Dá para conferir.", "bold", 72, "fita"), ("Quando dizemos que as páginas não têm rastreador nem anúncio, qualquer pessoa que entende de código pode ir lá e ver.", "regular", 46, "tinta")])
+post("10-3.png", True, [("Não depende de uma pessoa só.", "bold", 72, "fita"), ("O código é público, e os seus textos saem com um clique, em Markdown.", "regular", 46, "tinta")])
+post("10-4.png", True, [("Feito com ajuda de IA.", "bold", 72, "fita"), ("O código foi escrito com o Claude Code e está aberto justamente para quem entende poder ler, criticar e sugerir.", "regular", 46, "tinta")])
+post("10-5.png", False, [("O código está em", "regular", 44, "cinza"), ("github.com/ caramujoblog/ caramujo", "bold", 68, "tinta"), ("Licença AGPL-3.0", "regular", 40, "cinza")], True)
+
+# 11. Proposta de escrita nº 2
+post("11.png", False, [("Proposta de escrita nº 2", "regular", 40, "fita"), ("Um objeto que atravessou o ano com você.", "bold", 76, "tinta"), ("Escreva no seu blog e mande o link para @caramujo.blog. Os textos escolhidos vão ao Varal.", "regular", 38, "cinza")])
+
+
+def story(nome, partes):
+    """Story 1080x1920 no fundo grafite, para os destaques."""
+    W, H = 1080, 1920
+    im, d = tela(True, W, H)
+    marca(d, 100, 200, 70, True)
+    cores = {"tinta": CLARO, "cinza": CINZA_E, "fita": FITA_E}
+    bloco(d, [(t, p, s, cores[c]) for t, p, s, c in partes], W, H)
+    rodape(d, True, W, H)
+    salvar(im, nome)
+
+
+# Stories do destaque "Comece aqui" (o link para caramujo.blog entra como figurinha, no app)
+story("story-comece-1.png", [("O Caramujo é um lugar para manter blog de texto.", "bold", 76, "tinta"), ("Sem anúncios, sem curtidas, sem rastreadores.", "regular", 46, "cinza")])
+story("story-comece-2.png", [("Seu blog em um minuto", "bold", 76, "fita"), ("1. escolha o endereço\n2. escreva\n3. publique", "regular", 56, "tinta")])
+story("story-comece-3.png", [("Grátis e sem prazo.", "bold", 76, "tinta"), ("Seus textos saem com você num clique, quando quiser.", "regular", 46, "cinza"), ("caramujo.blog", "bold", 60, "fita")])
+
+def obra_com_citacao(nome, obra, citacao, referencia, credito):
+    """Post do Acervo no estilo de cartão de citação: obra de arte em cima, citação em Garamond embaixo.
+    Foge do grafite e do papel liso dos outros posts; a marca fica pequena no rodapé."""
+    W, H = 1080, 1350
+    FUNDO, TEXTO, APAGADO = (242, 236, 225), (38, 34, 30), (120, 110, 98)
+    im = Image.new("RGB", (W, H), FUNDO)
+    d = ImageDraw.Draw(im)
+    gar = lambda estilo, tam: ImageFont.truetype(f"/usr/share/fonts/truetype/ebgaramond/EBGaramond12-{estilo}.ttf", tam)
+    quadro = Image.open(obra).convert("RGB")
+    alt = 700
+    quadro = quadro.resize((round(quadro.width * alt / quadro.height), alt), Image.LANCZOS)
+    x = (W - quadro.width) // 2
+    im.paste(quadro, (x, 90))
+    d.rectangle((x - 1, 89, x + quadro.width, 90 + alt), outline=(205, 196, 182))
+    y = 90 + alt + 60
+    for texto, f, cor, entre in [(citacao, gar("Italic", 56), TEXTO, 70), (referencia, gar("Regular", 32), TEXTO, 44)]:
+        for linha in quebrar(d, texto, f, W - 200):
+            d.text(((W - d.textlength(linha, font=f)) / 2, y), linha, font=f, fill=cor)
+            y += entre
+        y += 18
+    f = gar("Italic", 24)
+    for linha in quebrar(d, credito, f, W - 240):
+        d.text(((W - d.textlength(linha, font=f)) / 2, y), linha, font=f, fill=APAGADO)
+        y += 32
+    fm = fonte("bold", 30)
+    d.text((80, H - 80), "@", font=fm, fill=FITA_C)
+    d.text((80 + d.textlength("@", font=fm), H - 80), "_/", font=fm, fill=TINTA)
+    fr = fonte("regular", 24)
+    t = "acervo.caramujo.blog"
+    d.text((W - 80 - d.textlength(t, font=fr), H - 74), t, font=fr, fill=APAGADO)
+    salvar(im, nome)
+
+
+# 12. Montaigne, do Acervo, com o retrato de c. 1578
+obra_com_citacao(
+    "12-montaigne.png",
+    "conteudo/acervo/imagens/montaigne-retrato-c1578.jpg",
+    "“Assim, leitor, sou eu mesmo\na matéria do meu livro.”",
+    "Michel de Montaigne, Ensaios, “Ao leitor”, 1580",
+    "Retrato de Montaigne, c. 1578, autor desconhecido (atribuído a Daniel Dumonstier). Musée Condé, Chantilly. Domínio público.",
+)
+
 for i, t in enumerate(["Comece aqui", "Varal", "Propostas", "Diário", "Concha"], 1):
     destaque(f"destaque-{i}-{t.split()[0].lower()}.png", t)
 
