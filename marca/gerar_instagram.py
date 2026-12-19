@@ -140,10 +140,10 @@ def story(nome, partes):
     """Story 1080x1920 no fundo grafite, para os destaques."""
     W, H = 1080, 1920
     im, d = tela(True, W, H)
-    marca(d, 100, 200, 70, True)
+    marca(d, 100, 330, 70, True)  # abaixo da faixa do nome do perfil no story
     cores = {"tinta": CLARO, "cinza": CINZA_E, "fita": FITA_E}
     bloco(d, [(t, p, s, cores[c]) for t, p, s, c in partes], W, H)
-    rodape(d, True, W, H)
+    rodape(d, True, W, H - 230)  # acima da barra de resposta
     salvar(im, nome)
 
 
