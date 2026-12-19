@@ -21,4 +21,4 @@ De que se goza numa situação assim? De nada exterior a si, de nada senão de s
 
 ---
 
-Jean-Jacques Rousseau, *Os devaneios do caminhante solitário*, Quinta Caminhada, escrita por volta de 1777 e publicada em 1782. Trechos. Tradução do Caramujo a partir do francês.
+Jean-Jacques Rousseau, *Os devaneios do caminhante solitário*, Quinta Caminhada, escrita por volta de 1777 e publicada em 1782. Trechos da Quinta Caminhada; os cortes estão marcados com […]. Tradução do Caramujo a partir do francês.

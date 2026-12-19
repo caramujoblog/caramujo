@@ -16,4 +16,4 @@ Assim, leitor, sou eu mesmo a matéria do meu livro: não é razoável que empre
 
 ---
 
-Michel de Montaigne, *Ensaios*, "Ao leitor", 1580. Tradução do Caramujo a partir do francês.
+Michel de Montaigne, "Ao leitor", o aviso que abre os *Ensaios*, 1580. O aviso está completo; os ensaios, que vêm depois dele, não estão aqui. Tradução do Caramujo a partir do francês.

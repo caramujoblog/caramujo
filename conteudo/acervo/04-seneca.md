@@ -8,4 +8,4 @@ Faz assim, meu Lucílio: reivindica-te para ti mesmo, e o tempo que até agora t
 
 ---
 
-Sêneca, *Cartas a Lucílio*, carta I, c. 65 d.C. Tradução do Caramujo a partir do latim.
+Sêneca, *Cartas a Lucílio*, carta I, c. 65 d.C. Trecho: o começo da carta. Tradução do Caramujo a partir do latim.

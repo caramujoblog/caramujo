@@ -152,7 +152,7 @@ story("story-comece-1.png", [("O Caramujo é um lugar para manter blog de texto.
 story("story-comece-2.png", [("Seu blog em um minuto", "bold", 76, "fita"), ("1. escolha o endereço\n2. escreva\n3. publique", "regular", 56, "tinta")])
 story("story-comece-3.png", [("Grátis e sem prazo.", "bold", 76, "tinta"), ("Seus textos saem com você num clique, quando quiser.", "regular", 46, "cinza"), ("caramujo.blog", "bold", 60, "fita")])
 
-def obra_com_citacao(nome, obra, citacao, referencia, credito):
+def obra_com_citacao(nome, obra, citacao, referencia, credito, tam_citacao=56):
     """Post do Acervo no estilo de cartão de citação: obra de arte em cima, citação em Garamond embaixo.
     Foge do grafite e do papel liso dos outros posts; a marca fica pequena no rodapé."""
     W, H = 1080, 1350
@@ -161,13 +161,14 @@ def obra_com_citacao(nome, obra, citacao, referencia, credito):
     d = ImageDraw.Draw(im)
     gar = lambda estilo, tam: ImageFont.truetype(f"/usr/share/fonts/truetype/ebgaramond/EBGaramond12-{estilo}.ttf", tam)
     quadro = Image.open(obra).convert("RGB")
-    alt = 700
-    quadro = quadro.resize((round(quadro.width * alt / quadro.height), alt), Image.LANCZOS)
+    escala = min(700 / quadro.height, 900 / quadro.width)  # retrato ou paisagem cabem na mesma área
+    quadro = quadro.resize((round(quadro.width * escala), round(quadro.height * escala)), Image.LANCZOS)
+    alt = quadro.height
     x = (W - quadro.width) // 2
     im.paste(quadro, (x, 90))
     d.rectangle((x - 1, 89, x + quadro.width, 90 + alt), outline=(205, 196, 182))
     y = 90 + alt + 60
-    for texto, f, cor, entre in [(citacao, gar("Italic", 56), TEXTO, 70), (referencia, gar("Regular", 32), TEXTO, 44)]:
+    for texto, f, cor, entre in [(citacao, gar("Italic", tam_citacao), TEXTO, round(tam_citacao * 1.25)), (referencia, gar("Regular", 32), TEXTO, 44)]:
         for linha in quebrar(d, texto, f, W - 200):
             d.text(((W - d.textlength(linha, font=f)) / 2, y), linha, font=f, fill=cor)
             y += entre
@@ -192,6 +193,16 @@ obra_com_citacao(
     "“Assim, leitor, sou eu mesmo\na matéria do meu livro.”",
     "Michel de Montaigne, Ensaios, “Ao leitor”, 1580",
     "Retrato de Montaigne, c. 1578, autor desconhecido (atribuído a Daniel Dumonstier). Musée Condé, Chantilly. Domínio público.",
+)
+
+# 13. Rousseau, do Acervo, com a gravura de Hartmann
+obra_com_citacao(
+    "13-rousseau.png",
+    "conteudo/acervo/imagens/ilha-de-sao-pedro-hartmann-1790.jpg",
+    "“De que se goza numa situação assim?\nDe nada exterior a si, de nada senão\nde si mesmo e da própria existência.”",
+    "Jean-Jacques Rousseau, Os devaneios do caminhante solitário,\nQuinta Caminhada, 1782",
+    "Johann Joseph Hartmann, a ilha de São Pedro vista do sudoeste, 1790. Biblioteca Nacional Suíça, Coleção Gugelmann. Domínio público.",
+    tam_citacao=50,
 )
 
 for i, t in enumerate(["Comece aqui", "Varal", "Propostas", "Diário", "Concha"], 1):

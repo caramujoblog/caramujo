@@ -38,3 +38,12 @@ Michel de Montaigne abre os Ensaios com este aviso ao leitor, datado de 1º de m
 Imagem: retrato de Michel de Montaigne, c. 1578, autor desconhecido (atribuído a Daniel Dumonstier). Musée Condé, Chantilly. Domínio público.
 
 #montaigne #ensaios #filosofia #literatura #caramujoblog
+
+**13. Rousseau** (13-rousseau)
+"De que se goza numa situação assim? De nada exterior a si, de nada senão de si mesmo e da própria existência; enquanto esse estado dura, bastamo-nos a nós mesmos, como Deus."
+
+Na Quinta Caminhada dos Devaneios, escrita por volta de 1777, Rousseau lembra os dias na ilha de São Pedro, no lago de Bienne, quando se deitava num barco e o deixava ir à deriva. Trechos, em tradução do Caramujo a partir do francês, no Acervo: acervo.caramujo.blog
+
+Imagem: Johann Joseph Hartmann, a ilha de São Pedro vista do sudoeste, 1790. Biblioteca Nacional Suíça, Coleção Gugelmann. Domínio público.
+
+#rousseau #filosofia #literatura #devaneios #caramujoblog
