@@ -47,3 +47,12 @@ Na Quinta Caminhada dos Devaneios, escrita por volta de 1777, Rousseau lembra os
 Imagem: Johann Joseph Hartmann, a ilha de São Pedro vista do sudoeste, 1790. Biblioteca Nacional Suíça, Coleção Gugelmann. Domínio público.
 
 #rousseau #filosofia #literatura #devaneios #caramujoblog
+
+**14. Thoreau** (14-thoreau)
+"Por que havemos de viver com tanta pressa e desperdício de vida? Estamos decididos a morrer de fome antes de sentir fome."
+
+Em 1845, Henry David Thoreau foi morar numa cabana que ele mesmo construiu à beira do lago Walden, em Massachusetts, e ficou ali pouco mais de dois anos. Walden, publicado em 1854, conta essa experiência. Trechos do capítulo "Onde vivi e para que vivi", em tradução do Caramujo a partir do inglês, no Acervo: acervo.caramujo.blog
+
+Imagem: Asher Brown Durand, No bosque (In the Woods), 1855. The Metropolitan Museum of Art, Nova York. Domínio público.
+
+#thoreau #walden #filosofia #literatura #caramujoblog

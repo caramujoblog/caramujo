@@ -205,6 +205,16 @@ obra_com_citacao(
     tam_citacao=50,
 )
 
+# 14. Thoreau, do Acervo, com a pintura de Durand
+obra_com_citacao(
+    "14-thoreau.png",
+    "conteudo/acervo/imagens/durand-no-bosque-1855.jpg",
+    "“Por que havemos de viver com tanta\npressa e desperdício de vida?”",
+    "Henry David Thoreau, Walden, ou A vida nos bosques, 1854",
+    "Asher Brown Durand, No bosque (In the Woods), 1855. The Metropolitan Museum of Art, Nova York. Domínio público.",
+    tam_citacao=52,
+)
+
 for i, t in enumerate(["Comece aqui", "Varal", "Propostas", "Diário", "Concha"], 1):
     destaque(f"destaque-{i}-{t.split()[0].lower()}.png", t)
 
