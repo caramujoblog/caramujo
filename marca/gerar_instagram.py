@@ -288,6 +288,12 @@ for nome, obra, slug, citacao, ref, credito, tam in SEMANA:
     obra_com_citacao(f"{nome}.png", arquivo, citacao, ref, credito, tam_citacao=tam)
     story_obra(f"story-{nome}.png", arquivo, citacao, ref, f"acervo.caramujo.blog/{slug}", tam_citacao=min(tam, 48) if tam < 50 else 50)
 
+# Story do Thoreau (post 14), remarcado para a semana de Natal
+story_obra("story-14-thoreau.png", "conteudo/acervo/imagens/durand-no-bosque-1855.jpg",
+           "“Por que havemos de viver com tanta\npressa e desperdício de vida?”",
+           "Henry David Thoreau, Walden, ou A vida nos bosques, 1854",
+           "acervo.caramujo.blog/por-que-viver-com-tanta-pressa", tam_citacao=48)
+
 for i, t in enumerate(["Comece aqui", "Varal", "Propostas", "Diário", "Concha"], 1):
     destaque(f"destaque-{i}-{t.split()[0].lower()}.png", t)
 
