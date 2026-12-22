@@ -224,12 +224,14 @@ def story_obra(nome, obra, citacao, referencia, endereco, tam_citacao=50):
     d = ImageDraw.Draw(im)
     gar = lambda estilo, tam: ImageFont.truetype(f"/usr/share/fonts/truetype/ebgaramond/EBGaramond12-{estilo}.ttf", tam)
     quadro = Image.open(obra).convert("RGB")
-    escala = min(760 / quadro.height, 900 / quadro.width)
+    # A figurinha de link do Business Suite entra no centro do story (y de ~890 a ~1020) e não dá para arrastar:
+    # a obra fica acima dessa faixa e o texto começa abaixo dela.
+    escala = min(560 / quadro.height, 900 / quadro.width)
     quadro = quadro.resize((round(quadro.width * escala), round(quadro.height * escala)), Image.LANCZOS)
-    x, y0 = (W - quadro.width) // 2, 290
+    x, y0 = (W - quadro.width) // 2, 850 - quadro.height
     im.paste(quadro, (x, y0))
     d.rectangle((x - 1, y0 - 1, x + quadro.width, y0 + quadro.height), outline=(205, 196, 182))
-    y = y0 + quadro.height + 60
+    y = 1075
     for texto, f, entre in [(citacao, gar("Italic", tam_citacao), round(tam_citacao * 1.26)), (referencia, gar("Regular", 32), 44)]:
         for linha in quebrar(d, texto, f, W - 180):
             d.text(((W - d.textlength(linha, font=f)) / 2, y), linha, font=f, fill=TEXTO)
