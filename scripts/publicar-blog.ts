@@ -30,8 +30,10 @@ for (const arquivo of readdirSync(pasta).filter((f) => f.endsWith(".md")).sort()
   const corpo = bruto.slice(corte + 5).trim();
   const tipo = campos.tipo === "pagina" ? "pagina" : "texto";
   const etiquetas = JSON.stringify(etiquetasDeTexto(campos.etiquetas ?? ""));
+  // Data futura: o texto entra agendado (visivel_em vazio) e a rotina do site o libera na hora, trocando o cache.
+  const publicadoEm = campos.data ?? agora;
   sql.push(`INSERT INTO textos (blog_id, slug, titulo, corpo_md, corpo_html, resumo, tipo, situacao, etiquetas, idioma, pode_ir_ao_varal, publicado_em, atualizado_em, visivel_em, cartas_enviadas_em)
-VALUES (${blog}, ${q(campos.slug ?? "")}, ${q(campos.titulo ?? "")}, ${q(corpo)}, ${q(markdownParaHtml(corpo))}, ${q(resumir(corpo))}, '${tipo}', 'publicado', ${q(etiquetas)}, '', 0, ${q(campos.data ?? agora)}, ${q(agora)}, ${q(campos.data ?? agora)}, ${q(agora)})
+VALUES (${blog}, ${q(campos.slug ?? "")}, ${q(campos.titulo ?? "")}, ${q(corpo)}, ${q(markdownParaHtml(corpo))}, ${q(resumir(corpo))}, '${tipo}', 'publicado', ${q(etiquetas)}, '', 0, ${q(publicadoEm)}, ${q(agora)}, ${publicadoEm <= agora ? q(publicadoEm) : "NULL"}, ${q(agora)})
 ON CONFLICT (blog_id, slug) DO UPDATE SET titulo = excluded.titulo, corpo_md = excluded.corpo_md, corpo_html = excluded.corpo_html, resumo = excluded.resumo,
   tipo = excluded.tipo, situacao = 'publicado', etiquetas = excluded.etiquetas, atualizado_em = excluded.atualizado_em;`);
 }

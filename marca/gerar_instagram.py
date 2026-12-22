@@ -215,6 +215,79 @@ obra_com_citacao(
     tam_citacao=52,
 )
 
+def story_obra(nome, obra, citacao, referencia, endereco, tam_citacao=50):
+    """Story 1080x1920 no mesmo papel dos cartões do Acervo: obra, citação e o endereço do texto inteiro.
+    Deixa livres as faixas de cima (nome do perfil) e de baixo (barra de resposta)."""
+    W, H = 1080, 1920
+    FUNDO, TEXTO, APAGADO = (242, 236, 225), (38, 34, 30), (120, 110, 98)
+    im = Image.new("RGB", (W, H), FUNDO)
+    d = ImageDraw.Draw(im)
+    gar = lambda estilo, tam: ImageFont.truetype(f"/usr/share/fonts/truetype/ebgaramond/EBGaramond12-{estilo}.ttf", tam)
+    quadro = Image.open(obra).convert("RGB")
+    escala = min(760 / quadro.height, 900 / quadro.width)
+    quadro = quadro.resize((round(quadro.width * escala), round(quadro.height * escala)), Image.LANCZOS)
+    x, y0 = (W - quadro.width) // 2, 290
+    im.paste(quadro, (x, y0))
+    d.rectangle((x - 1, y0 - 1, x + quadro.width, y0 + quadro.height), outline=(205, 196, 182))
+    y = y0 + quadro.height + 60
+    for texto, f, entre in [(citacao, gar("Italic", tam_citacao), round(tam_citacao * 1.26)), (referencia, gar("Regular", 32), 44)]:
+        for linha in quebrar(d, texto, f, W - 180):
+            d.text(((W - d.textlength(linha, font=f)) / 2, y), linha, font=f, fill=TEXTO)
+            y += entre
+        y += 20
+    fr, fb = fonte("regular", 30), fonte("bold", 34)
+    y = max(y + 20, 1440)
+    chamada = "Leia o texto inteiro no Acervo:"
+    d.text(((W - d.textlength(chamada, font=fr)) / 2, y), chamada, font=fr, fill=APAGADO)
+    # Endereço longo quebra depois do domínio, em vez de encolher até ficar ilegível.
+    linhas = [endereco] if d.textlength(endereco, font=fb) <= W - 160 else [endereco[: endereco.index("/") + 1], endereco[endereco.index("/") + 1 :]]
+    for i, linha in enumerate(linhas):
+        d.text(((W - d.textlength(linha, font=fb)) / 2, y + 50 + i * 46), linha, font=fb, fill=FITA_C)
+    fm = fonte("bold", 30)
+    d.text((80, H - 330), "@", font=fm, fill=FITA_C)
+    d.text((80 + d.textlength("@", font=fm), H - 330), "_/", font=fm, fill=TINTA)
+    t2 = "@caramujo.blog"
+    fr2 = fonte("regular", 24)
+    d.text((W - 80 - d.textlength(t2, font=fr2), H - 324), t2, font=fr2, fill=APAGADO)
+    salvar(im, nome)
+
+
+# Semana de 22 a 28/12/2026: um texto do Acervo por dia, com post no feed e story com o endereço.
+SEMANA = [
+    ("15-florbela", "bastien-lepage-joana-darc-1879", "ser-poeta",
+     "“Ser poeta é ser mais alto, é ser maior\nDo que os homens! Morder como quem beija!”",
+     "Florbela Espanca, “Ser poeta”, Charneca em flor, 1931",
+     "Jules Bastien-Lepage, Joana d’Arc, 1879. The Metropolitan Museum of Art, Nova York. Domínio público.", 50),
+    ("16-woolf", "hammershoi-luar-strandgade-1900", "um-quarto-so-seu",
+     "“Tranquem as suas bibliotecas, se quiserem;\nmas não há portão, nem fechadura, nem trinco\nque vocês possam pôr na liberdade da minha mente.”",
+     "Virginia Woolf, Um quarto só seu, 1929",
+     "Vilhelm Hammershøi, Luar, Strandgade 30, 1900–1906. The Metropolitan Museum of Art, Nova York. Domínio público.", 44),
+    ("17-machado", "la-tour-madalena-penitente-1640", "missa-do-galo",
+     "“Os minutos voavam, ao contrário do que\ncostumam fazer, quando são de espera.”",
+     "Machado de Assis, “Missa do galo”, 1894",
+     "Georges de La Tour, Madalena penitente, c. 1640. The Metropolitan Museum of Art, Nova York. Domínio público.", 50),
+    ("18-caeiro", "van-gogh-girassois-1887", "o-meu-olhar-e-nitido-como-um-girassol",
+     "“Sinto-me nascido a cada momento\nPara a eterna novidade do Mundo...”",
+     "Alberto Caeiro (Fernando Pessoa), O guardador de rebanhos, II",
+     "Vincent van Gogh, Girassóis, 1887. The Metropolitan Museum of Art, Nova York. Domínio público.", 52),
+    ("19-nietzsche", "friedrich-dois-homens-lua-1825", "o-maior-dos-pesos",
+     "“A eterna ampulheta da existência será sempre\nvirada outra vez, e tu com ela,\npoeirinha da poeira!”",
+     "Friedrich Nietzsche, A gaia ciência, aforismo 341, 1882",
+     "Caspar David Friedrich, Dois homens contemplando a lua, c. 1825–1830. The Metropolitan Museum of Art, Nova York. Domínio público.", 46),
+    ("20-emerson", "cole-curva-do-rio-1836", "confia-em-ti-mesmo",
+     "“Confia em ti mesmo: todo coração\nvibra com essa corda de ferro.”",
+     "Ralph Waldo Emerson, “Confiança em si”, 1841",
+     "Thomas Cole, A curva do rio (vista do monte Holyoke depois de uma tempestade), 1836. The Metropolitan Museum of Art, Nova York. Domínio público.", 52),
+    ("21-kant", "rembrandt-aristoteles-homero-1653", "ousa-saber",
+     "“Sapere aude! Tem coragem de te servir\ndo teu próprio entendimento!”",
+     "Immanuel Kant, “O que é o Esclarecimento?”, 1784",
+     "Rembrandt, Aristóteles com um busto de Homero, 1653. The Metropolitan Museum of Art, Nova York. Domínio público.", 52),
+]
+for nome, obra, slug, citacao, ref, credito, tam in SEMANA:
+    arquivo = f"conteudo/acervo/imagens/{obra}.jpg"
+    obra_com_citacao(f"{nome}.png", arquivo, citacao, ref, credito, tam_citacao=tam)
+    story_obra(f"story-{nome}.png", arquivo, citacao, ref, f"acervo.caramujo.blog/{slug}", tam_citacao=min(tam, 48) if tam < 50 else 50)
+
 for i, t in enumerate(["Comece aqui", "Varal", "Propostas", "Diário", "Concha"], 1):
     destaque(f"destaque-{i}-{t.split()[0].lower()}.png", t)
 
