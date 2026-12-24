@@ -110,7 +110,7 @@ docs/                 identidade visual e regras de escrita
 
 O Caramujo é um projeto de uma pessoa só, que não é programadora: um professor e pesquisador de filosofia que acompanha a conversa sobre descentralização das redes, Linux e software livre. As ideias, as decisões de produto e todos os textos do site são dele. O código foi escrito com o [Claude Code](https://claude.com/claude-code), a ferramenta de programação da Anthropic, a partir do que ele pedia e discutia com ela; os commits trazem a linha `Co-Authored-By` correspondente.
 
-Ele não lê o código linha por linha. Lê e revisa os textos, as telas e o comportamento do site. O código se apoia em testes automáticos (`npm test`), na conferência de originalidade, na integração contínua do GitHub a cada mudança, numa varredura de segredos com o [gitleaks](https://github.com/gitleaks/gitleaks) e em revisões de segurança e de código feitas com a própria ferramenta. Por isso mesmo, crítica técnica de quem entende é muito bem-vinda: veja [CONTRIBUTING.md](CONTRIBUTING.md) e, para falhas de segurança, [SECURITY.md](SECURITY.md).
+Ele não lê o código linha por linha. Lê e revisa os textos, as telas e o comportamento do site. O código se apoia em testes automáticos (`npm test`), na conferência de originalidade, na integração contínua do GitHub a cada mudança, numa varredura de senhas e chaves esquecidas com o [gitleaks](https://github.com/gitleaks/gitleaks), que percorre todo o histórico do Git a cada envio (`.github/workflows/segredos.yml`), e em revisões de segurança e de código feitas com a própria ferramenta. Por isso mesmo, crítica técnica de quem entende é muito bem-vinda: veja [CONTRIBUTING.md](CONTRIBUTING.md) e, para falhas de segurança, [SECURITY.md](SECURITY.md).
 
 ## Licença
 
