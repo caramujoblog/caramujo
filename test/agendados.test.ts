@@ -40,15 +40,11 @@ describe("textos agendados", () => {
   });
 });
 
-describe("temas exclusivos da Concha", () => {
-  it("grátis não consegue escolher; Concha consegue e a fonte do tema é carregada", async () => {
-    const { email, senha, usuarioId, blog } = await novaConta("temas");
+describe("temas", () => {
+  it("o plano grátis escolhe qualquer um dos seis, e a fonte do tema é carregada", async () => {
+    const { email, senha, blog } = await novaConta("temas");
     const cookie = await entrar(email, senha);
     const campos = { titulo: blog.titulo, tema: "livro", varal: "1", bloquear_ia: "1" };
-    await enviarFormulario(`${PRINCIPAL}/escrivaninha/b/${blog.id}/ajustes`, campos, cookie);
-    expect((await blogAtual(blog.id)).tema).toBe("datilografado");
-
-    await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "x" });
     await enviarFormulario(`${PRINCIPAL}/escrivaninha/b/${blog.id}/ajustes`, campos, cookie);
     expect((await blogAtual(blog.id)).tema).toBe("livro");
     const html = await (await chamar(urlDoBlog(blog.subdominio))).text();
@@ -56,15 +52,12 @@ describe("temas exclusivos da Concha", () => {
     expect(html).not.toContain("courier-prime-regular.woff2");
   });
 
-  it("quem sai da Concha volta a ver o tema Datilografado", async () => {
+  it("quem sai da Concha continua com o tema que escolheu", async () => {
     const { usuarioId, blog } = await novaConta("saiu");
     await ambiente.BANCO.prepare("UPDATE blogs SET tema = 'maquina-antiga' WHERE id = ?").bind(blog.id).run();
     await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "x" });
-    expect(await (await chamar(urlDoBlog(blog.subdominio))).text()).toContain("special-elite-regular.woff2");
     await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_cancelada", usuarioId, idExterno: "x", validoAte: new Date(Date.now() - 1000).toISOString() });
-    const html = await (await chamar(urlDoBlog(blog.subdominio))).text();
-    expect(html).toContain("courier-prime-regular.woff2");
-    expect(html).not.toContain("special-elite");
+    expect(await (await chamar(urlDoBlog(blog.subdominio))).text()).toContain("special-elite-regular.woff2");
   });
 
   it("blog suspenso não manda Cartas", async () => {

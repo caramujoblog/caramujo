@@ -15,9 +15,9 @@ Plataforma de blogs de texto, leves e sem rastreadores. Qualquer pessoa cria uma
   - **Varal** (descoberta com curadoria humana semanal);
   - **Estante** (blogs que o autor recomenda);
   - **Sublinhar** (sinal de leitura que só o autor vê);
-  - CSS próprio, que muda a aparência do blog sem tocar no rodapé com "Escrito no Caramujo" e "Denunciar este blog";
+  - seis temas e CSS próprio, que muda a aparência do blog sem tocar no rodapé com "Escrito no Caramujo" e "Denunciar este blog";
   - exportação completa em Markdown.
-- **Plano Concha (pago):** domínio próprio com HTTPS, **Cartas** (cada texto novo vai por e-mail aos assinantes), três temas a mais, até dez blogs, 5 GB de imagens, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé.
+- **Plano Concha (pago):** domínio próprio com HTTPS, **Cartas** (cada texto novo vai por e-mail aos assinantes), até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé.
 - **Princípios:** páginas públicas sem nenhum JavaScript, fonte única (Courier Prime), CSS embutido, nada de rastreador, compromisso escrito de saída.
 
 A identidade visual e as regras de escrita estão em [docs/identidade.md](docs/identidade.md).
@@ -100,7 +100,7 @@ src/painel/           Escrivaninha: editor, ajustes, Estante, visitas, imagens, 
 src/varal/            Varal e curadoria
 src/pagamentos/       pagamentos independentes do provedor
 src/cartas.ts         assinatura e envio das Cartas
-src/temas/            temas grátis (Datilografado, Carbono, Mimeógrafo) e da Concha (Caderno, Livro, Máquina antiga)
+src/temas/            os seis temas e a limpeza do CSS próprio
 migrations/           esquema do banco
 test/                 testes automatizados
 prototipo/            protótipo estático da Fase 3

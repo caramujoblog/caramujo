@@ -36,11 +36,20 @@ function usaApiReal(env: Ambiente): boolean {
   return env.AMBIENTE === "producao" && Boolean(env.CLOUDFLARE_ZONA_ID && env.CLOUDFLARE_TOKEN_DOMINIOS);
 }
 
+/**
+ * Domínios próprios funcionam de verdade? No local, sempre (tudo é simulado). Em produção, só com a zona e o token
+ * do Cloudflare for SaaS configurados; sem eles, nada de fingir que o domínio está ativo.
+ */
+export function dominiosLigados(env: Ambiente): boolean {
+  return env.AMBIENTE !== "producao" || usaApiReal(env);
+}
+
 export async function dominioDoBlog(env: Ambiente, blogId: number): Promise<Dominio | null> {
   return env.BANCO.prepare("SELECT * FROM dominios WHERE blog_id = ?").bind(blogId).first<Dominio>();
 }
 
-export async function adicionarDominio(env: Ambiente, blog: Blog, entrada: string): Promise<"ok" | "invalido" | "ocupado"> {
+export async function adicionarDominio(env: Ambiente, blog: Blog, entrada: string): Promise<"ok" | "invalido" | "ocupado" | "desligado"> {
+  if (!dominiosLigados(env)) return "desligado";
   const host = hostnameValido(env, entrada);
   if (!host) return "invalido";
   const dono = await env.BANCO.prepare("SELECT blog_id FROM dominios WHERE hostname = ?").bind(host).first<{ blog_id: number }>();
@@ -81,7 +90,9 @@ export async function verificarDominio(env: Ambiente, blog: Blog): Promise<Domin
   if (!dominio) return null;
   let situacao: Dominio["situacao"] = dominio.situacao;
   let detalhe = "";
-  if (!usaApiReal(env)) {
+  if (!dominiosLigados(env)) {
+    situacao = "pendente";
+  } else if (!usaApiReal(env)) {
     situacao = "ativo";
   } else if (dominio.id_externo) {
     const r = await apiCloudflare(env, `/custom_hostnames/${dominio.id_externo}`);

@@ -64,7 +64,7 @@ ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blo
 <li><strong>${en ? "Your own CSS" : "CSS próprio"}</strong> ${en ? "Change colours, type and spacing with CSS. Settings has a starting template with the theme's colours." : "Mude cores, letras e espaços com CSS. Em Ajustes há um modelo para começar, com as cores do tema."}</li>
 <li><strong>${en ? "Everything exportable" : "Tudo exportável"}</strong> ${en ? "One click downloads all your posts as Markdown, with the images." : "Um clique baixa todos os seus textos em Markdown, com as imagens."}</li>
 </ul>
-<p>${en ? "Letters by email, your own domain and more themes come with the Concha plan." : "Cartas por e-mail, domínio próprio e mais temas estão na Concha."} <a href="${en ? "/en/pricing/" : "/planos/"}">${en ? "See the plans" : "Ver os planos"}</a></p>
+<p>${en ? "Letters by email, your own domain, PDF and audio files and more space come with the Concha plan." : "Cartas por e-mail, domínio próprio, PDF e áudio nos textos e mais espaço estão na Concha."} <a href="${en ? "/en/pricing/" : "/planos/"}">${en ? "See the plans" : "Ver os planos"}</a></p>
 </section>
 
 <section class="secao" aria-labelledby="varal">
@@ -89,12 +89,12 @@ function resumoPlanos(idioma: Idioma): HtmlConfiavel {
   const en = idioma === "en";
   return html`<div class="planos">
 <div class="plano"><h3>${en ? "Free" : "Grátis"}</h3><p class="preco">${en ? "US$ 0" : "R$ 0"}</p>
-<p>${en ? "A complete blog on a caramujo.blog address, with your own CSS and no end date." : "Um blog completo no endereço caramujo.blog, com CSS próprio e sem prazo para acabar."}</p></div>
+<p>${en ? "A complete blog on a caramujo.blog address, with six themes, your own CSS and no end date." : "Um blog completo no endereço caramujo.blog, com seis temas, CSS próprio e sem prazo para acabar."}</p></div>
 <div class="plano"><h3>${en ? "Concha" : "Concha"}</h3>
 <p class="preco">${en ? `US$ ${PRECOS.usd.mensal}` : `R$ ${PRECOS.brl.mensal}`} <small>${en ? `a month, or US$ ${PRECOS.usd.anual} a year` : `por mês, ou R$ ${PRECOS.brl.anual} por ano`}</small></p>
 <p>${en
-    ? "Letters by email for your readers, three extra themes with their own typefaces, up to ten blogs and 5 GB of images. Already have a domain? Connect it at no extra cost."
-    : "Cartas por e-mail para os seus leitores, três temas a mais com fontes próprias, até dez blogs e 5 GB de imagens. Já tem um domínio? É só conectar, sem custo extra."}</p></div>
+    ? "Letters by email for your readers and your blog on a domain of your own, with HTTPS. Also up to ten blogs, 5 GB of images, PDF and MP3 audio in your posts, full statistics and no Caramujo credit in the footer."
+    : "Cartas por e-mail para os seus leitores e o blog num domínio seu, com HTTPS. Também: até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas completas e rodapé sem a assinatura do Caramujo."}</p></div>
 </div>`;
 }
 
@@ -115,7 +115,7 @@ export function planos(idioma: Idioma, vagas: number = VAGAS_FUNDADOR, emBreve =
         ["Image storage", mb(g.bytesImagens), mb(c.bytesImagens)],
         ["Letters by email", nao, `up to ${c.assinantesCartas.toLocaleString("en")} subscribers, ${c.cartasPorMes} letters a month`],
         ["Cookie-free statistics", `last ${g.estatisticasDias} days`, "full history"],
-        ["Themes", "3", "6, with two extra typefaces"],
+        ["PDF and MP3 audio in posts", nao, "yes, up to 20 MB each"],
         ["Schedule posts", sim, "yes, and the letter goes out on time"],
         ["Custom CSS", sim, sim],
         ["Caramujo credit in the footer", "shown", "can be removed"],
@@ -126,7 +126,7 @@ export function planos(idioma: Idioma, vagas: number = VAGAS_FUNDADOR, emBreve =
         ["Espaço para imagens", mb(g.bytesImagens), mb(c.bytesImagens)],
         ["Cartas por e-mail", nao, `até ${c.assinantesCartas.toLocaleString("pt-BR")} assinantes, ${c.cartasPorMes} cartas por mês`],
         ["Estatísticas sem cookies", `últimos ${g.estatisticasDias} dias`, "histórico completo"],
-        ["Temas", "3", "6, com duas fontes a mais"],
+        ["PDF e áudio MP3 nos textos", nao, "sim, até 20 MB cada"],
         ["Agendar textos", sim, "sim, e a carta sai na hora marcada"],
         ["CSS próprio", sim, sim],
         ["Assinatura do Caramujo no rodapé", "aparece", "pode tirar"],
@@ -155,8 +155,8 @@ ${vitrine ? html`<p><a href="${vitrine}">${en ? "See what custom CSS can do, on 
 <section class="secao" aria-labelledby="comparar">
 <h2 id="comparar">${en ? "What changes between the plans" : "O que muda de um plano para o outro"}</h2>
 <p>${en
-    ? "Both plans include a caramujo.blog address, unlimited posts and pages, scheduled posts, your own CSS, a Pix key or support link, a place on the Varal and Markdown export."
-    : "Nos dois planos: endereço em caramujo.blog, textos e páginas sem limite, agendamento, CSS próprio, chave Pix ou link de apoio, entrada no Varal e exportação em Markdown."}</p>
+    ? "Both plans include a caramujo.blog address, unlimited posts and pages, scheduled posts, all six themes, your own CSS, a Pix key or support link, a place on the Varal and Markdown export."
+    : "Nos dois planos: endereço em caramujo.blog, textos e páginas sem limite, agendamento, os seis temas, CSS próprio, chave Pix ou link de apoio, entrada no Varal e exportação em Markdown."}</p>
 <table class="comparacao">
 <thead><tr><th scope="col">${en ? "Feature" : "Recurso"}</th><th scope="col">${en ? "Free" : "Grátis"}</th><th scope="col">${en ? "Concha" : "Concha"}</th></tr></thead>
 <tbody>${linhas.map(([a, b, d]) => html`<tr><td>${a}</td><td>${b}</td><td>${d}</td></tr>`)}</tbody>

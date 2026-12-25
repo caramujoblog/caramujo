@@ -124,6 +124,7 @@ function comPoliticaDoBlog(resposta: Response, env: Ambiente): Response {
       "style-src 'unsafe-inline'",
       `font-src ${principal}`,
       `img-src 'self' ${principal} data: https:`,
+      `media-src ${principal}`,
       "form-action 'self'",
       "base-uri 'none'",
       "object-src 'none'",

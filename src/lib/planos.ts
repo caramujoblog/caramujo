@@ -10,6 +10,7 @@ export interface Recursos {
   dominioProprio: boolean;
   cssProprio: boolean;
   temasExtras: boolean;
+  arquivos: boolean; // PDF e áudio MP3 nos textos
   removerAssinatura: boolean;
   estatisticasDias: number | null; // null = histórico completo
 }
@@ -22,7 +23,8 @@ export const RECURSOS: Record<Plano, Recursos> = {
     cartasPorMes: 0,
     dominioProprio: false,
     cssProprio: true, // grátis desde 2027-01 (ver interno/decisoes.md)
-    temasExtras: false,
+    temasExtras: true, // os seis temas valem para todos desde 2027-01
+    arquivos: false,
     removerAssinatura: false,
     estatisticasDias: 30,
   },
@@ -34,6 +36,7 @@ export const RECURSOS: Record<Plano, Recursos> = {
     dominioProprio: true,
     cssProprio: true,
     temasExtras: true,
+    arquivos: true,
     removerAssinatura: true,
     estatisticasDias: null,
   },

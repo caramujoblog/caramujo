@@ -166,6 +166,7 @@ code{font-family:inherit;background:var(--papel-2);padding:.05em .35ch}
 pre{background:var(--papel-2);padding:1em 2ch;overflow-x:auto;line-height:1.45}
 pre code{background:none;padding:0}
 img,video{max-width:100%;height:auto;display:block}
+.audio{margin:0 0 1.2em}.audio audio{width:100%;display:block}.audio figcaption{color:var(--tinta-2);font-size:.92em;margin-top:.3em}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:.35em 2ch .35em 0;vertical-align:top}
 thead th{border-bottom:.1em solid var(--tinta)}

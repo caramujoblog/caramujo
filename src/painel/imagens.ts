@@ -11,9 +11,15 @@ const TIPOS: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
 };
+// Na Concha: PDF (baixado ao clicar) e áudio MP3 (tocado no próprio texto, sem script).
+const TIPOS_DA_CONCHA: Record<string, string> = {
+  "application/pdf": "pdf",
+  "audio/mpeg": "mp3",
+};
 export const LIMITE_POR_ARQUIVO = 5 * 1024 * 1024;
+export const LIMITE_PDF_AUDIO = 20 * 1024 * 1024;
 
-export type ResultadoImagem = { ok: true; chave: string } | { ok: false; erro: "tipo" | "grande" | "cota" };
+export type ResultadoImagem = { ok: true; chave: string } | { ok: false; erro: "tipo" | "grande" | "cota" | "concha" };
 
 export async function bytesUsados(env: Ambiente, usuarioId: number): Promise<number> {
   const r = await env.BANCO.prepare(
@@ -30,14 +36,18 @@ function pareceImagem(b: Uint8Array, extensao: string): boolean {
   if (extensao === "jpg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
   if (extensao === "png") return b[0] === 0x89 && ascii(1, 4) === "PNG";
   if (extensao === "gif") return ascii(0, 4) === "GIF8";
+  if (extensao === "pdf") return ascii(0, 5) === "%PDF-";
+  if (extensao === "mp3") return ascii(0, 3) === "ID3" || (b[0] === 0xff && ((b[1] ?? 0) & 0xe0) === 0xe0);
   return ascii(0, 4) === "RIFF" && ascii(8, 12) === "WEBP";
 }
 
 export async function guardarImagem(env: Ambiente, blog: Blog, arquivo: File, descricao = ""): Promise<ResultadoImagem> {
-  const extensao = TIPOS[arquivo.type];
-  if (!extensao) return { ok: false, erro: "tipo" };
-  if (arquivo.size > LIMITE_POR_ARQUIVO) return { ok: false, erro: "grande" };
   const recursos = await recursosDoUsuario(env, blog.usuario_id);
+  const daConcha = TIPOS_DA_CONCHA[arquivo.type];
+  if (daConcha && !recursos.arquivos) return { ok: false, erro: "concha" };
+  const extensao = TIPOS[arquivo.type] ?? daConcha;
+  if (!extensao) return { ok: false, erro: "tipo" };
+  if (arquivo.size > (daConcha ? LIMITE_PDF_AUDIO : LIMITE_POR_ARQUIVO)) return { ok: false, erro: "grande" };
   if ((await bytesUsados(env, blog.usuario_id)) + arquivo.size > recursos.bytesImagens) return { ok: false, erro: "cota" };
 
   const bytes = await arquivo.arrayBuffer();

@@ -33,6 +33,13 @@ md.renderer.rules.link_open = (tokens, idx, opcoes, env, self) => {
 const imagemPadrao = md.renderer.rules.image;
 md.renderer.rules.image = (tokens, idx, opcoes, env, self) => {
   const token = tokens[idx];
+  // ![descrição](arquivo.mp3) vira um tocador do próprio navegador, sem script. Quem não tem tocador vê o link.
+  const src = String(token?.attrGet("src") ?? "");
+  if (/\.mp3(?:[?#]|$)/i.test(src)) {
+    const descricao = md.utils.escapeHtml(token?.content || "Áudio");
+    const endereco = md.utils.escapeHtml(src);
+    return `<figure class="audio"><audio controls preload="none" src="${endereco}"><a href="${endereco}">${descricao}</a></audio><figcaption>${descricao}</figcaption></figure>`;
+  }
   token?.attrSet("loading", "lazy");
   token?.attrSet("decoding", "async");
   return imagemPadrao ? imagemPadrao(tokens, idx, opcoes, env, self) : self.renderToken(tokens, idx, opcoes);

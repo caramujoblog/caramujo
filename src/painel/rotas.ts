@@ -18,7 +18,7 @@ import { PRECOS } from "../site/paginas";
 import { molduraDoSite } from "../site/moldura";
 import { analisarCssProprio, LIMITE_CSS, modeloCss, TEMAS } from "../temas/temas";
 import type { Ambiente, Blog, Texto, Usuario } from "../tipos";
-import { adicionarDominio, alvoCname, dominioDoBlog, removerDominio, verificarDominio } from "./dominios";
+import { adicionarDominio, alvoCname, dominioDoBlog, dominiosLigados, removerDominio, verificarDominio } from "./dominios";
 import { exportarConta } from "./exportar";
 import { apagarImagem, bytesUsados, guardarImagem, SCRIPT_LIMPAR_METADADOS } from "./imagens";
 import { registrarSinaisDeCss, sinaisDeCss } from "./sinais-de-css";
@@ -366,7 +366,7 @@ ${c.req.query("salvo") ? html`<p class="ok" role="status">Ajustes salvos.</p>` :
 <fieldset style="border:0;padding:0;margin:0 0 1.1em"><legend style="font-weight:700">Tema</legend>
 ${TEMAS.map((t) => {
       const bloqueado = t.exclusivo && !recursos.temasExtras;
-      return html`<p style="margin:.3em 0"><label style="font-weight:400"><input type="radio" name="tema" value="${t.id}"${blog.tema === t.id ? confiavel(" checked") : ""}${bloqueado ? confiavel(" disabled") : ""}> <strong style="color-scheme:light dark;color:${t.claro.tinta};color:light-dark(${t.claro.tinta},${t.escuro.tinta})">${t.nome["pt-BR"]}</strong>: ${t.descricao["pt-BR"]}${t.exclusivo ? html` <span class="situacao">(Concha)</span>` : ""}</label></p>`;
+      return html`<p style="margin:.3em 0"><label style="font-weight:400"><input type="radio" name="tema" value="${t.id}"${blog.tema === t.id ? confiavel(" checked") : ""}${bloqueado ? confiavel(" disabled") : ""}> <strong style="color-scheme:light dark;color:${t.claro.tinta};color:light-dark(${t.claro.tinta},${t.escuro.tinta})">${t.nome["pt-BR"]}</strong>: ${t.descricao["pt-BR"]}${bloqueado ? html` <span class="situacao">(Concha)</span>` : ""}</label></p>`;
     })}</fieldset>
 <fieldset style="border:0;padding:0;margin:0 0 1.1em"><legend style="font-weight:700">Apoie quem escreve (opcional, em qualquer plano)</legend>
 <p><label for="apoio_pix">Sua chave Pix</label><input id="apoio_pix" name="apoio_pix" maxlength="80" value="${blog.apoio_pix}" aria-describedby="apoio-ajuda"></p>
@@ -565,26 +565,37 @@ rotasDaEscrivaninha.get("/b/:id/imagens", async (c) => {
   const origem = origemPrincipal(c.env);
   const erro = c.req.query("erro");
   const mensagensErro: Record<string, string> = {
-    tipo: "Envie JPG, PNG, WEBP ou GIF.",
-    grande: "Cada imagem pode ter até 5 MB.",
+    tipo: recursos.arquivos ? "Envie JPG, PNG, WEBP, GIF, PDF ou MP3." : "Envie JPG, PNG, WEBP ou GIF.",
+    grande: "Cada imagem pode ter até 5 MB; cada PDF ou MP3, até 20 MB.",
     cota: "O espaço de imagens do seu plano acabou.",
+    concha: "PDF e áudio MP3 fazem parte da Concha.",
   };
+  const tiposAceitos = `image/jpeg,image/png,image/webp,image/gif${recursos.arquivos ? ",application/pdf,audio/mpeg" : ""}`;
   return pagina(
     c,
     "Imagens",
     html`<h1>Imagens</h1>
 ${menuDoBlog(blog, "imagens/")}
 <p>Usado: ${mb(usado)} de ${mb(recursos.bytesImagens)}. Antes do envio, o navegador tira os dados escondidos das fotos, como o local onde foram tiradas.</p>
+<p class="nota">${recursos.arquivos
+      ? "Na Concha, também dá para enviar PDF (até 20 MB, o leitor baixa ao clicar) e áudio MP3 (até 20 MB, toca no próprio texto)."
+      : html`PDF e áudio MP3 nos textos fazem parte da <a href="/escrivaninha/plano/">Concha</a>.`}</p>
 ${erro && mensagensErro[erro] ? html`<p class="erro" role="alert">${mensagensErro[erro]}</p>` : ""}
 <form class="form" id="form-imagem" method="post" action="/escrivaninha/b/${blog.id}/imagens/" enctype="multipart/form-data">
-<p><label for="arquivo">Escolher imagem</label><input id="arquivo" name="arquivo" type="file" accept="image/jpeg,image/png,image/webp,image/gif" required></p>
-<p><label for="descricao">Descrição da imagem (para quem não enxerga)</label><input id="descricao" name="descricao" maxlength="200"></p>
+<p><label for="arquivo">${recursos.arquivos ? "Escolher imagem, PDF ou MP3" : "Escolher imagem"}</label><input id="arquivo" name="arquivo" type="file" accept="${tiposAceitos}" required></p>
+<p><label for="descricao">${recursos.arquivos ? "Descrição (para quem não enxerga ou não ouve; no PDF, vira o texto do link)" : "Descrição da imagem (para quem não enxerga)"}</label><input id="descricao" name="descricao" maxlength="200"></p>
 <p><button class="botao" type="submit">Enviar</button></p>
 </form>
 ${results.length
       ? html`<ul class="lista-simples">${results.map(
-          (i) => html`<li style="display:block"><img src="${origem}/i/${i.chave}" alt="${i.descricao}" loading="lazy" style="max-height:8em;width:auto">
-<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>![${i.descricao || "descreva a imagem aqui"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>
+          (i) => html`<li style="display:block">${i.chave.endsWith(".pdf")
+            ? html`<p>PDF: <a href="${origem}/i/${i.chave}">${i.descricao || i.chave}</a></p>
+<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>[${i.descricao || "nome do arquivo"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>`
+            : i.chave.endsWith(".mp3")
+              ? html`<audio controls preload="none" src="${origem}/i/${i.chave}"></audio>
+<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>![${i.descricao || "descreva o áudio aqui"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>`
+              : html`<img src="${origem}/i/${i.chave}" alt="${i.descricao}" loading="lazy" style="max-height:8em;width:auto">
+<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>![${i.descricao || "descreva a imagem aqui"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>`}
 <form method="post" action="/escrivaninha/b/${blog.id}/imagens/${i.id}/apagar" onsubmit="return confirm('Apagar esta imagem? Os textos que usam ela ficam sem a imagem.')"><button class="botao botao--claro" type="submit">Apagar</button></form></li>`,
         )}</ul>`
       : ""}`,
@@ -662,6 +673,8 @@ rotasDaEscrivaninha.get("/b/:id/dominio", async (c) => {
 ${menuDoBlog(blog, "dominio/")}
 ${!recursos.dominioProprio
       ? html`<p>Use um endereço seu, como cadernodamarta.com.br, no lugar de ${blog.subdominio}.${c.env.DOMINIO_PRINCIPAL}. Faz parte da <a href="/escrivaninha/plano/">Concha</a>.</p>`
+      : !dominiosLigados(c.env) && !dominio
+        ? html`<p>A ligação de domínios próprios ainda está sendo preparada. Assim que estiver pronta, ela aparece aqui e avisamos por e-mail. Dúvidas: ajuda@${c.env.DOMINIO_PRINCIPAL}.</p>`
       : dominio
         ? html`<p>Domínio: <strong>${dominio.hostname}</strong>. Situação: ${dominio.situacao === "ativo" ? "funcionando, com HTTPS" : dominio.situacao === "erro" ? "com erro" : "esperando configuração"}.</p>
 ${dominio.situacao !== "ativo"
@@ -673,7 +686,7 @@ ${dominio.detalhe && detalhe[dominio.detalhe] ? html`<p class="erro">${detalhe[d
 <form method="post" action="/escrivaninha/b/${blog.id}/dominio/verificar"><button class="botao" type="submit">Verificar</button></form>`
             : ""}
 <form method="post" action="/escrivaninha/b/${blog.id}/dominio/remover" style="margin-top:2em"><button class="botao botao--claro" type="submit">Deixar de usar este domínio</button></form>`
-        : html`${erro ? html`<p class="erro" role="alert">${erro === "ocupado" ? "Esse domínio já está ligado a outro blog." : "Esse endereço não parece um domínio válido."}</p>` : ""}
+        : html`${erro ? html`<p class="erro" role="alert">${erro === "ocupado" ? "Esse domínio já está ligado a outro blog." : erro === "desligado" ? "A ligação de domínios ainda está sendo preparada." : "Esse endereço não parece um domínio válido."}</p>` : ""}
 <form class="form" method="post" action="/escrivaninha/b/${blog.id}/dominio/">
 <p><label for="dominio">Seu domínio</label><input id="dominio" name="dominio" required maxlength="253" placeholder="cadernodamarta.com.br"></p>
 <p><button class="botao" type="submit">Continuar</button></p>
@@ -760,7 +773,7 @@ ${reembolsavel
       : plano === "casa"
         ? html`<p>Conta administradora: a <strong>Concha</strong> está liberada sem pagamento, com ou sem assinatura. As opções abaixo servem só para testar o pagamento.</p>
 ${formularioDeCompra}`
-        : html`<p>Você está no plano <strong>Grátis</strong>. A Concha acrescenta Cartas por e-mail, três temas a mais, até dez blogs, 5 GB de imagens, estatísticas sem limite de tempo, a opção de tirar a assinatura do rodapé e a de conectar um domínio que você já tenha. O CSS próprio vale nos dois planos. Até 7 dias depois da primeira cobrança, dá para desistir e receber tudo de volta.</p>
+        : html`<p>Você está no plano <strong>Grátis</strong>. A Concha acrescenta Cartas por e-mail e o blog num domínio seu, com HTTPS. Também: até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé. Os seis temas e o CSS próprio valem nos dois planos. Até 7 dias depois da primeira cobrança, dá para desistir e receber tudo de volta.</p>
 ${formularioDeCompra}`}`,
   );
 });
@@ -863,8 +876,9 @@ rotasDaEscrivaninha.get("/contas", async (c) => {
       WHERE d.resolvida_em IS NULL ORDER BY d.criado_em DESC LIMIT 200`,
   ).all<{ id: number; endereco: string; motivo: string; detalhe: string; contato: string; criado_em: string; blog_id: number; subdominio: string; suspenso_em: string | null }>(),
   ]);
+  const aba = c.req.query("aba") === "suspensas" ? "suspensas" : "ativas";
   const botaoBlog = (id: number, suspenso: string | null) =>
-    html`<form method="post" action="/escrivaninha/contas/blog/${String(id)}/${suspenso ? "reativar" : "suspender"}" style="display:inline"><button class="botao botao--claro" type="submit">${suspenso ? "reativar" : "suspender"}</button></form>`;
+    html`<form method="post" action="/escrivaninha/contas/blog/${String(id)}/${suspenso ? "reativar" : "suspender"}" style="display:inline"><input type="hidden" name="aba" value="${aba}"><button class="botao botao--claro" type="submit">${suspenso ? "reativar" : "suspender"}</button></form>`;
   const blogsDe = new Map<number, typeof blogs>();
   for (const b of blogs) {
     const lista = blogsDe.get(b.usuario_id);
@@ -873,6 +887,14 @@ rotasDaEscrivaninha.get("/contas", async (c) => {
   }
   const naConcha = (k: (typeof contas)[number]) =>
     k.plano === "casa" && (k.situacao !== "cancelada" || (k.valido_ate !== null && Date.parse(k.valido_ate) > agora));
+  // Conta suspensa: tem blog e todos os blogs dela estão suspensos. Fica numa aba à parte, sem se misturar com as ativas.
+  const suspensa = (k: (typeof contas)[number]) => {
+    const dela = blogsDe.get(k.id) ?? [];
+    return !k.admin && dela.length > 0 && dela.every((b) => b.suspenso_em);
+  };
+  const suspensas = contas.filter(suspensa);
+  const ativas = contas.filter((k) => !suspensa(k));
+  const naAba = aba === "suspensas" ? suspensas : ativas;
   const resumo = {
     contas: contas.length,
     confirmadas: contas.filter((k) => k.email_confirmado_em).length,
@@ -896,10 +918,12 @@ ${d.contato ? html`<br><span class="nota">Contato: ${d.contato}</span>` : ""}
 <br>${botaoBlog(d.blog_id, d.suspenso_em)} <form method="post" action="/escrivaninha/contas/denuncia/${String(d.id)}/resolver" style="display:inline"><button class="botao botao--claro" type="submit">marcar como resolvida</button></form></li>`,
         )}</ul>`
       : html`<p>Nenhuma denúncia aberta.</p>`}
-<h2>Contas</h2>
-<table class="comparacao">
+<h2 id="contas">Contas</h2>
+<nav aria-label="Contas" class="abas"><a href="/escrivaninha/contas/?aba=ativas#contas"${aba === "ativas" ? confiavel(' aria-current="page"') : ""}>Ativas (${ativas.length})</a> · <a href="/escrivaninha/contas/?aba=suspensas#contas"${aba === "suspensas" ? confiavel(' aria-current="page"') : ""}>Suspensas (${suspensas.length})</a></nav>
+${naAba.length
+      ? html`<table class="comparacao">
 <thead><tr><th scope="col">Criada em</th><th scope="col">E-mail</th><th scope="col">Plano</th><th scope="col">Blogs</th></tr></thead>
-<tbody>${contas.map(
+<tbody>${naAba.map(
       (k) => html`<tr>
 <td>${dataPorExtenso(k.criado_em, "pt-BR")}</td>
 <td>${k.email}${k.email_confirmado_em ? "" : html` <span class="nota">(não confirmado)</span>`}</td>
@@ -909,7 +933,8 @@ ${d.contato ? html`<br><span class="nota">Contato: ${d.contato}</span>` : ""}
       )}</td>
 </tr>`,
     )}</tbody>
-</table>`,
+</table>`
+      : html`<p>${aba === "suspensas" ? "Nenhuma conta suspensa." : "Nenhuma conta ativa."}</p>`}`,
   );
 });
 
@@ -920,7 +945,8 @@ rotasDaEscrivaninha.post("/contas/blog/:id/:acao{suspender|reativar}", async (c)
   await c.env.BANCO.prepare("UPDATE blogs SET suspenso_em = ?, versao_cache = versao_cache + 1 WHERE id = ?")
     .bind(suspender ? agoraIso() : null, id)
     .run();
-  return c.redirect("/escrivaninha/contas/", 303);
+  const aba = (await c.req.formData()).get("aba") === "suspensas" ? "suspensas" : "ativas";
+  return c.redirect(`/escrivaninha/contas/?aba=${aba}#contas`, 303);
 });
 
 rotasDaEscrivaninha.post("/contas/denuncia/:id/resolver", async (c) => {

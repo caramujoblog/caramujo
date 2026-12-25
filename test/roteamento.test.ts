@@ -6,6 +6,7 @@ import worker from "../src/index";
 import { aplicarEvento } from "../src/pagamentos/servico";
 import { salvarTexto } from "../src/painel/publicacao";
 import { sinaisDeSpam } from "../src/painel/sinais-de-spam";
+import { adicionarDominio, dominiosLigados } from "../src/painel/dominios";
 import { markdownParaHtml } from "../src/lib/markdown";
 import type { Blog, MensagemCarta } from "../src/tipos";
 import { ambiente, chamar, entrar, enviarFormulario, linkDoEmail, novaConta, PRINCIPAL, ultimoEmail, urlDoBlog } from "./ajuda";
@@ -299,6 +300,11 @@ describe("denúncias e suspensão", () => {
     const fora = await chamar(blogUrl);
     expect(fora.status).toBe(410);
     expect(await fora.text()).toContain("Este blog está suspenso");
+    // A conta com todos os blogs suspensos sai da aba das ativas e vai para a das suspensas.
+    const ativas = await (await chamar(`${PRINCIPAL}/escrivaninha/contas/?aba=ativas`, { headers: { cookie } })).text();
+    const suspensas = await (await chamar(`${PRINCIPAL}/escrivaninha/contas/?aba=suspensas`, { headers: { cookie } })).text();
+    expect(ativas.split("<h2 id=\"contas\">")[1]).not.toContain(autor.email);
+    expect(suspensas.split("<h2 id=\"contas\">")[1]).toContain(autor.email);
 
     await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/blog/${autor.blog.id}/reativar`, {}, cookie);
     expect((await chamar(blogUrl)).status).toBe(200);
@@ -340,5 +346,15 @@ describe("contas novas e divulgação", () => {
     const d = await ambiente.BANCO.prepare("SELECT motivo, detalhe FROM denuncias WHERE blog_id = ?").bind(real.id).first<{ motivo: string; detalhe: string }>();
     expect(d?.motivo).toBe("spam");
     expect(d?.detalhe).toContain("depois de criar a conta");
+  });
+});
+
+describe("domínio próprio sem o Cloudflare for SaaS configurado", () => {
+  it("em produção, não finge que o domínio ficou ativo", async () => {
+    const { blog } = await novaConta("semsaas");
+    const producao = { ...ambiente, AMBIENTE: "producao", CLOUDFLARE_ZONA_ID: undefined, CLOUDFLARE_TOKEN_DOMINIOS: undefined } as typeof ambiente;
+    expect(dominiosLigados(producao)).toBe(false);
+    expect(await adicionarDominio(producao, blog, "cadernodamarta.com.br")).toBe("desligado");
+    expect(dominiosLigados(ambiente)).toBe(true);
   });
 });

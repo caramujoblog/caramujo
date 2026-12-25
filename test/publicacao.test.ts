@@ -184,6 +184,29 @@ describe("imagens", () => {
     const envio = await chamar(`${PRINCIPAL}/escrivaninha/b/${blog.id}/imagens/`, { method: "POST", body: form, headers: { cookie, origin: PRINCIPAL } });
     expect(envio.headers.get("location")).toContain("erro=tipo");
   });
+
+  it("PDF e MP3 só na Concha; o PDF é baixado e o MP3 vira tocador no texto", async () => {
+    const { email, senha, usuarioId, blog } = await novaConta("arquivo");
+    const cookie = await entrar(email, senha);
+    const enviar = (conteudo: string, nome: string, tipo: string) => {
+      const form = new FormData();
+      form.append("arquivo", new File([conteudo], nome, { type: tipo }));
+      form.append("descricao", "Leitura do poema");
+      return chamar(`${PRINCIPAL}/escrivaninha/b/${blog.id}/imagens/`, { method: "POST", body: form, headers: { cookie, origin: PRINCIPAL } });
+    };
+    expect((await enviar("%PDF-1.4 teste", "a.pdf", "application/pdf")).headers.get("location")).toContain("erro=concha");
+
+    await ambiente.BANCO.prepare("UPDATE usuarios SET admin = 1 WHERE id = ?").bind(usuarioId).run();
+    expect((await enviar("ID3 audio", "a.mp3", "audio/mpeg")).headers.get("location")).not.toContain("erro");
+    expect((await enviar("%PDF-1.4 teste", "a.pdf", "application/pdf")).headers.get("location")).not.toContain("erro");
+    expect((await enviar("<html>", "b.pdf", "application/pdf")).headers.get("location")).toContain("erro=tipo");
+    const { results } = await ambiente.BANCO.prepare("SELECT chave FROM imagens WHERE blog_id = ? ORDER BY id").bind(blog.id).all<{ chave: string }>();
+    const [mp3, pdf] = results.map((r) => r.chave);
+    const arquivoPdf = await chamar(`${PRINCIPAL}/i/${pdf}`);
+    expect(arquivoPdf.headers.get("content-disposition")).toBe("attachment");
+    expect(arquivoPdf.headers.get("content-security-policy")).toContain("sandbox");
+    expect(markdownParaHtml(`![Leitura](${PRINCIPAL}/i/${mp3})`)).toContain(`<audio controls preload="none" src="${PRINCIPAL}/i/${mp3}">`);
+  });
 });
 
 describe("etiquetas", () => {

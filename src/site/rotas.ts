@@ -58,17 +58,20 @@ rotasPrincipais.get("/favicon.ico", (c) => c.redirect("/favicon.svg", 301));
 // Imagens dos blogs, guardadas no R2.
 rotasPrincipais.get("/i/*", async (c) => {
   const chave = c.req.path.slice(3);
-  if (!/^[a-z0-9]+\/[a-zA-Z0-9_-]+\.(?:jpg|png|webp|gif)$/.test(chave)) return c.notFound();
+  if (!/^[a-z0-9]+\/[a-zA-Z0-9_-]+\.(?:jpg|png|webp|gif|pdf|mp3)$/.test(chave)) return c.notFound();
   const objeto = await lerArquivo(c.env, chave);
   if (!objeto) return c.notFound();
-  return new Response(objeto.corpo, {
-    headers: {
-      "content-type": objeto.tipo,
-      "cache-control": "public, max-age=31536000, immutable",
-      "access-control-allow-origin": "*",
-      "x-content-type-options": "nosniff",
-    },
-  });
+  const cabecalhos: Record<string, string> = {
+    "content-type": objeto.tipo,
+    "cache-control": "public, max-age=31536000, immutable",
+    "access-control-allow-origin": "*",
+    "x-content-type-options": "nosniff",
+    // Aberto direto no navegador, o arquivo não roda nada nem lê nada do domínio principal.
+    "content-security-policy": "default-src 'none'; img-src 'self'; media-src 'self'; style-src 'unsafe-inline'; sandbox",
+  };
+  // PDF é baixado, e não aberto no domínio principal: um PDF pode ter scripts e formulários.
+  if (chave.endsWith(".pdf")) cabecalhos["content-disposition"] = "attachment";
+  return new Response(objeto.corpo, { headers: cabecalhos });
 });
 
 function paginaDoSite(c: { env: Ambiente; get(chave: "usuario"): Variaveis["usuario"] }, idioma: Idioma, atual: string, titulo: string, descricao: string, conteudo: ReturnType<typeof html>, scripts?: string) {
