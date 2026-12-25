@@ -78,8 +78,8 @@ ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blo
 <p>${confiavel(creditoDaInspiracao(idioma))}</p>
 <h2>${en ? "If Caramujo ever closes" : "Se um dia o Caramujo fechar"}</h2>
 <p>${en
-    ? "We will give six months' notice, keeping blogs online for reading during that period. Full export works at any time, on any plan."
-    : "Avisamos com seis meses de antecedência, com os blogs no ar para leitura durante esse prazo. A exportação completa funciona a qualquer momento, em qualquer plano."}</p>`;
+    ? "We will give six months' notice, keeping blogs online for reading during that period. Full export works at any time, on any plan, and the addresses of your posts do not change while the blog exists."
+    : "Avisamos com seis meses de antecedência, com os blogs no ar para leitura durante esse prazo. A exportação completa funciona a qualquer momento, em qualquer plano, e os endereços dos seus textos não mudam enquanto o blog existir."}</p>`;
 }
 
 function resumoPlanos(idioma: Idioma): HtmlConfiavel {

@@ -6,7 +6,7 @@ etiquetas: under the hood
 ---
 Caramujo runs as a single program on Cloudflare Workers. The first thing it does with every request is look at the address: the main site, a blog on a subdomain, or a blog on someone's own domain. There is no server to patch and nothing running while no one is reading.
 
-**Pages.** Blog pages are plain HTML built on the server, with the theme's CSS inlined. No JavaScript on any blog page. A post with a few paragraphs weighs around 4 KB compressed; the font is 18 KB and cached for a year. Pages are cached at the edge and the cache is thrown away when the writer publishes.
+**Pages.** Blog pages are plain HTML built on the server, with the theme's CSS inlined. No JavaScript on any blog page. A post with a few paragraphs weighs under 4 KB compressed; the list of posts needs two font files of about 14 KB each, cached for a year. Pages are cached at the edge and the cache is thrown away when the writer publishes.
 
 **Writing.** Posts are Markdown, rendered on the server with raw HTML turned off, so whatever a writer types as a tag shows up as text. Links in posts carry `rel="ugc nofollow"`. Before a post goes public, the domains it links to are checked against a public list of malware and phishing sites.
 

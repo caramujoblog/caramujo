@@ -1,45 +1,51 @@
 # Identidade do Caramujo
 
-Proposta da Fase 3, de 12 de dezembro de 2026. O protótipo navegável está em `prototipo/` e pode ser aberto com o servidor de pré-visualização `caramujo-prototipo` (porta 8740). Nada aqui foi copiado de outra plataforma.
+Proposta da Fase 3, de 12 de dezembro de 2026, revista com o visual novo de dezembro de 2026 (modelo em `prototipo/novo-visual/`). Nada aqui foi copiado de outra plataforma.
 
 ## Nome e marca
 
 - **Nome:** Caramujo. Domínio previsto: `caramujo.blog`.
 - **Animal:** o caramujo, que anda devagar, carrega a casa nas costas e deixa rastro por onde passa. A plataforma promete o mesmo para quem escreve: ritmo próprio, um lugar que é seu e textos que ficam.
-- **Marca:** `@_/`, escrita com caracteres comuns da máquina de escrever. O arroba é a concha e aparece no vermelho da fita; o sublinhado é o corpo; a barra é a cabeça erguida. Ao lado do nome, em minúsculas: `caramujo @_/`. Foi escolhida entre seis variantes testadas em `prototipo/marca.html`.
-- **Assinatura nos blogs:** "Escrito no Caramujo @_/", discreta, no rodapé. Removível no plano pago.
+- **Marca:** `@_/`. O arroba é a concha, no vermelho da fita; o traço é o corpo; a barra é a cabeça erguida. Ao lado do nome, em minúsculas: `caramujo @_/`. Desde dezembro de 2026 a marca é desenhada em SVG (`prototipo/novo-visual/`): `marca-fina.svg` no alto das páginas, `marca-media.svg` nos rodapés e no selo dos blogs, `favicon.svg` na aba. Vai embutida no HTML, com `aria-hidden`, sempre do mesmo tamanho; no selo dos blogs ela vem do domínio principal como imagem, para a página do blog ficar mais leve.
+- **Assinatura nos blogs:** "Escrito no Caramujo" seguido da marca, discreta, no rodapé, com "Denunciar este blog" do outro lado. Removível no plano pago.
 
 ## Tipografia
 
-- **Fonte única:** Courier Prime (licença SIL Open Font License 1.1, cópia em `prototipo/fontes/OFL.txt`). Foi desenhada para parecer máquina de escrever e ler bem em tela, com itálico e negrito verdadeiros.
-- **Subconjunto:** só os caracteres do português, do inglês e a pontuação comum. Cada arquivo WOFF2 tem cerca de 18 a 21 KB.
-- **Tamanho do texto:** 17 px no celular, até 19 px em tela grande, entrelinha 1,62, linha com no máximo 64 caracteres.
-- **Títulos:** negrito, no mesmo tamanho aproximado do texto (o título do post é 1,45 vez maior). Na máquina de escrever não existem tamanhos de letra, então a hierarquia vem do negrito e do espaço.
-- **Ênfase:** itálico de verdade. Links sublinhados, na cor do texto, como o sublinhado feito com a tecla de traço.
+- **Letra do tema padrão:** Aleo (SIL Open Font License 1.1, cópia em `public/fontes/OFL-aleo.txt`), uma serifa quadrada de traço leve. Quatro arquivos: 300 para títulos, 400 para o texto, 400 itálico e 700, que só serve para o negrito escrito nos textos. Na lista de textos o navegador baixa no máximo duas fontes.
+- **Peso dos títulos:** 300 na Aleo. Nos temas em Courier, que não têm peso leve, 400. A variável `--peso-titulo` decide. Nada de negrito em menu, rótulo, título ou botão.
+- **Tamanho do texto:** 17 px no celular, até 19 px em tela grande, entrelinha 1,65, coluna de 640 px de texto.
+- **Ênfase:** itálico de verdade. Links na cor da fita, sem sublinhado; o sublinhado aparece ao passar o mouse.
+- **Outros temas:** Datilografado, Carbono, Mimeógrafo e Caderno seguem em Courier Prime; Livro em Libre Baskerville; Máquina antiga em Special Elite.
 
-## Cores
+## Cores do tema padrão (Folha)
 
-Três cores por modo. O modo escuro entra sozinho quando o sistema do leitor pede.
+O modo escuro entra sozinho quando o sistema do leitor pede.
 
 | Papel | Claro | Escuro | Uso |
 |---|---|---|---|
-| Papel | `#fbfbf9` | `#141413` | fundo |
-| Papel 2 | `#efeeeb` | `#22211f` | blocos de código, faixas da tabela, caixa de endereço |
-| Tinta | `#1b1a18` | `#e6e6e3` | todo o texto corrido e os links |
-| Tinta 2 | `#5b5750` | `#a3a29e` | datas, notas, rodapé |
-| Fita | `#b3261e` | `#f07a70` | a concha da marca, links ao passar o mouse, foco do teclado |
+| Papel | `#fcfcfb` | `#151413` | fundo |
+| Papel 2 | `#f1f0ec` | `#22211f` | blocos de código, pré-visualização |
+| Tinta | `#25231f` | `#e8e6e1` | texto corrido |
+| Tinta 2 | `#6a665f` | `#a5a199` | datas, notas, rodapé, página atual no menu |
+| Fita | `#b3261e` | `#f07a70` | links, menu, botões, a concha da marca, foco do teclado |
+| Lido | `#7c5752` | `#c39f99` | título de texto já lido na lista |
+| Linha | `#d9d6cf` | `#3b3936` | fios finos: o rastro da lista, divisões |
 
-O vermelho e o preto lembram a fita bicolor das máquinas de escrever. O vermelho aparece pouco, de propósito.
+Todos os pares de texto e fundo passam de 4,5 para 1.
 
-## Composição do tema padrão ("Datilografado")
+## Composição dos blogs
 
 - Coluna única, centralizada, com margens iguais.
-- **Timbre:** no alto, o nome do blog em negrito e, embaixo, os links de navegação em minúsculas, como o cabeçalho de uma carta.
-- **Índice de textos:** data à esquerda e título à direita, alinhados como um livro-caixa. No celular a data fica em cima do título.
-- **Quebra de seção:** três asteriscos centralizados (`*   *   *`), como nos manuscritos datilografados, no lugar de linhas finas.
-- **Citações:** recuo de quatro caracteres e itálico, sem barra lateral.
-- **Notas de rodapé, Estante, campo de Cartas e botão de sublinhar** fazem parte do tema.
+- **Timbre:** o nome do blog em traço leve, a apresentação embaixo e o menu (início, páginas fixas, buscar, receber quando há Cartas, rss) no alto, no computador e no celular. Página atual em cinza; as outras na cor da fita.
+- **Lista de textos:** uma lista só, sem agrupar por ano, como o sumário de um livro: título à esquerda, uma linha fina no meio (o rastro) e a data completa à direita (`21 dez 2026`). No celular, sem linha, com a data embaixo do título. Sem data à esquerda e sem busca entre o menu e a lista. Até 50 textos na página inicial; o resto em `/todos/`.
+- **Busca:** só na página `/busca/`, num campo em forma de caramujo (concha, corpo e cabeça), com os resultados na mesma lista.
+- **Sublinhar, textos vizinhos, Cartas, Estante e apoio:** discretos, com botões em texto simples na cor da fita.
 - Nenhum script na página do blog. Datas formatadas no servidor.
+
+## Composição do site
+
+- **Página inicial:** cabe numa tela. O título, uma frase e o campo do endereço em forma de caramujo; os links ficam no rodapé.
+- **Outras páginas:** o menu (O que é, Blogs, Varal, Planos, Ajuda) no alto, com Entrar ou Escrivaninha à direita, e o rodapé com Comparar, Código aberto, o outro idioma, Termos, Privacidade e Dados do vendedor.
 
 ## Vocabulário próprio
 
@@ -83,15 +89,14 @@ Na implementação, o CSS irá embutido no HTML. Sem contar a fonte, uma página
 
 ## Testes de leitura no celular
 
-- Conferido no navegador em 375 px (perfil de celular), 768 px e 1440 px, modos claro e escuro.
-- Nenhuma página rola para o lado; a tabela de planos cabe em 375 px.
-- O título da página inicial ocupa duas linhas no celular e no tablet (corrigido depois da primeira medição, que deu três).
-- O campo de endereço da página inicial funciona no celular: "Márta Lins" vira `marta-lins.caramujo.blog` enquanto se digita.
-- Texto corrido com 17 px e entrelinha 1,62 no celular; contraste da tinta sobre o papel de 16,8:1 no modo claro e 14,7:1 no escuro; datas e notas (tinta 2) ficam em 6,9:1 e 7,2:1, acima do mínimo de 4,5:1 das normas de acessibilidade.
+- O teste `npm run e2e` abre todas as páginas, a Escrivaninha inclusive, em 320 e 390 px e reprova qualquer uma que role para o lado.
+- Capturas em 390 e 1280 px, claro e escuro, a cada mudança de visual.
+- Texto corrido com 17 px e entrelinha 1,65 no celular. Contraste da tinta sobre o papel: 15,3:1 no claro e 14,8:1 no escuro; datas e notas (tinta 2) ficam em 5,6:1 e 7,1:1; links (fita) em 6,4:1 e 6,8:1, todos acima do mínimo de 4,5:1.
+- A página de um blog pesa menos de 4 KB comprimida, fora as fontes, e não passa de 15 KB sem compressão.
 
-## Onde o protótipo se afasta da skill de design
+## Onde o visual se afasta da skill de design
 
-A skill usada (design-taste-frontend) proíbe fonte monoespaçada fora de código e pede fotografias e animações em toda página. Seguimos o pedido do projeto, que exige letra de máquina de escrever, visual sóbrio e páginas leves. Das regras da skill ficaram: nenhum gradiente, nenhuma sombra, nenhum card, nenhum rótulo em caixa alta espaçada, margens iguais, títulos com no máximo duas linhas e conferência real em três larguras.
+A skill usada (design-taste-frontend) pede fotografias e animações em toda página. Seguimos o pedido do projeto: visual sóbrio, páginas leves e nenhum script nos blogs. Das regras da skill ficaram: nenhum gradiente, nenhuma sombra, nenhum card, nenhum rótulo em caixa alta espaçada, margens iguais, títulos com no máximo duas linhas e conferência real em várias larguras. A letra de máquina de escrever continua nos temas Datilografado, Carbono, Mimeógrafo, Caderno e Máquina antiga.
 
 ## Pendências para confirmar
 

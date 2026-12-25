@@ -8,4 +8,4 @@ O Caramujo está no ar. Para criar um blog, basta escolher um endereço na [pág
 
 Todo blog grátis tem textos e páginas sem limite, RSS, 50 MB para imagens e estatísticas de visita que não usam cookies. Um clique na Escrivaninha baixa tudo em Markdown.
 
-Este blog também é um exemplo do que você recebe: a lista de textos por ano, a data em forma de carta, o botão Sublinhar no fim de cada texto.
+Este blog também é um exemplo do que você recebe: a lista de textos como o sumário de um livro, a data em forma de carta, o botão Sublinhar no fim de cada texto.
