@@ -97,11 +97,13 @@ function doGit() {
 }
 const nossos = doGit() ?? PASTAS_NOSSAS.flatMap((p) => listar(join(RAIZ, p)));
 
-// 1. Marcas
+// 1. Marcas. A única exceção é o crédito à inspiração, num arquivo só e curto, para não virar porta aberta.
+const CREDITO = "src/site/credito.ts";
 const comMarca = [];
 for (const arquivo of nossos) {
   const rel = relative(RAIZ, arquivo);
   if (rel === ESTE_ARQUIVO) continue;
+  if (rel === CREDITO && statSync(arquivo).size < 1500) continue;
   const texto = readFileSync(arquivo, "utf8");
   for (const marca of MARCAS) if (marca.test(texto)) comMarca.push(`${rel}: ${marca}`);
 }

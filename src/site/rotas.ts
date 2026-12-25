@@ -14,7 +14,7 @@ import { rotasDaEscrivaninha } from "../painel/rotas";
 import type { Ambiente, Idioma } from "../tipos";
 import { rotasDoVaral } from "../varal/rotas";
 import { FAVICON_SVG, molduraDoSite, PARES } from "./moldura";
-import { ajuda, apresentacao, planos, scriptEndereco } from "./paginas";
+import { ajuda, apresentacao, comparar, oQueE, planos, scriptEndereco } from "./paginas";
 import { blogsDaLista, paginaBlogs } from "./blogs";
 
 export const rotasPrincipais = new Hono<{ Bindings: Ambiente; Variables: Variaveis }>({ strict: false });
@@ -74,9 +74,9 @@ rotasPrincipais.get("/i/*", async (c) => {
   return new Response(objeto.corpo, { headers: cabecalhos });
 });
 
-function paginaDoSite(c: { env: Ambiente; get(chave: "usuario"): Variaveis["usuario"] }, idioma: Idioma, atual: string, titulo: string, descricao: string, conteudo: ReturnType<typeof html>, scripts?: string) {
+function paginaDoSite(c: { env: Ambiente; get(chave: "usuario"): Variaveis["usuario"] }, idioma: Idioma, atual: string, titulo: string, descricao: string, conteudo: ReturnType<typeof html>, scripts?: string, capa = false) {
   return respostaHtml(
-    molduraDoSite({ titulo, descricao, idioma, atual, usuario: c.get("usuario"), origem: origemPrincipal(c.env), scripts }, conteudo),
+    molduraDoSite({ titulo, descricao, idioma, atual, usuario: c.get("usuario"), origem: origemPrincipal(c.env), scripts, capa }, conteudo),
     200,
     { "cache-control": "public, max-age=300" },
   );
@@ -95,15 +95,23 @@ async function blogDeExemplo(env: Ambiente, subdominio = env.BLOG_EXEMPLO): Prom
   return b ? `${origemDoSubdominio(env, b.subdominio)}/` : undefined;
 }
 
-rotasPrincipais.get("/", async (c) =>
+rotasPrincipais.get("/", (c) =>
   paginaDoSite(c, "pt-BR", "/", "Caramujo: blogs de texto, leves e sem rastreadores",
     "Crie um blog de texto em um minuto. Páginas leves, sem anúncios e sem rastreadores.",
-    apresentacao("pt-BR", c.env.DOMINIO_PRINCIPAL, await blogDeExemplo(c.env)), scriptEndereco()),
+    apresentacao("pt-BR", c.env.DOMINIO_PRINCIPAL), scriptEndereco(), true),
 );
-rotasPrincipais.get("/en", async (c) =>
+rotasPrincipais.get("/en", (c) =>
   paginaDoSite(c, "en", "/en/", "Caramujo: light text blogs with no trackers",
     "Start a text blog in a minute. Light pages, no ads, no trackers.",
-    apresentacao("en", c.env.DOMINIO_PRINCIPAL, (await blogDeExemplo(c.env, "trail")) ?? (await blogDeExemplo(c.env))), scriptEndereco()),
+    apresentacao("en", c.env.DOMINIO_PRINCIPAL), scriptEndereco(), true),
+);
+rotasPrincipais.get("/o-que-e", async (c) =>
+  paginaDoSite(c, "pt-BR", "/o-que-e/", "O que é o Caramujo", "Blogs de texto com páginas leves, CSS próprio, RSS e exportação em Markdown.",
+    oQueE("pt-BR", c.env.DOMINIO_PRINCIPAL, await blogDeExemplo(c.env))),
+);
+rotasPrincipais.get("/en/about", async (c) =>
+  paginaDoSite(c, "en", "/en/about/", "What Caramujo is", "Text blogs with light pages, your own CSS, RSS and Markdown export.",
+    oQueE("en", c.env.DOMINIO_PRINCIPAL, (await blogDeExemplo(c.env, "trail")) ?? (await blogDeExemplo(c.env)))),
 );
 rotasPrincipais.get("/planos", async (c) =>
   paginaDoSite(c, "pt-BR", "/planos/", "Planos | Caramujo", "O Caramujo é grátis. O plano Concha inclui domínio próprio e Cartas por e-mail.", planos("pt-BR", await vagasFundador(c.env), c.req.query("em-breve") === "1", `${origemDoSubdominio(c.env, "vitrine")}/`)),
@@ -125,60 +133,10 @@ rotasPrincipais.get("/en/help", (c) =>
 );
 
 rotasPrincipais.get("/comparar", (c) =>
-  paginaDoSite(c, "pt-BR", "/comparar/", "Caramujo, Substack, Medium e Instagram | Caramujo", "O que muda para quem escreve: quem decide quem lê, quanto custa e como levar os textos embora.", html`<h1>Caramujo, Substack, Medium e Instagram</h1>
-<p>Os quatro servem para publicar texto, mas cada um trata quem escreve de um jeito. A tabela compara só o que importa para quem escreve e lê. As informações dos outros serviços são de dezembro de 2026 e podem mudar; confira nos sites deles.</p>
-<div class="tabela-larga" style="overflow-x:auto"><table class="comparacao">
-<thead><tr><th scope="col"></th><th scope="col">Caramujo</th><th scope="col">Substack</th><th scope="col">Medium</th><th scope="col">Instagram</th></tr></thead>
-<tbody>
-<tr><th scope="row">Custo para escrever</th><td>grátis; a Concha custa R$ 12 por mês ou R$ 96 por ano</td><td>grátis; fica com 10% das assinaturas pagas</td><td>grátis</td><td>grátis</td></tr>
-<tr><th scope="row">Quem decide quem lê</th><td>quem tem o endereço, o RSS ou assina as Cartas; não há algoritmo</td><td>e-mail para assinantes, mais as recomendações do app</td><td>o algoritmo e a curadoria da plataforma</td><td>o algoritmo do feed</td></tr>
-<tr><th scope="row">Anúncios</th><td>não</td><td>não</td><td>não</td><td>sim</td></tr>
-<tr><th scope="row">Curtidas e números públicos</th><td>não; só quem escreve vê quantas pessoas sublinharam</td><td>curtidas e comentários</td><td>aplausos e comentários</td><td>curtidas e comentários</td></tr>
-<tr><th scope="row">Texto longo</th><td>sim</td><td>sim</td><td>sim</td><td>a legenda vai até 2.200 caracteres</td></tr>
-<tr><th scope="row">Levar os textos embora</th><td>um clique, em Markdown, com imagens e assinantes</td><td>exporta textos e lista de assinantes</td><td>download dos dados em HTML</td><td>download dos dados, com fotos e legendas</td></tr>
-</tbody>
-</table></div>
-<h2>Quando outro lugar faz mais sentido</h2>
-<p>Se você quer cobrar assinatura dos leitores, o Substack faz isso e o Caramujo não. Se o seu trabalho é imagem, o Instagram mostra imagem melhor. Se você quer que a plataforma leve seus textos a desconhecidos, o algoritmo do Medium faz isso, com as regras dele. O Caramujo é para quem quer um endereço próprio, sem disputa por atenção, e a garantia de sair quando quiser.</p>
-<h2>Como trazer seus textos</h2>
-<p>Ainda não há importação automática. O caminho é baixar seus textos do serviço antigo e colar no editor do Caramujo, um por um:</p>
-<ul>
-<li><strong>Substack:</strong> nas configurações da publicação, use a opção de exportar; os textos chegam em arquivos HTML.</li>
-<li><strong>Medium:</strong> nas configurações da conta, peça o download das suas informações; os textos vêm em HTML.</li>
-<li><strong>Instagram:</strong> na Central de Contas, peça o download das suas informações; as legendas vêm junto com as fotos.</li>
-</ul>
-<p>Ao colar, refaça títulos, itálicos e links com os sinais do Markdown, explicados na <a href="/ajuda/">Ajuda</a>. Em "Mais opções", ponha a data original do texto: ele entra no lugar certo do índice, e textos antigos não disparam Cartas para os assinantes.</p>
-<h2>Como sair do Caramujo</h2>
-<p>Em "Dados e exportação", na Escrivaninha, um clique baixa um arquivo .zip com todos os textos em Markdown, as imagens, a Estante e a lista de assinantes das Cartas. Vale para qualquer plano, a qualquer hora.</p>
-<p><a class="botao" href="/">Criar um blog</a></p>`),
+  paginaDoSite(c, "pt-BR", "/comparar/", "Caramujo, Substack, Medium e Instagram | Caramujo", "O que muda para quem escreve: quem decide quem lê, quanto custa e como levar os textos embora.", comparar("pt-BR")),
 );
 rotasPrincipais.get("/en/compare", (c) =>
-  paginaDoSite(c, "en", "/en/compare/", "Caramujo, Substack, Medium and Instagram | Caramujo", "What changes for writers: who decides who reads, what it costs, and how to take your writing with you.", html`<h1>Caramujo, Substack, Medium and Instagram</h1>
-<p>All four let you publish writing, but each treats writers differently. The table compares only what matters to people who write and read. Details about the other services are from December 2026 and may change; check their sites.</p>
-<div class="tabela-larga" style="overflow-x:auto"><table class="comparacao">
-<thead><tr><th scope="col"></th><th scope="col">Caramujo</th><th scope="col">Substack</th><th scope="col">Medium</th><th scope="col">Instagram</th></tr></thead>
-<tbody>
-<tr><th scope="row">Cost to write</th><td>free; Concha costs R$ 12 a month or R$ 96 a year (about US$ 2 or 17)</td><td>free; keeps 10% of paid subscriptions</td><td>free</td><td>free</td></tr>
-<tr><th scope="row">Who decides who reads</th><td>whoever has the address, the RSS feed or subscribes to Letters; no algorithm</td><td>email to subscribers, plus the app's recommendations</td><td>the platform's algorithm and curation</td><td>the feed algorithm</td></tr>
-<tr><th scope="row">Ads</th><td>no</td><td>no</td><td>no</td><td>yes</td></tr>
-<tr><th scope="row">Likes and public numbers</th><td>no; only the writer sees how many people underlined a post</td><td>likes and comments</td><td>claps and comments</td><td>likes and comments</td></tr>
-<tr><th scope="row">Long-form writing</th><td>yes</td><td>yes</td><td>yes</td><td>captions up to 2,200 characters</td></tr>
-<tr><th scope="row">Taking your writing with you</th><td>one click, in Markdown, with images and subscribers</td><td>exports posts and subscriber list</td><td>data download in HTML</td><td>data download, with photos and captions</td></tr>
-</tbody>
-</table></div>
-<h2>When another place makes more sense</h2>
-<p>If you want readers to pay for a subscription, Substack does that and Caramujo does not. If your work is visual, Instagram shows images better. If you want the platform to bring your writing to strangers, Medium's algorithm does that, on its own terms. Caramujo is for people who want an address of their own, no race for attention, and the freedom to leave whenever they like.</p>
-<h2>Bringing your writing over</h2>
-<p>There is no automatic import yet. The way to do it is to download your posts from the old service and paste them into the Caramujo editor, one at a time:</p>
-<ul>
-<li><strong>Substack:</strong> in your publication settings, use the export option; posts arrive as HTML files.</li>
-<li><strong>Medium:</strong> in your account settings, request a download of your information; posts come as HTML.</li>
-<li><strong>Instagram:</strong> in Accounts Center, request a download of your information; captions come with the photos.</li>
-</ul>
-<p>When you paste, redo headings, italics and links with Markdown, explained in <a href="/en/help/">Help</a>. Under "Mais opções" (more options), set the post's original date: it lands in the right place in the index, and older posts do not send Letters to subscribers.</p>
-<h2>Leaving Caramujo</h2>
-<p>From "Dados e exportação" (data and export) at the Desk, one click downloads a .zip with every post in Markdown, your images, your Estante (bookshelf) and your Letters subscriber list. The Desk is in Portuguese for now. Any plan, any time.</p>
-<p><a class="botao" href="/en/">Start a blog</a></p>`),
+  paginaDoSite(c, "en", "/en/compare/", "Caramujo, Substack, Medium and Instagram | Caramujo", "What changes for writers: who decides who reads, what it costs, and how to take your writing with you.", comparar("en")),
 );
 rotasPrincipais.get("/termos", (c) =>
   paginaDoSite(c, "pt-BR", "/termos/", "Termos de uso | Caramujo", "Regras de uso do Caramujo.", html`<h1>Termos de uso</h1>

@@ -23,7 +23,7 @@ export const RECURSOS: Record<Plano, Recursos> = {
     cartasPorMes: 0,
     dominioProprio: false,
     cssProprio: true, // grátis desde 2027-01 (ver interno/decisoes.md)
-    temasExtras: true, // os seis temas valem para todos desde 2027-01
+    temasExtras: true, // todos os temas valem para todos desde 2027-01
     arquivos: false,
     removerAssinatura: false,
     estatisticasDias: 30,

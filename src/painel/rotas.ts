@@ -773,7 +773,7 @@ ${reembolsavel
       : plano === "casa"
         ? html`<p>Conta administradora: a <strong>Concha</strong> está liberada sem pagamento, com ou sem assinatura. As opções abaixo servem só para testar o pagamento.</p>
 ${formularioDeCompra}`
-        : html`<p>Você está no plano <strong>Grátis</strong>. A Concha acrescenta Cartas por e-mail e o blog num domínio seu, com HTTPS. Também: até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé. Os seis temas e o CSS próprio valem nos dois planos. Até 7 dias depois da primeira cobrança, dá para desistir e receber tudo de volta.</p>
+        : html`<p>Você está no plano <strong>Grátis</strong>. A Concha acrescenta Cartas por e-mail e o blog num domínio seu, com HTTPS. Também: até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé. Os sete temas e o CSS próprio valem nos dois planos. Até 7 dias depois da primeira cobrança, dá para desistir e receber tudo de volta.</p>
 ${formularioDeCompra}`}`,
   );
 });
