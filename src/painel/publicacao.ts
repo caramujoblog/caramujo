@@ -27,7 +27,7 @@ export type ResultadoSalvar =
   | { ok: false; erro: "link-perigoso"; dominios: string[] };
 
 const LIMITE_CORPO = 200_000;
-const SLUGS_DO_SISTEMA = new Set(["feed", "rss", "atom", "busca", "cartas", "robots.txt", "sitemap.xml", "i", "fontes", "denunciar", "etiqueta", "sem-etiqueta"]);
+const SLUGS_DO_SISTEMA = new Set(["feed", "rss", "atom", "busca", "cartas", "robots.txt", "sitemap.xml", "i", "fontes", "denunciar", "etiqueta", "sem-etiqueta", "todos"]);
 
 export async function trocarVersaoDoBlog(env: Ambiente, blogId: number): Promise<void> {
   await env.BANCO.prepare("UPDATE blogs SET versao_cache = versao_cache + 1 WHERE id = ?").bind(blogId).run();

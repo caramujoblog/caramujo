@@ -18,11 +18,10 @@ export function dataPorExtenso(iso: string, idioma: Idioma): string {
   return idioma === "en" ? `${MESES_EN[mes]} ${dia}, ${ano}` : `${dia} de ${MESES_PT[mes]} de ${ano}`;
 }
 
-/** "08 dez" ou "Dec 08", usada no índice agrupado por ano. */
+/** "21 dez 2026" ou "Dec 21, 2026", usada nas listas de textos. */
 export function dataCurta(iso: string, idioma: Idioma): string {
-  const { dia, mes } = partes(iso);
-  const dd = String(dia).padStart(2, "0");
-  return idioma === "en" ? `${MESES_EN_CURTO[mes]} ${dd}` : `${dd} ${MESES_PT_CURTO[mes]}`;
+  const { dia, mes, ano } = partes(iso);
+  return idioma === "en" ? `${MESES_EN_CURTO[mes]} ${dia}, ${ano}` : `${dia} ${MESES_PT_CURTO[mes]} ${ano}`;
 }
 
 /** Linha de carta: "Pelotas, 8 de dezembro de 2026." */
@@ -104,4 +103,13 @@ export function etiquetasDeTexto(entrada: string): string[] {
     if (vistas.size >= 10) break;
   }
   return [...vistas];
+}
+
+/**
+ * Quantos itens de uma lista longa mostrar, a partir do ?mostrar= do link "Ver mais".
+ * Só número inteiro positivo; nunca menos que uma leva, nunca mais que o total.
+ */
+export function quantosMostrar(pedido: string | undefined, porVez: number, total: number): number {
+  const n = /^\d{1,6}$/.test(pedido ?? "") ? Number(pedido) : porVez;
+  return Math.max(porVez, Math.min(n, Math.max(total, porVez)));
 }

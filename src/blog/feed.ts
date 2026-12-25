@@ -84,7 +84,7 @@ export function robots(blog: Blog, base: string): string {
 }
 
 export function sitemap(base: string, lista: Pick<Texto, "slug" | "atualizado_em">[]): string {
-  const urls = [`<url><loc>${escapar(base)}/</loc></url>`]
+  const urls = [`<url><loc>${escapar(base)}/</loc></url>`, `<url><loc>${escapar(base)}/todos/</loc></url>`]
     .concat(lista.map((x) => `<url><loc>${escapar(`${base}/${x.slug}/`)}</loc><lastmod>${x.atualizado_em.slice(0, 10)}</lastmod></url>`))
     .join("\n");
   return `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

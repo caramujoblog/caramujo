@@ -3,8 +3,12 @@
 import { textos as t } from "../i18n";
 import { confiavel, html, type HtmlConfiavel } from "../lib/html";
 import { dataCurta, dataPorExtenso, linhaDeCarta, paraSlug } from "../lib/texto-util";
+import { CABECA_PEQUENA, CONCHA_PEQUENA, MARCA_MEDIA_CAIXA, MARCA_MEDIA_DESENHO } from "../lib/marca";
 import { coresFixas, cssDoBlog } from "../temas/temas";
 import type { Blog, Texto } from "../tipos";
+
+/** Quantos textos a página inicial mostra; acima disso, o resto fica em /todos/. */
+export const TEXTOS_NA_INICIAL = 50;
 
 export interface Contexto {
   blog: Blog;
@@ -15,7 +19,7 @@ export interface Contexto {
   estante: { titulo: string; url: string; descricao: string }[];
 }
 
-function moldura(ctx: Contexto, titulo: string, descricao: string, conteudo: HtmlConfiavel, atual: string, extras = html``): HtmlConfiavel {
+function moldura(ctx: Contexto, titulo: string, descricao: string, conteudo: HtmlConfiavel, atual: string, extras = html``, cartasAqui = false): HtmlConfiavel {
   const { blog } = ctx;
   const d = t(blog.idioma).blog;
   const nomeCompleto = titulo === blog.titulo ? blog.titulo : `${titulo} | ${blog.titulo}`;
@@ -40,7 +44,8 @@ ${blog.apresentacao ? html`<p class="timbre__apresentacao">${blog.apresentacao}<
 ${ctx.paginasFixas.map(
   (p) => html`<a href="/${p.slug}/"${atual === `/${p.slug}/` ? confiavel(' aria-current="page"') : ""}>${p.titulo.toLowerCase()}</a> `,
 )}
-<a href="/busca/">${d.buscar}</a>
+<a href="/busca/"${atual === "/busca/" ? confiavel(' aria-current="page"') : ""}>${d.buscar}</a>
+${ctx.cartasAtivas ? html`<a href="${cartasAqui ? "#receber" : "/#receber"}">${d.receber}</a>` : ""}
 <a href="/feed/">${d.rss}</a>
 </nav>
 </header>
@@ -61,6 +66,7 @@ function iconeSvg(titulo: string): string {
 
 function rodape(ctx: Contexto): HtmlConfiavel {
   const d = t(ctx.blog.idioma).blog;
+  if (!ctx.estante.length && !ctx.blog.apoio_pix && !ctx.blog.apoio_link) return html``;
   return html`<footer class="rodape">
 ${ctx.estante.length
   ? html`<section class="estante" aria-labelledby="estante-titulo">
@@ -101,29 +107,40 @@ function selo(ctx: Contexto): HtmlConfiavel {
   const en = ctx.blog.idioma === "en";
   const d = t(ctx.blog.idioma).blog;
   const { claro, escuro, fonte } = coresFixas(ctx.blog.tema);
-  const margem = "clamp(20px,6vw,88px)";
+  const cor = (a: string, b: string) => `${a};color:light-dark(${a},${b})`;
   const fora = blindar(
     `all:initial;display:block;position:relative;z-index:2147483647;zoom:1;color-scheme:light dark;` +
       // Sem fundo próprio (o all:initial deixa transparente): aparece o fundo do blog, sem faixa de outra cor.
-      `color:${claro.tinta2};color:light-dark(${claro.tinta2},${escuro.tinta2});` +
-      `font-family:${fonte};font-size:clamp(17px,15.7px + .35vw,19px);line-height:1.62;text-align:left`,
+      `color:${cor(claro.tinta2, escuro.tinta2)};` +
+      `font-family:${fonte};font-size:clamp(14.5px,13.6px + .25vw,16px);line-height:1.62;text-align:left`,
   );
-  const dentro = blindar(`all:revert;display:block;box-sizing:border-box;max-width:calc(64ch + 2 * ${margem});margin:0 auto;padding:0 ${margem} 48px`);
-  const linha = blindar("all:revert;display:block;margin:0 0 .5em;font-size:.92em");
-  const link = blindar("all:revert;color:inherit;text-decoration:underline");
-  const marca = blindar(`all:revert;color:${claro.fita};color:light-dark(${claro.fita},${escuro.fita})`);
+  const dentro = blindar(
+    "all:revert;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;" +
+      "box-sizing:border-box;max-width:688px;margin:0 auto;padding:16px 24px 42px",
+  );
+  const link = blindar("all:revert;color:inherit;text-decoration:none;padding:3px 0");
+  // A marca tem sempre o mesmo tamanho: altura e largura fixas, em relação à letra do selo.
+  const [x0, y0, largura, altura] = MARCA_MEDIA_CAIXA.split(" ").map(Number) as [number, number, number, number];
+  const svg = blindar(
+    `display:inline-block;visibility:visible;opacity:1;width:${((1.05 * largura) / altura).toFixed(3)}em;height:1.05em;` +
+      `margin:0 0 0 .35em;vertical-align:-.14em;overflow:visible;transform:none;filter:none;clip-path:none;mask:none;color:${cor(claro.tinta, escuro.tinta)}`,
+  );
+  const arroba = MARCA_MEDIA_DESENHO.match(/<path fill="[^"]*" d="([^"]+)"/)?.[1] ?? "";
+  const rastro = MARCA_MEDIA_DESENHO.match(/<path d="([^"]+)" style="[^"]*stroke-width:([\d.]+)/);
+  const desenho =
+    `<path d="${arroba}" style="${blindar(`visibility:visible;opacity:1;transform:none;fill:${claro.fita};fill:light-dark(${claro.fita},${escuro.fita})`)}"/>` +
+    (rastro ? `<path d="${rastro[1]}" style="${blindar(`visibility:visible;opacity:1;transform:none;fill:none;stroke:currentColor;stroke-width:${rastro[2]};stroke-linecap:round`)}"/>` : "");
+  const marca = confiavel(`<svg viewBox="${x0} ${y0} ${largura} ${altura}" aria-hidden="true" focusable="false" style="${svg}">${desenho}</svg>`);
   return html`<div class="caramujo-selo" style="${fora}"><div style="${dentro}">
-${ctx.mostrarAssinatura
-  ? html`<p style="${linha}">${d.escritoNo} <a href="${ctx.origemPrincipal}/" style="${link}">Caramujo</a> <span aria-hidden="true" style="${blindar("all:revert")}"><span style="${marca}">@</span>_/</span></p>`
-  : ""}
-<p style="${linha}"><a href="/denunciar/" rel="nofollow" style="${link}">${en ? "Report this blog" : "Denunciar este blog"}</a></p>
+${ctx.mostrarAssinatura ? html`<a href="${ctx.origemPrincipal}/" style="${link}">${d.escritoNo} Caramujo${marca}</a>` : html`<span></span>`}
+<a href="/denunciar/" rel="nofollow" style="${link}">${en ? "Report this blog" : "Denunciar este blog"}</a>
 </div></div>`;
 }
 
 function formularioCartas(ctx: Contexto): HtmlConfiavel {
   if (!ctx.cartasAtivas) return html``;
   const d = t(ctx.blog.idioma).blog;
-  return html`<section class="cartas" aria-labelledby="cartas-titulo">
+  return html`<section class="cartas" id="receber" aria-labelledby="cartas-titulo">
 <h2 id="cartas-titulo">${d.cartasTitulo}</h2>
 <p class="nota">${d.cartasNota}</p>
 <form action="/cartas/assinar" method="post">
@@ -134,26 +151,29 @@ function formularioCartas(ctx: Contexto): HtmlConfiavel {
 </section>`;
 }
 
-/** Índice agrupado por ano, como um livro-caixa. */
-function livro(textosDoBlog: Texto[], idioma: Blog["idioma"]): HtmlConfiavel {
-  const porAno = new Map<string, Texto[]>();
-  for (const texto of textosDoBlog) {
-    const ano = (texto.publicado_em ?? "").slice(0, 4);
-    porAno.set(ano, [...(porAno.get(ano) ?? []), texto]);
-  }
-  return html`<div class="livro h-feed">${[...porAno.entries()].map(
-    ([ano, lista]) => html`<h2>${ano}</h2><ul>${lista.map(
-      (x) => html`<li class="h-entry"><time class="dt-published" datetime="${x.publicado_em}">${dataCurta(x.publicado_em ?? "", idioma)}</time> <a class="u-url p-name" href="/${x.slug}/">${x.titulo}</a></li>`,
-    )}</ul>`,
-  )}</div>`;
+/** Lista de textos como o sumário de um livro: título, o rastro de uma linha fina e a data. */
+function livro(textosDoBlog: Texto[], idioma: Blog["idioma"], ancoras = false): HtmlConfiavel {
+  return html`<ul class="livro h-feed">${textosDoBlog.map(
+    (x, i) => html`<li class="h-entry"${ancoras ? confiavel(` id="mais-${i + 1}"`) : ""}><a class="u-url p-name" href="/${x.slug}/">${x.titulo}</a><time class="dt-published" datetime="${x.publicado_em}">${dataCurta(x.publicado_em ?? "", idioma)}</time></li>`,
+  )}</ul>`;
 }
 
-export function paginaInicial(ctx: Contexto, lista: Texto[]): HtmlConfiavel {
+/** Página inicial: até TEXTOS_NA_INICIAL textos; acima disso, um link com o total leva a /todos/. */
+export function paginaInicial(ctx: Contexto, lista: Texto[], total = lista.length): HtmlConfiavel {
   const d = t(ctx.blog.idioma).blog;
   const conteudo = html`<h1 class="oculto">${ctx.blog.titulo}</h1>
-${lista.length ? livro(lista, ctx.blog.idioma) : html`<p>${d.semTextos}</p>`}
+${lista.length ? livro(lista.slice(0, TEXTOS_NA_INICIAL), ctx.blog.idioma) : html`<p class="vazio">${d.semTextos}</p>`}
+${total > TEXTOS_NA_INICIAL ? html`<p class="mais"><a href="/todos/">${d.verTodos(total)}</a></p>` : ""}
 ${formularioCartas(ctx)}`;
-  return moldura(ctx, ctx.blog.titulo, ctx.blog.apresentacao || ctx.blog.titulo, conteudo, "/");
+  return moldura(ctx, ctx.blog.titulo, ctx.blog.apresentacao || ctx.blog.titulo, conteudo, "/", html``, true);
+}
+
+/** Todos os textos publicados, numa página só. */
+export function paginaTodos(ctx: Contexto, lista: Texto[]): HtmlConfiavel {
+  const d = t(ctx.blog.idioma).blog;
+  const conteudo = html`<h1>${d.todosTitulo}</h1>
+${livro(lista, ctx.blog.idioma)}`;
+  return moldura(ctx, d.todosTitulo, `${d.todosTitulo}: ${ctx.blog.titulo}`, conteudo, "/todos/");
 }
 
 export function paginaTexto(
@@ -190,7 +210,7 @@ ${formularioCartas(ctx)}`
   const canonica = html`<link rel="canonical" href="/${texto.slug}/">
 <meta property="og:title" content="${texto.titulo}">
 <meta property="og:type" content="article">`;
-  return moldura(ctx, texto.titulo, texto.resumo, conteudo, `/${texto.slug}/`, canonica);
+  return moldura(ctx, texto.titulo, texto.resumo, conteudo, `/${texto.slug}/`, canonica, ehTexto);
 }
 
 /** Etiquetas do blog em ordem alfabética, cada uma com o nome como foi escrito da primeira vez. */
@@ -209,17 +229,23 @@ ${livro(lista, ctx.blog.idioma)}
   return moldura(ctx, nome, `${d.arquivadoEm}: ${nome}`, conteudo, caminho);
 }
 
-export function paginaBusca(ctx: Contexto, termo: string, resultados: Texto[], arquivos: { nome: string; slug: string }[] = [], temSemEtiqueta = false): HtmlConfiavel {
+export function paginaBusca(
+  ctx: Contexto,
+  termo: string,
+  resultados: Texto[],
+  arquivos: { nome: string; slug: string }[] = [],
+  temSemEtiqueta = false,
+  total = resultados.length,
+  proximo = 0,
+): HtmlConfiavel {
   const d = t(ctx.blog.idioma).blog;
-  const conteudo = html`<h1>${d.buscarRotulo}</h1>
-<form class="busca" action="/busca/" method="get" role="search">
-<label for="termo" class="oculto">${d.buscarRotulo}</label>
-<input id="termo" type="search" name="q" value="${termo}" maxlength="80">
-<button class="botao" type="submit">${d.buscar}</button>
-</form>
+  // O campo em forma de caramujo: a concha, o corpo (a linha embaixo do campo) e a cabeça.
+  const conteudo = html`<h1 class="oculto">${d.buscarRotulo}</h1>
+<form class="busca" action="/busca/" method="get" role="search">${confiavel(CONCHA_PEQUENA)}<input id="termo" type="search" name="q" value="${termo}" maxlength="80" aria-label="${d.buscarRotulo}" placeholder="${d.buscar}" enterkeyhint="search">${confiavel(CABECA_PEQUENA)}<button class="oculto" type="submit">${d.buscar}</button></form>
 ${termo
-  ? html`<p class="nota">${d.resultadosPara} “${termo}”</p>
-${resultados.length ? livro(resultados, ctx.blog.idioma) : html`<p>${d.nadaEncontrado}</p>`}`
+  ? html`<p class="oculto" role="status">${d.resultadosPara} “${termo}”: ${String(total)}</p>
+${resultados.length ? livro(resultados, ctx.blog.idioma, true) : html`<p>${d.nadaEncontrado}</p>`}
+${total > resultados.length ? html`<p class="mais"><span class="nota">${d.resultadosLimite(resultados.length, total)}</span> <a href="/busca/?q=${encodeURIComponent(termo)}&amp;mostrar=${String(proximo)}#mais-${String(resultados.length + 1)}">${d.verMaisResultados}</a></p>` : ""}`
   : ""}
 ${arquivos.length
   ? html`<section class="arquivos" aria-labelledby="arquivos"><h2 id="arquivos">${d.arquivos}</h2>

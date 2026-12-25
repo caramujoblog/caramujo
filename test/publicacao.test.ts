@@ -73,7 +73,7 @@ describe("publicação", () => {
     await salvarTexto(ambiente, blog, { titulo: "Sobre", corpo: "Quem escreve.", tipo: "pagina", acao: "publicar" });
     const inicio = await (await chamar(urlDoBlog(blog.subdominio))).text();
     expect(inicio).toContain('href="/sobre/"');
-    expect(inicio).toContain("Ainda não há textos publicados");
+    expect(inicio).toContain("O primeiro texto está a caminho");
     const feed = await (await chamar(urlDoBlog(blog.subdominio, "/feed/"))).text();
     expect(feed).not.toContain("<entry>");
   });

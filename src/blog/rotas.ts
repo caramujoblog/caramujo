@@ -4,7 +4,7 @@ import { Hono, type Context } from "hono";
 import { assinar, cancelarAssinatura, confirmarAssinatura } from "../cartas";
 import { textos as t } from "../i18n";
 import { hashDoDia } from "../lib/cripto";
-import { agoraIso, paraSlug } from "../lib/texto-util";
+import { agoraIso, paraSlug, quantosMostrar } from "../lib/texto-util";
 import { origemDoBlog, origemPrincipal } from "../lib/enderecos";
 import { respostaHtml } from "../lib/html";
 import { recursosDoUsuario } from "../lib/planos";
@@ -13,7 +13,7 @@ import { registrarVisita } from "../lib/visitas";
 import type { Ambiente, Blog, Texto } from "../tipos";
 import { temaEfetivo } from "../temas/temas";
 import { atom, robots, rss, sitemap } from "./feed";
-import { etiquetasDoBlog, MOTIVOS_DE_DENUNCIA, paginaAviso, paginaBusca, paginaDenuncia, paginaEtiqueta, paginaInicial, paginaTexto, type Contexto } from "./paginas";
+import { etiquetasDoBlog, MOTIVOS_DE_DENUNCIA, paginaAviso, paginaBusca, paginaDenuncia, paginaEtiqueta, paginaInicial, paginaTexto, paginaTodos, TEXTOS_NA_INICIAL, type Contexto } from "./paginas";
 import { enviarEmail } from "../lib/correio";
 
 export type AmbienteDoBlog = Ambiente & { BLOG_ATUAL: Blog };
@@ -85,22 +85,39 @@ function contarVisita(c: C): void {
   c.executionCtx.waitUntil(registrarVisita(c.env, c.env.BLOG_ATUAL, c.req.raw, caminho).catch(() => undefined));
 }
 
-async function textosPublicados(env: AmbienteDoBlog): Promise<Texto[]> {
+async function textosPublicados(env: AmbienteDoBlog, limite = -1): Promise<Texto[]> {
   const { results } = await env.BANCO.prepare(
-    "SELECT * FROM textos WHERE blog_id = ? AND tipo = 'texto' AND situacao = 'publicado' AND publicado_em <= ? ORDER BY publicado_em DESC",
+    "SELECT * FROM textos WHERE blog_id = ? AND tipo = 'texto' AND situacao = 'publicado' AND publicado_em <= ? ORDER BY publicado_em DESC LIMIT ?",
   )
-    .bind(env.BLOG_ATUAL.id, agoraIso())
+    .bind(env.BLOG_ATUAL.id, agoraIso(), limite)
     .all<Texto>();
   return results;
+}
+
+async function contarPublicados(env: AmbienteDoBlog): Promise<number> {
+  const r = await env.BANCO.prepare("SELECT COUNT(*) AS n FROM textos WHERE blog_id = ? AND tipo = 'texto' AND situacao = 'publicado' AND publicado_em <= ?")
+    .bind(env.BLOG_ATUAL.id, agoraIso())
+    .first<{ n: number }>();
+  return r?.n ?? 0;
 }
 
 rotasDoBlog.get("/", async (c) => {
   contarVisita(c);
   const resposta = await comCache(c, async () => {
     const ctx = await montarContexto(c.env);
-    return respostaHtml(paginaInicial(ctx, await textosPublicados(c.env)), 200, { "cache-control": CABECALHO_CACHE_NAVEGADOR });
+    const [lista, total] = await Promise.all([textosPublicados(c.env, TEXTOS_NA_INICIAL), contarPublicados(c.env)]);
+    return respostaHtml(paginaInicial(ctx, lista, total), 200, { "cache-control": CABECALHO_CACHE_NAVEGADOR });
   });
   return resposta;
+});
+
+// Lista inteira, numa página só. Este endereço fica reservado em todo blog (não vira texto).
+rotasDoBlog.get("/todos/", async (c) => {
+  contarVisita(c);
+  return comCache(c, async () => {
+    const ctx = await montarContexto(c.env);
+    return respostaHtml(paginaTodos(ctx, await textosPublicados(c.env)), 200, { "cache-control": CABECALHO_CACHE_NAVEGADOR });
+  });
 });
 
 const FEEDS_ATOM = ["/feed/", "/atom/", "/feed/atom/", "/feed.xml", "/atom.xml", "/index.xml"];
@@ -110,7 +127,7 @@ for (const caminho of [...FEEDS_ATOM, ...FEEDS_RSS]) {
     comCache(c, async () => {
       const blog = c.env.BLOG_ATUAL;
       const base = await origemDoBlog(c.env, blog);
-      const lista = (await textosPublicados(c.env)).slice(0, 30);
+      const lista = await textosPublicados(c.env, 30);
       const ehRss = FEEDS_RSS.includes(caminho) || c.req.query("tipo") === "rss";
       const corpo = ehRss ? rss(blog, base, lista) : atom(blog, base, lista);
       return new Response(corpo, {
@@ -140,23 +157,36 @@ rotasDoBlog.get("/sitemap.xml", (c) =>
   }),
 );
 
+const RESULTADOS_POR_VEZ = 50;
+
 rotasDoBlog.get("/busca/", async (c) => {
   const termo = (c.req.query("q") ?? "").trim().slice(0, 80);
   const ctx = await montarContexto(c.env);
   let resultados: Texto[] = [];
+  let total = 0;
+  let mostrar = RESULTADOS_POR_VEZ;
   if (termo) {
     const padrao = `%${termo.replace(/[%_]/g, "")}%`;
-    const r = await c.env.BANCO.prepare(
-      `SELECT * FROM textos WHERE blog_id = ? AND tipo = 'texto' AND situacao = 'publicado' AND publicado_em <= ?
-         AND (titulo LIKE ? OR corpo_md LIKE ? OR etiquetas LIKE ?) ORDER BY publicado_em DESC LIMIT 50`,
-    )
+    const filtro = `FROM textos WHERE blog_id = ? AND tipo = 'texto' AND situacao = 'publicado' AND publicado_em <= ?
+         AND (titulo LIKE ? OR corpo_md LIKE ? OR etiquetas LIKE ?)`;
+    const conta = await c.env.BANCO.prepare(`SELECT COUNT(*) AS n ${filtro}`)
       .bind(c.env.BLOG_ATUAL.id, agoraIso(), padrao, padrao, padrao)
+      .first<{ n: number }>();
+    total = conta?.n ?? 0;
+    mostrar = quantosMostrar(c.req.query("mostrar"), RESULTADOS_POR_VEZ, total);
+    const r = await c.env.BANCO.prepare(`SELECT * ${filtro} ORDER BY publicado_em DESC LIMIT ?`)
+      .bind(c.env.BLOG_ATUAL.id, agoraIso(), padrao, padrao, padrao, mostrar)
       .all<Texto>();
     resultados = r.results;
   }
-  const todos = await textosPublicados(c.env);
-  const semEtiqueta = todos.some((x) => !(JSON.parse(x.etiquetas || "[]") as string[]).length);
-  return respostaHtml(paginaBusca(ctx, termo, resultados, etiquetasDoBlog(todos), semEtiqueta), 200, { "x-robots-tag": "noindex" });
+  const { results: comEtiquetas } = await c.env.BANCO.prepare(
+    "SELECT etiquetas FROM textos WHERE blog_id = ? AND tipo = 'texto' AND situacao = 'publicado' AND publicado_em <= ?",
+  )
+    .bind(c.env.BLOG_ATUAL.id, agoraIso())
+    .all<Texto>();
+  const semEtiqueta = comEtiquetas.some((x) => !(JSON.parse(x.etiquetas || "[]") as string[]).length);
+  const proximo = Math.min(mostrar + RESULTADOS_POR_VEZ, total);
+  return respostaHtml(paginaBusca(ctx, termo, resultados, etiquetasDoBlog(comEtiquetas), semEtiqueta, total, proximo), 200, { "x-robots-tag": "noindex" });
 });
 
 // Arquivos: textos de uma etiqueta e textos sem etiqueta (a lista das etiquetas fica na busca).
