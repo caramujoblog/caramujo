@@ -11,6 +11,7 @@
 // Sem configuração, a conferência é pulada com um aviso.
 // Uso: node scripts/conferir-originalidade.mjs [pasta-de-referencia]
 
+import { execFileSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { extname, join, relative } from "node:path";
@@ -80,7 +81,21 @@ checkbox radio email password url number feed`.split(/\s+/));
 const soSintaxe = (janela) => janela.split(" ").every((f) => SINTAXE.has(f) || /^\d+(px|em|rem|ch|vh|vw)?$/.test(f) || !/[a-zà-ÿ]/.test(f));
 
 let falhou = false;
-const nossos = PASTAS_NOSSAS.flatMap((p) => listar(join(RAIZ, p)));
+// Confere o que vai para o repositório: os arquivos que o git acompanha ou que estão no commit.
+// Material de trabalho fora do git (por exemplo, um protótipo de referência) não entra.
+function doGit() {
+  try {
+    const saida = execFileSync("git", ["ls-files", "-z", "--", ...PASTAS_NOSSAS], { cwd: RAIZ, encoding: "utf8" });
+    return saida
+      .split("\0")
+      .filter((rel) => rel && EXTENSOES.has(extname(rel)) && !rel.split("/").some((parte) => IGNORAR.has(parte)))
+      .map((rel) => join(RAIZ, rel))
+      .filter((caminho) => existsSync(caminho) && statSync(caminho).size < 2_000_000);
+  } catch {
+    return null;
+  }
+}
+const nossos = doGit() ?? PASTAS_NOSSAS.flatMap((p) => listar(join(RAIZ, p)));
 
 // 1. Marcas
 const comMarca = [];
