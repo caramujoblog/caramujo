@@ -10,9 +10,11 @@ export interface Paleta {
   tinta2: string;
   fita: string;
   grifo: string;
+  linha: string; // fios finos: o rastro da lista, divisões
+  lido: string; // título de texto já lido na lista
 }
 
-export type Fonte = "courier" | "baskerville" | "elite";
+export type Fonte = "aleo" | "courier" | "baskerville" | "elite";
 
 export interface Tema {
   id: string;
@@ -27,14 +29,26 @@ export interface Tema {
 
 export const TEMAS: Tema[] = [
   {
+    id: "folha",
+    nome: { "pt-BR": "Folha", en: "Leaf" },
+    descricao: {
+      "pt-BR": "Letra fina, papel claro e o vermelho da concha.",
+      en: "A light slab serif, pale paper and the red of the shell.",
+    },
+    claro: { papel: "#fcfcfb", papel2: "#f1f0ec", tinta: "#25231f", tinta2: "#6a665f", fita: "#b3261e", grifo: "#f6dcd8", linha: "#d9d6cf", lido: "#7c5752" },
+    escuro: { papel: "#151413", papel2: "#22211f", tinta: "#e8e6e1", tinta2: "#a5a199", fita: "#f07a70", grifo: "#4a2420", linha: "#3b3936", lido: "#c39f99" },
+    fonte: "aleo",
+    exclusivo: false,
+  },
+  {
     id: "datilografado",
     nome: { "pt-BR": "Datilografado", en: "Typewritten" },
     descricao: {
       "pt-BR": "Tinta preta e o vermelho da fita bicolor.",
       en: "Black ink and the red half of a two-colour ribbon.",
     },
-    claro: { papel: "#fbfbf9", papel2: "#efeeeb", tinta: "#1b1a18", tinta2: "#5b5750", fita: "#b3261e", grifo: "#f6dcd8" },
-    escuro: { papel: "#141413", papel2: "#22211f", tinta: "#e6e6e3", tinta2: "#a3a29e", fita: "#f07a70", grifo: "#4a2420" },
+    claro: { papel: "#fbfbf9", papel2: "#efeeeb", tinta: "#1b1a18", tinta2: "#5b5750", fita: "#b3261e", grifo: "#f6dcd8" , linha: "#d3d2cf", lido: "#7a463f" },
+    escuro: { papel: "#141413", papel2: "#22211f", tinta: "#e6e6e3", tinta2: "#a3a29e", fita: "#f07a70", grifo: "#4a2420" , linha: "#383836", lido: "#be948e" },
     fonte: "courier",
     exclusivo: false,
   },
@@ -45,8 +59,8 @@ export const TEMAS: Tema[] = [
       "pt-BR": "O azul da segunda via, copiada pelo papel-carbono.",
       en: "The blue of a carbon copy.",
     },
-    claro: { papel: "#f8f9fb", papel2: "#e8ebf2", tinta: "#1f2b5c", tinta2: "#56608a", fita: "#3550c0", grifo: "#d9e0f7" },
-    escuro: { papel: "#10131c", papel2: "#1b2030", tinta: "#d8deef", tinta2: "#99a2c2", fita: "#91a6ff", grifo: "#26305a" },
+    claro: { papel: "#f8f9fb", papel2: "#e8ebf2", tinta: "#1f2b5c", tinta2: "#56608a", fita: "#3550c0", grifo: "#d9e0f7" , linha: "#d0d3df", lido: "#4a5a9d" },
+    escuro: { papel: "#10131c", papel2: "#1b2030", tinta: "#d8deef", tinta2: "#99a2c2", fita: "#91a6ff", grifo: "#26305a" , linha: "#323746", lido: "#96a3d7" },
     fonte: "courier",
     exclusivo: false,
   },
@@ -57,8 +71,8 @@ export const TEMAS: Tema[] = [
       "pt-BR": "O roxo de álcool das provas rodadas na escola.",
       en: "The purple of school handouts run on a spirit duplicator.",
     },
-    claro: { papel: "#fafafa", papel2: "#eeebf3", tinta: "#45266f", tinta2: "#715f8f", fita: "#7d3cbd", grifo: "#e7dcf5" },
-    escuro: { papel: "#16121c", papel2: "#231d2d", tinta: "#e3d9f2", tinta2: "#aa9bc2", fita: "#c79df2", grifo: "#3a2952" },
+    claro: { papel: "#fafafa", papel2: "#eeebf3", tinta: "#45266f", tinta2: "#715f8f", fita: "#7d3cbd", grifo: "#e7dcf5" , linha: "#d8d3df", lido: "#75539f" },
+    escuro: { papel: "#16121c", papel2: "#231d2d", tinta: "#e3d9f2", tinta2: "#aa9bc2", fita: "#c79df2", grifo: "#3a2952" , linha: "#3b3446", lido: "#b49cd3" },
     fonte: "courier",
     exclusivo: false,
   },
@@ -69,8 +83,8 @@ export const TEMAS: Tema[] = [
       "pt-BR": "Folha de caderno escolar, com a margem vermelha à esquerda e tinta azul.",
       en: "A school notebook page, with the red margin on the left and blue ink.",
     },
-    claro: { papel: "#fdfdfa", papel2: "#eef1f7", tinta: "#1d2433", tinta2: "#566079", fita: "#c2362b", grifo: "#f7dcd9" },
-    escuro: { papel: "#13161c", papel2: "#1f2430", tinta: "#dfe4ee", tinta2: "#9aa3b8", fita: "#ef7b70", grifo: "#47231f" },
+    claro: { papel: "#fdfdfa", papel2: "#eef1f7", tinta: "#1d2433", tinta2: "#566079", fita: "#c2362b", grifo: "#f7dcd9" , linha: "#d3d6da", lido: "#7c515e" },
+    escuro: { papel: "#13161c", papel2: "#1f2430", tinta: "#dfe4ee", tinta2: "#9aa3b8", fita: "#ef7b70", grifo: "#47231f" , linha: "#353943", lido: "#b8959f" },
     fonte: "courier",
     exclusivo: true,
     extra: `:root{--linha-margem:#e39a93}@media (prefers-color-scheme:dark){:root{--linha-margem:#6a302b}}
@@ -83,8 +97,8 @@ export const TEMAS: Tema[] = [
       "pt-BR": "Letra serifada de livro impresso, para textos longos.",
       en: "A serif book face, for long reads.",
     },
-    claro: { papel: "#faf8f4", papel2: "#efebe3", tinta: "#2a241e", tinta2: "#6a5f53", fita: "#8c3a1b", grifo: "#f1ddcf" },
-    escuro: { papel: "#17140f", papel2: "#241f19", tinta: "#ece5da", tinta2: "#a99d8d", fita: "#e8936b", grifo: "#4a2a1a" },
+    claro: { papel: "#faf8f4", papel2: "#efebe3", tinta: "#2a241e", tinta2: "#6a5f53", fita: "#8c3a1b", grifo: "#f1ddcf" , linha: "#d6d2cc", lido: "#76523f" },
+    escuro: { papel: "#17140f", papel2: "#241f19", tinta: "#ece5da", tinta2: "#a99d8d", fita: "#e8936b", grifo: "#4a2a1a" , linha: "#3c362f", lido: "#bf9a81" },
     fonte: "baskerville",
     exclusivo: true,
     extra: `body{line-height:1.7}`,
@@ -96,8 +110,8 @@ export const TEMAS: Tema[] = [
       "pt-BR": "Letra de fita gasta, como cópia batida numa máquina de décadas.",
       en: "Worn-ribbon type, like a copy from a decades-old machine.",
     },
-    claro: { papel: "#f7f5ef", papel2: "#ebe7dd", tinta: "#26231e", tinta2: "#625b50", fita: "#9e2b22", grifo: "#efd8d3" },
-    escuro: { papel: "#15140f", papel2: "#221f18", tinta: "#e9e4d8", tinta2: "#a59e8f", fita: "#ea7a6c", grifo: "#47231e" },
+    claro: { papel: "#f7f5ef", papel2: "#ebe7dd", tinta: "#26231e", tinta2: "#625b50", fita: "#9e2b22", grifo: "#efd8d3" , linha: "#d2cfc7", lido: "#774a40" },
+    escuro: { papel: "#15140f", papel2: "#221f18", tinta: "#e9e4d8", tinta2: "#a59e8f", fita: "#ea7a6c", grifo: "#47231e" , linha: "#39372f", lido: "#bd9183" },
     fonte: "elite",
     exclusivo: true,
   },
@@ -108,29 +122,39 @@ export function temaPorId(id: string): Tema {
 }
 
 function variaveis(p: Paleta): string {
-  return `--papel:${p.papel};--papel-2:${p.papel2};--tinta:${p.tinta};--tinta-2:${p.tinta2};--fita:${p.fita};--grifo:${p.grifo};`;
+  return `--papel:${p.papel};--papel-2:${p.papel2};--tinta:${p.tinta};--tinta-2:${p.tinta2};--fita:${p.fita};--grifo:${p.grifo};--linha:${p.linha};--lido:${p.lido};`;
 }
 
-const FAMILIAS: Record<Fonte, { nome: string; pilha: string; arquivos: [string, number, string][] }> = {
+// peso: o dos títulos. A Aleo tem um traço leve (300); as outras, só o normal (400). Negrito fica para o texto.
+const FAMILIAS: Record<Fonte, { nome: string; pilha: string; peso: number; arquivos: [string, number, string][] }> = {
+  aleo: {
+    nome: "Aleo",
+    pilha: 'Aleo,"Rockwell Nova",Rockwell,Georgia,serif',
+    peso: 300,
+    arquivos: [["aleo-latin-300-normal.woff2", 300, "normal"], ["aleo-latin-400-normal.woff2", 400, "normal"], ["aleo-latin-400-italic.woff2", 400, "italic"], ["aleo-latin-700-normal.woff2", 700, "normal"]],
+  },
   courier: {
     nome: "Courier Prime",
     pilha: '"Courier Prime","Courier New",Courier,monospace',
+    peso: 400,
     arquivos: [["courier-prime-regular.woff2", 400, "normal"], ["courier-prime-bold.woff2", 700, "normal"], ["courier-prime-italic.woff2", 400, "italic"]],
   },
   baskerville: {
     nome: "Libre Baskerville",
     pilha: '"Libre Baskerville",Georgia,"Times New Roman",serif',
+    peso: 400,
     arquivos: [["libre-baskerville-regular.woff2", 400, "normal"], ["libre-baskerville-bold.woff2", 700, "normal"], ["libre-baskerville-italic.woff2", 400, "italic"]],
   },
   elite: {
     nome: "Special Elite",
     pilha: '"Special Elite","Courier Prime","Courier New",monospace',
+    peso: 400,
     arquivos: [["special-elite-regular.woff2", 400, "normal"]],
   },
 };
 
 /** Fontes servidas pelo domínio principal, com cache longo e CORS aberto. Só as do tema escolhido. */
-export function cssFontes(origemFontes: string, fonte: Fonte = "courier"): string {
+export function cssFontes(origemFontes: string, fonte: Fonte = "aleo"): string {
   const familia = FAMILIAS[fonte];
   return familia.arquivos
     .map(([arquivo, peso, estilo]) => `@font-face{font-family:"${familia.nome}";src:url("${origemFontes}/fontes/${arquivo}") format("woff2");font-weight:${peso};font-style:${estilo};font-display:swap}`)
@@ -140,67 +164,84 @@ export function cssFontes(origemFontes: string, fonte: Fonte = "courier"): strin
 const ESTRUTURA = `
 *,*::before,*::after{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--fonte);font-size:clamp(1.0625rem,.98rem + .35vw,1.1875rem);line-height:1.62;font-kerning:none}
+body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--fonte);font-size:clamp(1.0625rem,1rem + .3vw,1.1875rem);line-height:1.65;overflow-wrap:break-word}
 ::selection{background:var(--grifo);color:var(--tinta)}
-.folha{max-width:calc(64ch + 2 * var(--margem));padding:clamp(2rem,6vw,4.5rem) var(--margem) 3rem;margin:0 auto}
-.timbre{margin-bottom:3em}
-.timbre__nome{display:inline-block;font-size:1.15em;font-weight:700;text-decoration:none;letter-spacing:.02em}
-.timbre__apresentacao{margin:.2em 0 0;color:var(--tinta-2)}
-.timbre__nav{margin-top:.6em}
-.timbre__nav a{margin-right:1.5ch}
-.timbre__nav a[aria-current=page]{text-decoration:none;color:var(--tinta-2)}
-a{color:inherit;text-decoration:underline;text-decoration-thickness:.08em;text-underline-offset:.18em}
+a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--linha)}
 a:hover{color:var(--fita)}
-a:focus-visible,button:focus-visible,input:focus-visible{outline:.15em solid var(--fita);outline-offset:.15em}
-h1,h2,h3,h4{font-weight:700;line-height:1.3;margin:2.2em 0 .7em}
-h1{font-size:1.45em;margin-top:0}
-h2{font-size:1.2em}
-h3,h4{font-size:1em}
-p,ul,ol,pre,blockquote,table,figure{margin:0 0 1.2em}
-ul,ol{padding-left:3ch}
+:focus-visible{outline:2px solid var(--fita);outline-offset:3px}
+.folha{max-width:688px;margin:0 auto;padding:clamp(1.9rem,6vw,3.8rem) 24px 2.6rem}
+.timbre{margin-bottom:clamp(1.8rem,5vw,2.8rem)}
+.timbre__nome{display:inline-block;font-weight:var(--peso-titulo);font-size:clamp(1.8rem,1.55rem + .9vw,2.15rem);line-height:1.2;letter-spacing:-.01em;text-decoration:none}
+.timbre__nome:hover{color:inherit}
+.timbre__apresentacao{margin:.15rem 0 0;color:var(--tinta-2)}
+.timbre__nav{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin-top:.45rem}
+.timbre__nav a,.livro a,.mais a,.e-content a,.arquivado a,.vizinhos a,.rodape a,.arquivos a{color:var(--fita);text-decoration:none}
+.timbre__nav a{padding:.15em 0}
+.timbre__nav a[aria-current=page]{color:var(--tinta-2)}
+.timbre__nav a:hover,.livro a:hover,.mais a:hover,.e-content a:hover,.arquivado a:hover,.vizinhos a:hover,.rodape a:hover,.arquivos a:hover{text-decoration-line:underline;text-decoration-color:currentColor}
+h1,h2,h3,h4{font-weight:var(--peso-titulo);line-height:1.2;letter-spacing:-.012em;text-wrap:balance;margin:2em 0 .6em}
+h1{font-size:clamp(1.9rem,1.5rem + 1.6vw,2.5rem);margin-top:0}
+h2{font-size:1.45em}
+h3{font-size:1.2em}
+h4{font-size:1em}
+p,ul,ol,pre,blockquote,table,figure{margin:0 0 1.1em}
+strong,b{font-weight:700}
+ul,ol{padding-left:1.4em}
 li+li{margin-top:.3em}
-blockquote{margin-left:4ch;margin-right:0;padding:0;font-style:italic}
-hr{border:0;margin:2.4em 0;text-align:center;height:auto}
-hr::after{content:"*   *   *";white-space:pre;color:var(--tinta-2)}
-code{font-family:inherit;background:var(--papel-2);padding:.05em .35ch}
-pre{background:var(--papel-2);padding:1em 2ch;overflow-x:auto;line-height:1.45}
+blockquote{margin-left:1.4em;margin-right:0;padding:0;color:var(--tinta-2);font-style:italic}
+hr{height:1px;border:none;background:var(--linha);margin:2.4em 0}
+code{font-family:ui-monospace,"Courier Prime","Courier New",monospace;font-size:.9em;background:var(--papel-2);padding:.05em .3em}
+pre{background:var(--papel-2);padding:1em 1.2em;overflow-x:auto;line-height:1.45}
 pre code{background:none;padding:0}
 img,video{max-width:100%;height:auto;display:block}
-.audio{margin:0 0 1.2em}.audio audio{width:100%;display:block}.audio figcaption{color:var(--tinta-2);font-size:.92em;margin-top:.3em}
-table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:.35em 2ch .35em 0;vertical-align:top}
-thead th{border-bottom:.1em solid var(--tinta)}
-.livro{margin:0 0 2em}
-.livro h2{font-size:1em;color:var(--tinta-2);margin:2em 0 .5em}
-.livro ul{list-style:none;padding:0;margin:0}
-.livro li{display:grid;grid-template-columns:8ch 1fr;gap:0 2ch}
-.livro time{color:var(--tinta-2)}
-.carta-linha{color:var(--tinta-2);margin:-.3em 0 2em}
+.audio{margin:0 0 1.1em}.audio audio{width:100%;display:block}.audio figcaption{color:var(--tinta-2);font-size:.92em;margin-top:.3em}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
+th,td{text-align:left;padding:.35em 1.2em .35em 0;vertical-align:top}
+thead th{font-weight:400;border-bottom:1px solid var(--tinta-2)}
+.livro{list-style:none;margin:0;padding:0}
+.livro li{display:flex;align-items:last baseline;gap:.7em;margin:0;padding:.1em 0;line-height:1.5}
+.livro li::before{content:"";order:1;flex:1 1 1.2em;min-width:1.2em;border-bottom:1px solid var(--linha);transform:translateY(-.22em)}
+.livro a{flex:0 1 auto;min-width:0}
+.livro a:visited{color:var(--lido)}
+.livro time{order:2;flex:none;color:var(--tinta-2);font-variant-numeric:tabular-nums;font-size:.9em}
+.mais{margin:1.4em 0 0}
+.mais a{display:inline-block;padding:.3em 0}
+.vazio{margin:0}
+article time,.carta-linha{display:block;color:var(--tinta-2);font-size:.92em}
+.carta-linha{margin:-.1em 0 1.8em}
 .arquivado{color:var(--tinta-2);font-size:.92em;margin-top:2em}
-.footnotes{font-size:.92em;color:var(--tinta-2)}
+.footnotes{font-size:.92em;color:var(--tinta-2);margin-top:2.4em}
 .footnotes-sep{display:none}
-.footnotes{margin-top:2.4em}
 .footnote-ref a,.footnote-backref{text-decoration:none}
-.vizinhos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.6em 3ch;margin:2.4em 0}
+.vizinhos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4em 2em;margin:2.2em 0;font-size:.92em}
+.vizinhos a{padding:.2em 0}
 .sublinhar{margin-top:2.4em}
-.sublinhar p,.nota{color:var(--tinta-2);font-size:.92em;margin-bottom:.5em}
-.botao{font:inherit;font-weight:700;color:var(--papel);background:var(--tinta);border:0;padding:.45em 1.6ch;cursor:pointer;text-decoration:none;display:inline-block}
-.botao:hover{background:var(--fita);color:var(--papel)}
-.botao--claro{background:transparent;color:var(--tinta);text-decoration:underline;padding-left:0;padding-right:0;font-weight:400}
-.botao--claro:hover{background:transparent;color:var(--fita)}
-input[type=email],input[type=text],input[type=search],input[type=url],select,textarea{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:.1em solid var(--tinta);padding:.25em 0;min-width:0;min-height:2em}
-textarea{width:100%;border:.1em solid var(--tinta-2);padding:.4em 1ch}
+.sublinhar p,.nota{color:var(--tinta-2);font-size:.92em;margin-bottom:.3em}
+.botao{font:inherit;color:var(--fita);background:none;border:0;padding:.5em 0;min-height:40px;cursor:pointer;text-decoration:none;display:inline-block}
+.botao:hover{text-decoration:underline}
+.botao--claro{color:var(--tinta-2)}
+input[type=email],input[type=text],input[type=search],input[type=url],select,textarea{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:.25em 0;min-width:0;min-height:2em}
+textarea{width:100%;border:1px solid var(--tinta-2);padding:.4em .6em}
 select{background:var(--papel)}
-.cartas form,.busca{display:flex;flex-wrap:wrap;gap:.6em 2ch;align-items:end}
-.cartas input,.busca input{flex:1 1 20ch}
+.cartas{margin-top:2.6em}
+.cartas h2{font-size:1.2em;margin:0 0 .3em}
+.cartas form{display:flex;flex-wrap:wrap;gap:0 1.2em;align-items:end}
+.cartas input{flex:1 1 16em}
+.busca{display:flex;align-items:flex-end;width:100%;max-width:24rem;height:30px;margin:0 0 1.8rem}
+.busca svg{flex:none;overflow:visible}
+.busca input{flex:1;min-width:0;height:100%;min-height:0;font-size:.95em;border-bottom:1.2px solid var(--tinta);padding:0 6px 3px;margin-left:3px;appearance:none;-webkit-appearance:none}
+.busca input::placeholder{color:var(--tinta-2);opacity:1}
+.busca input::-webkit-search-decoration{-webkit-appearance:none}
+.arquivos{margin-top:2.6em}
+.arquivos h2{font-size:1.2em;margin:0 0 .4em}
 .formulario p{margin:0 0 1.1em}
 .formulario input:not([type=hidden]),.formulario select,.formulario textarea{width:100%;max-width:48ch}
 .estante ul{list-style:none;padding:0}
-.rodape{margin-top:4.5em;color:var(--tinta-2);font-size:.92em}
-.rodape h2{color:var(--tinta);font-size:1em}
+.rodape{margin-top:3.4em;color:var(--tinta-2);font-size:.92em}
+.rodape h2{color:var(--tinta);font-size:1.1em;margin:1.6em 0 .4em}
 .marca__concha{color:var(--fita)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:30em){.livro li{grid-template-columns:1fr}.livro li+li{margin-top:.7em}blockquote{margin-left:2ch}}
+@media (max-width:600px){.livro li{display:block;padding:.36em 0;line-height:1.35}.livro li::before{display:none}.livro a{display:block;font-size:1.04em}.livro time{display:block;font-size:.84em;margin-top:.12em}.busca{max-width:none}}
 @media print{body{background:#fff;color:#000}.timbre__nav,.cartas,.sublinhar,.vizinhos{display:none}}
 `;
 
@@ -210,7 +251,7 @@ function compactar(css: string): string {
 
 const ESTRUTURA_COMPACTA = compactar(ESTRUTURA);
 
-/** Tema que vale de fato: quem saiu da Concha volta ao Datilografado nos temas exclusivos. */
+/** Tema que vale de fato: quem saiu da Concha volta ao tema padrão (Folha) nos temas exclusivos. */
 export function temaEfetivo(temaId: string, temTemasExtras: boolean): Tema {
   const tema = temaPorId(temaId);
   return tema.exclusivo && !temTemasExtras ? (TEMAS[0] as Tema) : tema;
@@ -224,7 +265,7 @@ export function cssDoBlog(temaId: string, origemFontes: string, cssProprio = "")
   const tema = temaPorId(temaId);
   return (
     cssFontes(origemFontes, tema.fonte) +
-    `:root{${variaveis(tema.claro)}--fonte:${FAMILIAS[tema.fonte].pilha};--margem:clamp(1.25rem,6vw,5.5rem);color-scheme:light dark}` +
+    `:root{${variaveis(tema.claro)}--fonte:${FAMILIAS[tema.fonte].pilha};--peso-titulo:${FAMILIAS[tema.fonte].peso};color-scheme:light dark}` +
     `@media (prefers-color-scheme:dark){:root{${variaveis(tema.escuro)}}}` +
     ESTRUTURA_COMPACTA +
     (tema.extra ? compactar(tema.extra) : "") +
@@ -252,24 +293,32 @@ export function modeloCss(temaId: string): string {
   --papel-2: ${c.papel2};  /* caixas e citações */
   --tinta: ${c.tinta};    /* texto */
   --tinta-2: ${c.tinta2};  /* datas e notas */
-  --fita: ${c.fita};     /* links e destaques */
-  --grifo: ${c.grifo};    /* marca do sublinhado */
+  --fita: ${c.fita};     /* links, menu e botões */
+  --lido: ${c.lido};     /* título já lido na lista */
+  --linha: ${c.linha};    /* fios finos, como o rastro da lista */
+  --grifo: ${c.grifo};    /* fundo do texto selecionado */
   --fonte: ${FAMILIAS[t.fonte].pilha}; /* fontes do sistema também servem, como Georgia, serif */
+  --peso-titulo: ${FAMILIAS[t.fonte].peso}; /* peso da letra dos títulos */
 }
 @media (prefers-color-scheme: dark) {
-  :root { --papel: ${e.papel}; --tinta: ${e.tinta}; --fita: ${e.fita}; }
+  :root { --papel: ${e.papel}; --tinta: ${e.tinta}; --tinta-2: ${e.tinta2}; --fita: ${e.fita}; --lido: ${e.lido}; --linha: ${e.linha}; }
 }
 
 /* Partes da página */
 .folha { }          /* a página inteira (largura, margens) */
 .timbre { }         /* nome do blog, apresentação e menu */
-.livro { }          /* lista de textos na página inicial */
+.timbre__nav { }    /* menu: início, páginas fixas, buscar, rss */
+.livro { }          /* lista de textos, como o sumário de um livro */
+.livro li::before { } /* a linha fina entre o título e a data */
+.livro time { }     /* data de cada texto na lista */
 article h1 { }      /* título de cada texto */
-.carta-linha { }    /* linha da data */
+.carta-linha { }    /* linha da data, embaixo do título */
 .arquivado { }      /* etiquetas no fim do texto */
 .sublinhar { }      /* botão Sublinhar */
+.vizinhos { }       /* texto anterior e próximo */
 .cartas { }         /* campo para receber por e-mail */
-.rodape { }         /* rodapé, Estante e apoio */
+.busca { }          /* campo de busca, em forma de caramujo */
+.rodape { }         /* Estante e apoio */
 
 /* Imagens de fundo: só data:image ou as do próprio blog, como url(/i/nome-da-imagem.jpg) */
 `;

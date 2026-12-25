@@ -158,7 +158,7 @@ rotasDaEscrivaninha.post("/novo-blog", async (c) => {
   else if (subdominioValido(sub) || !titulo) erro = "Confira o endereço (letras minúsculas, números e hífen) e o nome.";
   else if (await c.env.BANCO.prepare("SELECT 1 FROM blogs WHERE subdominio = ?").bind(sub).first()) erro = "Esse endereço já tem dono.";
   if (erro) return pagina(c, "Novo blog", html`<h1>Novo blog</h1><p class="erro" role="alert">${erro}</p><p><a href="/escrivaninha/novo-blog/">Tentar de novo</a></p>`, undefined, 400);
-  const novo = await c.env.BANCO.prepare("INSERT INTO blogs (usuario_id, subdominio, titulo, idioma) VALUES (?, ?, ?, ?) RETURNING id")
+  const novo = await c.env.BANCO.prepare("INSERT INTO blogs (usuario_id, subdominio, titulo, idioma, tema) VALUES (?, ?, ?, ?, 'folha') RETURNING id")
     .bind(u.id, sub, titulo, u.idioma)
     .first<{ id: number }>();
   return c.redirect(`/escrivaninha/b/${novo?.id}/`, 303);

@@ -45,7 +45,7 @@ export async function cadastrar(env: Ambiente, dados: DadosCadastro): Promise<{ 
     .bind(email, senha.hash, senha.sal, senha.iteracoes, dados.idioma)
     .first<{ id: number }>();
   if (!usuario) throw new Error("Falha ao criar usuário.");
-  const blog = await env.BANCO.prepare("INSERT INTO blogs (usuario_id, subdominio, titulo, idioma) VALUES (?, ?, ?, ?) RETURNING id")
+  const blog = await env.BANCO.prepare("INSERT INTO blogs (usuario_id, subdominio, titulo, idioma, tema) VALUES (?, ?, ?, ?, 'folha') RETURNING id")
     .bind(usuario.id, subdominio, titulo, dados.idioma)
     .first<{ id: number }>();
   if (!blog) throw new Error("Falha ao criar blog.");
