@@ -92,7 +92,7 @@ async function atender(req: Request, env: Ambiente, ctx: ExecutionContext): Prom
   if (destino === "principal") return rotasPrincipais.fetch(req, env, ctx);
   if (!destino) return paginaSemBlog(env);
   if (destino.suspenso_em) return paginaSuspensa(env, destino.idioma);
-  const resposta = await rotasDoBlog.fetch(req, { ...env, BLOG_ATUAL: destino }, ctx);
+  const resposta = comPoliticaDoBlog(await rotasDoBlog.fetch(req, { ...env, BLOG_ATUAL: destino }, ctx), env);
   // Blog com menos de uma semana fica fora dos buscadores: tira o atrativo de quem cria blogs só para aparecer no Google.
   // Vai no cabeçalho (e não no HTML guardado em cache) para valer sozinho quando a semana passa.
   // Os blogs da administração (Rastro, Acervo, Vitrine) não entram na espera. A consulta só roda na primeira semana.
@@ -105,6 +105,32 @@ async function atender(req: Request, env: Ambiente, ctx: ExecutionContext): Prom
     return nova;
   }
   return resposta;
+}
+
+/**
+ * Política de conteúdo das páginas dos blogs (segunda barreira, atrás da limpeza do CSS próprio).
+ * Os blogs não têm JavaScript; o CSS vai embutido; as fontes vêm do domínio principal; as imagens podem vir
+ * do Caramujo, de data: ou, nos textos em Markdown, de outros sites por https. Formulários (Cartas, Sublinhar,
+ * busca e denúncia) só vão para o próprio blog.
+ */
+function comPoliticaDoBlog(resposta: Response, env: Ambiente): Response {
+  const principal = origemPrincipal(env);
+  const r = new Response(resposta.body, resposta);
+  r.headers.set(
+    "content-security-policy",
+    [
+      "default-src 'none'",
+      "script-src 'none'",
+      "style-src 'unsafe-inline'",
+      `font-src ${principal}`,
+      `img-src 'self' ${principal} data: https:`,
+      "form-action 'self'",
+      "base-uri 'none'",
+      "object-src 'none'",
+      "frame-ancestors 'none'",
+    ].join("; "),
+  );
+  return r;
 }
 
 /**

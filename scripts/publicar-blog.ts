@@ -11,7 +11,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { markdownParaHtml, resumir } from "../src/lib/markdown";
 import { etiquetasDeTexto } from "../src/lib/texto-util";
-import { limparCssProprio } from "../src/temas/temas";
+import { analisarCssProprio, LIMITE_CSS } from "../src/temas/temas";
 
 const [subdominio, apresentacao] = process.argv.slice(2);
 if (!subdominio) throw new Error("Informe o subdomínio do blog.");
@@ -38,7 +38,13 @@ ON CONFLICT (blog_id, slug) DO UPDATE SET titulo = excluded.titulo, corpo_md = e
   tipo = excluded.tipo, situacao = 'publicado', etiquetas = excluded.etiquetas, atualizado_em = excluded.atualizado_em;`);
 }
 const estilo = join(pasta, "estilo.css");
-if (existsSync(estilo)) sql.push(`UPDATE blogs SET css_proprio = ${q(limparCssProprio(readFileSync(estilo, "utf8")))} WHERE subdominio = ${q(subdominio)};`);
+// O CSS vai como está no arquivo; a limpeza roda ao montar a página (e a conferência abaixo avisa o que ficaria de fora).
+if (existsSync(estilo)) {
+  const css = readFileSync(estilo, "utf8");
+  const { removidos } = analisarCssProprio(css);
+  if (removidos.length) console.error(`Aviso: trechos de ${estilo} que ficam de fora:\n- ${removidos.join("\n- ")}`);
+  sql.push(`UPDATE blogs SET css_proprio = ${q(css.slice(0, LIMITE_CSS))} WHERE subdominio = ${q(subdominio)};`);
+}
 if (apresentacao) sql.push(`UPDATE blogs SET apresentacao = ${q(apresentacao)} WHERE subdominio = ${q(subdominio)};`);
 sql.push(`UPDATE blogs SET versao_cache = versao_cache + 1 WHERE subdominio = ${q(subdominio)};`);
 process.stdout.write(sql.join("\n") + "\n");

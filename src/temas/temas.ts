@@ -1,6 +1,8 @@
 // Temas dos blogs. A estrutura é uma só; cada tema troca papel e tinta.
 // O CSS vai embutido em cada página, então nenhum arquivo extra é baixado além da fonte.
 
+import { limparCssProprio } from "./css-proprio";
+
 export interface Paleta {
   papel: string;
   papel2: string;
@@ -213,6 +215,10 @@ export function temaEfetivo(temaId: string, temTemasExtras: boolean): Tema {
   return tema.exclusivo && !temTemasExtras ? (TEMAS[0] as Tema) : tema;
 }
 
+/**
+ * CSS completo do blog. O CSS próprio do autor é limpo aqui, ao montar a página, e não só ao salvar:
+ * assim vale para o que já estava guardado, e as imagens /i/ passam a apontar para o domínio principal.
+ */
 export function cssDoBlog(temaId: string, origemFontes: string, cssProprio = ""): string {
   const tema = temaPorId(temaId);
   return (
@@ -221,24 +227,18 @@ export function cssDoBlog(temaId: string, origemFontes: string, cssProprio = "")
     `@media (prefers-color-scheme:dark){:root{${variaveis(tema.escuro)}}}` +
     ESTRUTURA_COMPACTA +
     (tema.extra ? compactar(tema.extra) : "") +
-    (cssProprio ? cssProprio : "")
+    (cssProprio ? limparCssProprio(cssProprio, origemFontes) : "")
   );
 }
 
-/**
- * CSS do autor (plano pago). Removemos o que poderia sair da página:
- * @import, url() para outros endereços (ficam data:image e as imagens do próprio blog, em /i/),
- * expressões antigas e a quebra da tag <style>.
- */
-export function limparCssProprio(css: string): string {
-  return css
-    .slice(0, 20_000)
-    .replace(/<\/?style/gi, "")
-    .replace(/@import[^;]*;?/gi, "")
-    .replace(/expression\s*\(/gi, "(")
-    .replace(/url\(\s*(?!['"]?(?:data:image\/|\/i\/))[^)]*\)/gi, "none")
-    .replace(/javascript:/gi, "");
+/** Cores fixas do tema, para o que o CSS do autor não pode mudar (o selo do rodapé). */
+export function coresFixas(temaId: string): { claro: Paleta; escuro: Paleta; fonte: string } {
+  const tema = temaPorId(temaId);
+  return { claro: tema.claro, escuro: tema.escuro, fonte: FAMILIAS[tema.fonte].pilha };
 }
+
+// O CSS do autor passa por um analisador de verdade; ver css-proprio.ts.
+export { analisarCssProprio, limparCssProprio, LIMITE_CSS } from "./css-proprio";
 
 /** Ponto de partida do CSS próprio: as variáveis do tema atual e as partes da página, comentadas. */
 export function modeloCss(temaId: string): string {

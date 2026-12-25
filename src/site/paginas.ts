@@ -61,6 +61,7 @@ ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blo
 <li><strong>RSS ${en ? "and" : "e"} Atom</strong> ${en ? "Readers who use a feed reader can follow you without any social network." : "Quem usa leitor de feeds acompanha o seu blog sem depender de rede social."}</li>
 <li><strong>${en ? "Visits counted without cookies" : "Visitas contadas sem cookies"}</strong> ${en ? "The desk shows where readers come from, without following them to other sites." : "O painel mostra de onde vêm os leitores, sem acompanhá-los por outros sites."}</li>
 <li><strong>${en ? "Images" : "Imagens"}</strong> ${en ? "Up to 50 MB of photos stored here, with no outside service." : "Até 50 MB de fotos guardadas aqui mesmo, sem serviço externo."}</li>
+<li><strong>${en ? "Your own CSS" : "CSS próprio"}</strong> ${en ? "Change colours, type and spacing with CSS. Settings has a starting template with the theme's colours." : "Mude cores, letras e espaços com CSS. Em Ajustes há um modelo para começar, com as cores do tema."}</li>
 <li><strong>${en ? "Everything exportable" : "Tudo exportável"}</strong> ${en ? "One click downloads all your posts as Markdown, with the images." : "Um clique baixa todos os seus textos em Markdown, com as imagens."}</li>
 </ul>
 <p>${en ? "Letters by email, your own domain and more themes come with the Concha plan." : "Cartas por e-mail, domínio próprio e mais temas estão na Concha."} <a href="${en ? "/en/pricing/" : "/planos/"}">${en ? "See the plans" : "Ver os planos"}</a></p>
@@ -88,12 +89,12 @@ function resumoPlanos(idioma: Idioma): HtmlConfiavel {
   const en = idioma === "en";
   return html`<div class="planos">
 <div class="plano"><h3>${en ? "Free" : "Grátis"}</h3><p class="preco">${en ? "US$ 0" : "R$ 0"}</p>
-<p>${en ? "A complete blog on a caramujo.blog address, with no end date." : "Um blog completo no endereço caramujo.blog, sem prazo para acabar."}</p></div>
+<p>${en ? "A complete blog on a caramujo.blog address, with your own CSS and no end date." : "Um blog completo no endereço caramujo.blog, com CSS próprio e sem prazo para acabar."}</p></div>
 <div class="plano"><h3>${en ? "Concha" : "Concha"}</h3>
 <p class="preco">${en ? `US$ ${PRECOS.usd.mensal}` : `R$ ${PRECOS.brl.mensal}`} <small>${en ? `a month, or US$ ${PRECOS.usd.anual} a year` : `por mês, ou R$ ${PRECOS.brl.anual} por ano`}</small></p>
 <p>${en
-    ? "Letters by email for your readers, three extra themes with their own typefaces, up to ten blogs, 5 GB of images and your own CSS. Already have a domain? Connect it at no extra cost."
-    : "Cartas por e-mail para os seus leitores, três temas a mais com fontes próprias, até dez blogs, 5 GB de imagens e CSS próprio. Já tem um domínio? É só conectar, sem custo extra."}</p></div>
+    ? "Letters by email for your readers, three extra themes with their own typefaces, up to ten blogs and 5 GB of images. Already have a domain? Connect it at no extra cost."
+    : "Cartas por e-mail para os seus leitores, três temas a mais com fontes próprias, até dez blogs e 5 GB de imagens. Já tem um domínio? É só conectar, sem custo extra."}</p></div>
 </div>`;
 }
 
@@ -116,7 +117,7 @@ export function planos(idioma: Idioma, vagas: number = VAGAS_FUNDADOR, emBreve =
         ["Cookie-free statistics", `last ${g.estatisticasDias} days`, "full history"],
         ["Themes", "3", "6, with two extra typefaces"],
         ["Schedule posts", sim, "yes, and the letter goes out on time"],
-        ["Custom CSS", nao, sim],
+        ["Custom CSS", sim, sim],
         ["Caramujo credit in the footer", "shown", "can be removed"],
       ]
     : [
@@ -127,7 +128,7 @@ export function planos(idioma: Idioma, vagas: number = VAGAS_FUNDADOR, emBreve =
         ["Estatísticas sem cookies", `últimos ${g.estatisticasDias} dias`, "histórico completo"],
         ["Temas", "3", "6, com duas fontes a mais"],
         ["Agendar textos", sim, "sim, e a carta sai na hora marcada"],
-        ["CSS próprio", nao, sim],
+        ["CSS próprio", sim, sim],
         ["Assinatura do Caramujo no rodapé", "aparece", "pode tirar"],
       ];
   return html`<section class="abertura" aria-labelledby="titulo">
@@ -141,7 +142,7 @@ export function planos(idioma: Idioma, vagas: number = VAGAS_FUNDADOR, emBreve =
 ${emBreve ? html`<p class="erro" role="status">${en ? "Paid plans open soon. Until then, every blog uses the free plan." : "As assinaturas abrem em breve. Até lá, todos os blogs usam o plano grátis."}</p>` : ""}
 ${resumoPlanos(idioma)}
 <p><a class="botao" href="/escrivaninha/plano/">${en ? "Subscribe to Concha" : "Assinar a Concha"}</a></p>
-${vitrine ? html`<p><a href="${vitrine}">${en ? "See a blog with custom CSS" : "Veja um blog com CSS próprio"}</a></p>` : ""}
+${vitrine ? html`<p><a href="${vitrine}">${en ? "See what custom CSS can do, on any plan" : "Veja o que dá para fazer com CSS próprio, em qualquer plano"}</a></p>` : ""}
 </section>
 <section class="secao" aria-labelledby="fundador">
 <h2 id="fundador">${en ? "Founding batch" : "Lote Fundador"}</h2>
@@ -154,8 +155,8 @@ ${vitrine ? html`<p><a href="${vitrine}">${en ? "See a blog with custom CSS" : "
 <section class="secao" aria-labelledby="comparar">
 <h2 id="comparar">${en ? "What changes between the plans" : "O que muda de um plano para o outro"}</h2>
 <p>${en
-    ? "Both plans include a caramujo.blog address, unlimited posts and pages, scheduled posts, a Pix key or support link, a place on the Varal and Markdown export."
-    : "Nos dois planos: endereço em caramujo.blog, textos e páginas sem limite, agendamento, chave Pix ou link de apoio, entrada no Varal e exportação em Markdown."}</p>
+    ? "Both plans include a caramujo.blog address, unlimited posts and pages, scheduled posts, your own CSS, a Pix key or support link, a place on the Varal and Markdown export."
+    : "Nos dois planos: endereço em caramujo.blog, textos e páginas sem limite, agendamento, CSS próprio, chave Pix ou link de apoio, entrada no Varal e exportação em Markdown."}</p>
 <table class="comparacao">
 <thead><tr><th scope="col">${en ? "Feature" : "Recurso"}</th><th scope="col">${en ? "Free" : "Grátis"}</th><th scope="col">${en ? "Concha" : "Concha"}</th></tr></thead>
 <tbody>${linhas.map(([a, b, d]) => html`<tr><td>${a}</td><td>${b}</td><td>${d}</td></tr>`)}</tbody>

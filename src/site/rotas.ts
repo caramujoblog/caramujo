@@ -191,7 +191,8 @@ rotasPrincipais.get("/termos", (c) =>
 <li>outros conteúdos ilegais pela lei brasileira;</li>
 <li>textos ou imagens de outras pessoas publicados sem permissão;</li>
 <li>se passar por outra pessoa ou instituição;</li>
-<li>spam: blogs feitos só para divulgar produtos, links ou serviços, sem texto próprio.</li>
+<li>spam: blogs feitos só para divulgar produtos, links ou serviços, sem texto próprio;</li>
+<li>usar o CSS próprio para esconder ou cobrir o link "Denunciar este blog" ou, fora da Concha, a assinatura "Escrito no Caramujo".</li>
 </ul>
 <h2>Contas novas</h2>
 <p>Para publicar, é preciso confirmar o e-mail. Na primeira semana, o blog fica fora dos buscadores, e textos que parecem só divulgação são revistos pela equipe.</p>
@@ -235,7 +236,8 @@ rotasPrincipais.get("/en/terms", (c) =>
 <li>other content that is illegal under Brazilian law;</li>
 <li>other people's texts or images published without permission;</li>
 <li>impersonating another person or organization;</li>
-<li>spam: blogs made only to promote products, links or services, with no writing of their own.</li>
+<li>spam: blogs made only to promote products, links or services, with no writing of their own;</li>
+<li>using custom CSS to hide or cover the "Report this blog" link or, outside Concha, the "Written on Caramujo" signature.</li>
 </ul>
 <h2>New accounts</h2>
 <p>Publishing requires a confirmed email. During its first week a blog stays out of search engines, and posts that look like plain advertising are reviewed by the team.</p>

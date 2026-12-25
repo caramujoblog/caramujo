@@ -3,7 +3,7 @@
 import { textos as t } from "../i18n";
 import { confiavel, html, type HtmlConfiavel } from "../lib/html";
 import { dataCurta, dataPorExtenso, linhaDeCarta, paraSlug } from "../lib/texto-util";
-import { cssDoBlog } from "../temas/temas";
+import { coresFixas, cssDoBlog } from "../temas/temas";
 import type { Blog, Texto } from "../tipos";
 
 export interface Contexto {
@@ -49,6 +49,7 @@ ${conteudo}
 </main>
 ${rodape(ctx)}
 </div>
+${selo(ctx)}
 </body>
 </html>`;
 }
@@ -77,11 +78,46 @@ ${ctx.blog.apoio_pix ? html`<p>${d.apoioPix}: <code>${ctx.blog.apoio_pix}</code>
 ${ctx.blog.apoio_link ? html`<p><a href="${ctx.blog.apoio_link}" rel="ugc nofollow noopener">${d.apoioLink}</a></p>` : ""}
 </section>`
   : ""}
-${ctx.mostrarAssinatura
-  ? html`<p>${d.escritoNo} <a href="${ctx.origemPrincipal}/">Caramujo</a> <span aria-hidden="true"><span class="marca__concha">@</span>_/</span></p>`
-  : ""}
-<p class="nota"><a href="/denunciar/" rel="nofollow">${ctx.blog.idioma === "en" ? "Report this blog" : "Denunciar este blog"}</a></p>
 </footer>`;
+}
+
+/** Declarações com !important para ir no atributo style. */
+const blindar = (declaracoes: string) =>
+  declaracoes
+    .split(";")
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .map((d) => `${d}!important`)
+    .join(";");
+
+/**
+ * "Escrito no Caramujo" e "Denunciar este blog" ficam fora da .folha, com estilo no próprio elemento.
+ * O `all:initial`/`all:revert` com !important no atributo style vence qualquer regra do CSS próprio,
+ * então seletores do autor não conseguem esconder, encolher, mover nem apagar a cor deste bloco.
+ * As cores são as do tema, fixas, e não as variáveis (que o autor pode trocar).
+ * Ainda dá para cobrir o bloco mexendo na página inteira (html, body); ver interno/decisoes.md.
+ */
+function selo(ctx: Contexto): HtmlConfiavel {
+  const en = ctx.blog.idioma === "en";
+  const d = t(ctx.blog.idioma).blog;
+  const { claro, escuro, fonte } = coresFixas(ctx.blog.tema);
+  const margem = "clamp(20px,6vw,88px)";
+  const fora = blindar(
+    `all:initial;display:block;position:relative;z-index:2147483647;zoom:1;color-scheme:light dark;` +
+      `background:${claro.papel};background:light-dark(${claro.papel},${escuro.papel});` +
+      `color:${claro.tinta2};color:light-dark(${claro.tinta2},${escuro.tinta2});` +
+      `font-family:${fonte};font-size:clamp(17px,15.7px + .35vw,19px);line-height:1.62;text-align:left`,
+  );
+  const dentro = blindar(`all:revert;display:block;box-sizing:border-box;max-width:calc(64ch + 2 * ${margem});margin:0 auto;padding:0 ${margem} 48px`);
+  const linha = blindar("all:revert;display:block;margin:0 0 .5em;font-size:.92em");
+  const link = blindar("all:revert;color:inherit;text-decoration:underline");
+  const marca = blindar(`all:revert;color:${claro.fita};color:light-dark(${claro.fita},${escuro.fita})`);
+  return html`<div class="caramujo-selo" style="${fora}"><div style="${dentro}">
+${ctx.mostrarAssinatura
+  ? html`<p style="${linha}">${d.escritoNo} <a href="${ctx.origemPrincipal}/" style="${link}">Caramujo</a> <span aria-hidden="true" style="${blindar("all:revert")}"><span style="${marca}">@</span>_/</span></p>`
+  : ""}
+<p style="${linha}"><a href="/denunciar/" rel="nofollow" style="${link}">${en ? "Report this blog" : "Denunciar este blog"}</a></p>
+</div></div>`;
 }
 
 function formularioCartas(ctx: Contexto): HtmlConfiavel {

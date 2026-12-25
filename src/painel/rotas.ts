@@ -16,14 +16,22 @@ import { provedorAtual } from "../pagamentos/provedores";
 import type { Periodo } from "../pagamentos/servico";
 import { PRECOS } from "../site/paginas";
 import { molduraDoSite } from "../site/moldura";
-import { limparCssProprio, modeloCss, TEMAS } from "../temas/temas";
+import { analisarCssProprio, LIMITE_CSS, modeloCss, TEMAS } from "../temas/temas";
 import type { Ambiente, Blog, Texto, Usuario } from "../tipos";
 import { adicionarDominio, alvoCname, dominioDoBlog, removerDominio, verificarDominio } from "./dominios";
 import { exportarConta } from "./exportar";
 import { apagarImagem, bytesUsados, guardarImagem, SCRIPT_LIMPAR_METADADOS } from "./imagens";
+import { registrarSinaisDeCss, sinaisDeCss } from "./sinais-de-css";
 import { apagarTexto, salvarTexto, trocarVersaoDoBlog, type DadosTexto, type ResultadoSalvar } from "./publicacao";
 
 type C = Context<{ Bindings: Ambiente; Variables: Variaveis }>;
+
+/** Lista o que o CSS próprio tem e não vale no blog, para o autor saber por que algo não aparece. */
+function cssIgnorado(css: string): HtmlConfiavel {
+  const { removidos } = analisarCssProprio(css);
+  if (!removidos.length) return html``;
+  return html`<div class="nota" role="status"><p>Estes trechos do CSS ficam de fora do blog:</p><ul>${removidos.slice(0, 10).map((r) => html`<li><code>${r}</code></li>`)}</ul>${removidos.length > 10 ? html`<p>E mais ${removidos.length - 10}.</p>` : ""}</div>`;
+}
 export const rotasDaEscrivaninha = new Hono<{ Bindings: Ambiente; Variables: Variaveis }>({ strict: false });
 
 rotasDaEscrivaninha.use("*", async (c, next) => {
@@ -369,11 +377,12 @@ ${TEMAS.map((t) => {
 <p><label style="font-weight:400"><input type="checkbox" name="varal" value="1"${marcado(blog.pode_ir_ao_varal)}> Este blog pode aparecer na lista de blogs e no Varal</label></p>
 ${recursos.removerAssinatura
       ? html`<p><label style="font-weight:400"><input type="checkbox" name="assinatura" value="1"${marcado(blog.assinatura_visivel)}> Mostrar "Escrito no Caramujo" no rodapé</label></p>`
-      : ""}
+      : html`<p class="nota">Tirar "Escrito no Caramujo" do rodapé faz parte da <a href="/escrivaninha/plano/">Concha</a>.</p>`}
 ${recursos.cssProprio
-      ? html`<p><label for="css">CSS próprio</label><textarea id="css" name="css" maxlength="20000" spellcheck="false">${blog.css_proprio}</textarea><span class="ajuda">Entra depois do tema e muda qualquer parte da aparência. O texto e a ordem da página continuam os mesmos. Imagens só do próprio blog; endereços externos em url() são removidos.</span></p>
+      ? html`<p><label for="css">CSS próprio</label><textarea id="css" name="css" maxlength="${LIMITE_CSS}" spellcheck="false" aria-describedby="css-ajuda">${blog.css_proprio}</textarea><span class="ajuda" id="css-ajuda">Entra depois do tema e muda qualquer parte da aparência. O texto e a ordem da página continuam os mesmos. Imagens só em data:image ou enviadas ao Caramujo (/i/...); endereços de outros sites e @import ficam de fora. O rodapé com "Escrito no Caramujo" e "Denunciar este blog" não muda com o CSS.</span></p>
+${cssIgnorado(blog.css_proprio)}
 <details><summary>Modelo para começar</summary><p class="nota">Copie para o campo acima e mude o que quiser. As cores são as do tema escolhido.</p><pre><code>${modeloCss(blog.tema)}</code></pre></details>`
-      : html`<p class="nota">CSS próprio e remoção da assinatura fazem parte da <a href="/escrivaninha/plano/">Concha</a>.</p>`}
+      : ""}
 <p><button class="botao" type="submit">Salvar ajustes</button></p>
 </form>
 <form method="post" action="/escrivaninha/b/${blog.id}/apagar" style="margin-top:3em">
@@ -404,12 +413,15 @@ rotasDaEscrivaninha.post("/b/:id/ajustes", async (c) => {
       form.get("bloquear_ia") === "1" ? 1 : 0,
       form.get("varal") === "1" ? 1 : 0,
       recursos.removerAssinatura ? (form.get("assinatura") === "1" ? 1 : 0) : 1,
-      recursos.cssProprio ? limparCssProprio(String(form.get("css") ?? "")) : blog.css_proprio,
+      // Guarda o texto como o autor escreveu (com comentários e formatação); a limpeza roda ao montar a página.
+      recursos.cssProprio ? String(form.get("css") ?? "").slice(0, LIMITE_CSS) : blog.css_proprio,
       String(form.get("apoio_pix") ?? "").trim().replace(/[<>"]/g, "").slice(0, 80),
       urlValida(String(form.get("apoio_link") ?? "")) ?? "",
       blog.id,
     )
     .run();
+  const css = String(form.get("css") ?? "");
+  if (recursos.cssProprio && css !== blog.css_proprio) await registrarSinaisDeCss(c.env, blog, sinaisDeCss(css));
   return c.redirect(`/escrivaninha/b/${blog.id}/ajustes/?salvo=1`, 303);
 });
 
@@ -748,7 +760,7 @@ ${reembolsavel
       : plano === "casa"
         ? html`<p>Conta administradora: a <strong>Concha</strong> está liberada sem pagamento, com ou sem assinatura. As opções abaixo servem só para testar o pagamento.</p>
 ${formularioDeCompra}`
-        : html`<p>Você está no plano <strong>Grátis</strong>. A Concha acrescenta Cartas por e-mail, até dez blogs, 5 GB de imagens, CSS próprio e a opção de conectar um domínio que você já tenha. Até 7 dias depois da primeira cobrança, dá para desistir e receber tudo de volta.</p>
+        : html`<p>Você está no plano <strong>Grátis</strong>. A Concha acrescenta Cartas por e-mail, três temas a mais, até dez blogs, 5 GB de imagens, estatísticas sem limite de tempo, a opção de tirar a assinatura do rodapé e a de conectar um domínio que você já tenha. O CSS próprio vale nos dois planos. Até 7 dias depois da primeira cobrança, dá para desistir e receber tudo de volta.</p>
 ${formularioDeCompra}`}`,
   );
 });

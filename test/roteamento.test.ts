@@ -1,4 +1,4 @@
-import { limparCssProprio, modeloCss } from "../src/temas/temas";
+import { modeloCss } from "../src/temas/temas";
 import { vagasFundador } from "../src/lib/planos";
 import { createMessageBatch, getQueueResult } from "cloudflare:test";
 import { describe, expect, it } from "vitest";
@@ -151,17 +151,55 @@ describe("segurança e vagas do Lote Fundador", () => {
 });
 
 describe("CSS próprio", () => {
-  it("limpa endereços externos, mantém imagens do blog e só vale na Concha", async () => {
-    expect(limparCssProprio("body{background:url(https://x.com/a.png)} p{background:url('/i/foto.jpg')}")).toBe(
-      "body{background:none} p{background:url('/i/foto.jpg')}",
-    );
-    const { usuarioId, blog } = await novaConta("cssproprio");
-    await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "sub_css" });
-    await ambiente.BANCO.prepare("UPDATE blogs SET css_proprio = '.timbre{color:#123456}', versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
-    expect(await (await chamar(urlDoBlog(blog.subdominio))).text()).toContain(".timbre{color:#123456}");
-    await ambiente.BANCO.prepare("UPDATE assinaturas SET situacao = 'cancelada', valido_ate = '2000-01-01T00:00:00Z' WHERE usuario_id = ?").bind(usuarioId).run();
-    await ambiente.BANCO.prepare("UPDATE blogs SET versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
-    expect(await (await chamar(urlDoBlog(blog.subdominio))).text()).not.toContain(".timbre{color:#123456}");
+  it("vale no plano grátis: guarda o texto do autor e serve só a parte segura", async () => {
+    const { email, senha, blog } = await novaConta("cssgratis");
+    const cookie = await entrar(email, senha);
+    const css = "/* cores */\n.timbre{color:#123456}\nbody{background:url(https://x.com/a.png)}";
+    await enviarFormulario(`${PRINCIPAL}/escrivaninha/b/${blog.id}/ajustes`, { titulo: blog.titulo, tema: "datilografado", varal: "1", css }, cookie);
+    const guardado = await ambiente.BANCO.prepare("SELECT css_proprio FROM blogs WHERE id = ?").bind(blog.id).first<{ css_proprio: string }>();
+    expect(guardado?.css_proprio).toBe(css);
+    const pagina = await (await chamar(urlDoBlog(blog.subdominio))).text();
+    expect(pagina).toContain(".timbre{color:#123456}");
+    expect(pagina).not.toContain("x.com");
+    const ajustes = await (await chamar(`${PRINCIPAL}/escrivaninha/b/${blog.id}/ajustes/`, { headers: { cookie } })).text();
+    expect(ajustes).toContain("ficam de fora do blog");
+    expect(ajustes).toContain("x.com/a.png");
+  });
+
+  it("CSS antigo já guardado no banco também é limpo ao montar a página", async () => {
+    const { blog } = await novaConta("cssantigo");
+    const malicioso = "p{color:red}<</style/style><script>alert(1)</script>";
+    await ambiente.BANCO.prepare("UPDATE blogs SET css_proprio = ?, versao_cache = versao_cache + 1 WHERE id = ?").bind(malicioso, blog.id).run();
+    const pagina = await (await chamar(urlDoBlog(blog.subdominio))).text();
+    expect(pagina).not.toContain("<script");
+    expect(pagina.match(/<\/style>/gi)?.length).toBe(1);
+  });
+
+  it("páginas dos blogs têm política de conteúdo sem scripts", async () => {
+    const { blog } = await novaConta("cspblog");
+    const r = await chamar(urlDoBlog(blog.subdominio));
+    const csp = r.headers.get("content-security-policy") ?? "";
+    expect(csp).toContain("default-src 'none'");
+    expect(csp).toContain("script-src 'none'");
+    expect(csp).toContain(`font-src ${PRINCIPAL}`);
+    expect(csp).toContain("form-action 'self'");
+    expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it("assinatura e denúncia ficam fora da folha, com estilo que o CSS do autor não muda", async () => {
+    const { usuarioId, blog } = await novaConta("selo");
+    let pagina = await (await chamar(urlDoBlog(blog.subdominio))).text();
+    const selo = pagina.slice(pagina.indexOf('<div class="caramujo-selo"'));
+    expect(pagina.indexOf('<div class="caramujo-selo"')).toBeGreaterThan(pagina.lastIndexOf("</footer>"));
+    expect(selo).toContain("all:initial!important");
+    expect(selo).toContain("Escrito no");
+    expect(selo).toContain('href="/denunciar/"');
+    // Só a Concha tira a assinatura; a denúncia fica sempre.
+    await aplicarEvento(ambiente, "falso", { id: crypto.randomUUID(), tipo: "assinatura_ativada", usuarioId, idExterno: "sub_selo" });
+    await ambiente.BANCO.prepare("UPDATE blogs SET assinatura_visivel = 0, versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
+    pagina = await (await chamar(urlDoBlog(blog.subdominio))).text();
+    expect(pagina).not.toContain("Escrito no");
+    expect(pagina).toContain('href="/denunciar/"');
   });
 
   it("o modelo traz as variáveis do tema", () => {

@@ -21,7 +21,7 @@ export const RECURSOS: Record<Plano, Recursos> = {
     assinantesCartas: 0,
     cartasPorMes: 0,
     dominioProprio: false,
-    cssProprio: false,
+    cssProprio: true, // grátis desde 2027-01 (ver interno/decisoes.md)
     temasExtras: false,
     removerAssinatura: false,
     estatisticasDias: 30,
