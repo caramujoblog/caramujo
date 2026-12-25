@@ -8,9 +8,9 @@ O tema do Caramujo guarda as cores e a letra em variáveis. Trocar os valores mu
 
 ```css
 :root {
-  --papel: #f3ecdf;  /* fundo */
-  --tinta: #2d2a24;  /* texto */
-  --fita: #2f6b4f;   /* links e destaques */
+  --papel: #f4ecdc;  /* fundo */
+  --tinta: #1c1916;  /* texto */
+  --fita: #2c6c4e;   /* links e destaques */
   --fonte: Georgia, "Times New Roman", serif;
 }
 ```

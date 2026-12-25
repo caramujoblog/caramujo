@@ -4,16 +4,26 @@ tipo: texto
 data: 2026-12-13T15:30:00Z
 etiquetas: css
 ---
-Na página inicial, a lista de textos fica em `.livro`. Cada item virou uma ficha com uma borda colorida:
+Na página inicial, a lista de textos fica em `.livro`. Cada item virou uma ficha, como um folheto de cordel no varal:
 
 ```css
-.livro li {
-  list-style: none;
-  background: var(--papel-2);
-  border-left: 4px solid var(--fita);
-  border-radius: 0 6px 6px 0;
-  padding: .6em .9em;
+.livro ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+  gap: 2rem;
 }
+.livro li {
+  display: block;
+  margin: 0;
+  padding: 1.2rem;
+  color: #1c1916;
+  background: #f4ecdc;
+  border: 3px solid #1c1916;
+  transform: rotate(-1deg);
+}
+.livro li:nth-child(even) { transform: rotate(1deg); }
+.livro li:hover { transform: none; }
+.livro time { display: block; color: #5d5344; }
 ```
 
-O CSS próprio muda só a aparência. O texto, a ordem e a leveza da página continuam os do Caramujo.
+O CSS próprio muda só a aparência. O texto, a ordem e o jeito de ler continuam os do Caramujo.

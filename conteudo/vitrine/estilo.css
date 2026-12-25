@@ -1,24 +1,140 @@
-/* Cores e letra */
+/* Vitrine do Caramujo: a casa pintada de Dona Marta.
+   Os desenhos vão dentro do CSS, em SVG, e nenhum arquivo é baixado de fora. */
+
+/* 1. Cores e letra */
 :root {
-  --papel: #f3ecdf; --papel-2: #e8dfcd; --tinta: #2d2a24; --tinta-2: #6b6253;
-  --fita: #2f6b4f; --grifo: #d9c27a; --fonte: Georgia, "Times New Roman", serif;
+  --papel: #f4ecdc;
+  --papel-2: #e8dcc4;
+  --tinta: #1c1916;
+  --tinta-2: #5d5344;
+  --fita: #2c6c4e;
+  --grifo: #e3c98a;
+  --fonte: Georgia, "Times New Roman", serif;
+
+  --titulo: Rockwell, "Rockwell Nova", Superclarendon, "Roboto Slab", "Bookman Old Style", Georgia, serif;
+  --barro: #b62a1f;
+  --cal: #f4ecdc;
+  --carvao: #1c1916;
+  --verde: #2c6c4e;
+  --teto: #1c1916;
+  --moldura: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' width='72' height='72'><path fill='%231c1916' fill-rule='evenodd' d='M2 2l16.9 .1 17.8-.2 16.3 .2 17-.1-.5 17 .7 17.5-.8 16.2 .6 17.3-17.7 .5-16-1.2-16.5 1.4-17.8-.7 .2-16.8-.7-18 .5-16.9zM7.5 7.5l-.5 13.8-.3 14.6 .7 14.9 .1 13.7 14.3 .2 14.2 .1 14.2-.7 14.3 .4 .8-13.5-.3-14.7-.8-15 .3-13.8-14.6-.7-13.5 .5-14.1 0z'/></svg>");
+  --duplo: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 72 72' width='72' height='72'><path fill='%231c1916' fill-rule='evenodd' d='M1 1l18 .4 16.4-.7 18.6 .3 17 0 .6 17.4-1.1 17.8 .8 17-.3 17.8-18-.2-16.4 .5-18.6-.6-17 .3-.5-18 .9-17.4-.3-17.2zM4.4 4.4l-.4 21.3 0 21 .4 20.9 20.6-.1 21.2-.2 21.4 .3 .6-20.7-.8-21 .2-21.5-21.4-.1-20.3 .3zM8.6 8.6l17.9 .5 18.3-.7 18.6 .2 .3 18.1-.5 18 .2 18.7-18.7 .1-18.1 0-18-.1-.1-18.3 .6-18.2zM11.4 11.4l.1 16.8-.4 15.7 .3 16.7 16.8 .3 15.7-.6 16.7 .3 .2-16-.5-16.3 .3-16.9-16 .1-16.9-.5z'/></svg>");
 }
 @media (prefers-color-scheme: dark) {
-  :root { --papel: #1f2a24; --papel-2: #2a362f; --tinta: #ece6d8; --tinta-2: #b5ad9c; --fita: #8fc9a8; --grifo: #6b5a22; }
+  :root {
+    --papel: #16140f; --papel-2: #26221a; --tinta: #f0e7d5; --tinta-2: #b9ad97;
+    --fita: #86c9a4; --grifo: #5d4a1c; --barro: #e2685a; --verde: #265e44; --teto: #2d271d;
+  }
+  /* de noite, a lua e as estrelas */
+  .folha { background: radial-gradient(#f0e7d5 1.5px, transparent 2.5px) 4% 0 / 11rem 6.4rem repeat-x, radial-gradient(#f0e7d5 1px, transparent 2px) 30% -1.7rem / 7rem 5rem repeat-x; }
+}
+body { overflow-x: clip; font-size: clamp(1.0625rem, 1rem + .35vw, 1.2rem); padding-bottom: 3.5rem; }
+a:hover { color: var(--fita); }
+
+/* 2. O cabeçalho: telhado, parede verde e placa com fio duplo */
+.folha { position: relative; isolation: isolate; max-width: 60rem; padding: 8.2rem clamp(1.4rem, 5vw, 3.5rem) 2rem; }
+.folha::before { content: ""; position: absolute; z-index: -1; top: .6rem; right: clamp(-1rem, 31rem - 50vw, .2rem); width: 9.5rem; aspect-ratio: 1; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'><path fill='%231c1916' fill-rule='evenodd' d='M118 60 97 67 107 77 93 79 104 97 84 89 85 103 73 96 70 117 60 98 51 109 47 96 31 110 36 89 22 92 27 79 5 80 23 67 10 60 23 53 5 40 27 41 22 28 36 31 31 10 47 24 51 11 60 22 70 3 73 24 85 17 84 31 104 23 93 41 107 43 97 53zM23 60a37 37 0 1 0 74 0 37 37 0 1 0-74 0'/><circle cx='60' cy='60' r='29' fill='%23b62a1f' stroke='%231c1916' stroke-width='4'/><path fill='none' stroke='%231c1916' stroke-width='2.6' stroke-linecap='round' d='M46 53q4-4 9 0M66 53q4-4 9 0M60 54l-3 11 5 1M50 70q10 9 20 0'/></svg>") center / contain no-repeat; }
+@media (prefers-color-scheme: dark) { .folha::before { width: 5rem; background: none; border-radius: 50%; box-shadow: inset -1.5rem .3rem 0 #f0e7d5; } }
+.timbre {
+  position: relative; margin: 0 0 4.2rem; padding: 3.4rem 1rem 3.6rem; text-align: center; color: var(--cal);
+  border: .28rem solid var(--carvao);
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 34'><path fill='none' stroke='%231c1916' stroke-width='5' d='M-3 29L10 7 20 27 30 6 43 30'/><circle cx='10' cy='25' r='2.8' fill='%231c1916'/><circle cx='30' cy='25' r='3' fill='%231c1916'/></svg>") 50% 0 / 2.5rem auto repeat-x, url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 30'><rect width='40' height='30' fill='%23f4ecdc'/><path fill='%231c1916' d='M0 0h40v3.4H0zM0 26.4h40V30H0zM13 15a7 7 0 1 0 14 0 7 7 0 1 0-14 0'/></svg>") 50% 100% / 2.2rem auto repeat-x, var(--verde);
+}
+.timbre::before {
+  content: ""; position: absolute; left: -1.3rem; right: -1.3rem; bottom: 100%; height: 5rem;
+  background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'><path fill='none' stroke='%23f4ecdc' stroke-width='2.4' stroke-linecap='round' d='M2 3Q10 17 19 4M21 4Q30 17 38 3M-8 23Q0 37 9 24M11 23Q20 37 29 24M31 23Q40 37 48 24'/></svg>") 50% 0 / 2.5rem auto, var(--teto); clip-path: polygon(7% 0, 93% 0, 100% 100%, 0 100%);
+}
+.timbre__nome {
+  max-width: 100%; padding: .5em .8em .45em; color: var(--carvao); background: var(--cal) padding-box;
+  border: .8rem solid; border-image: var(--duplo) 12 / .8rem / 0 stretch;
+  font: 800 clamp(1.7rem, 1.1rem + 2.6vw, 2.7rem)/1.1 var(--titulo); letter-spacing: -.01em; text-wrap: balance;
+}
+.timbre__nome:hover { color: var(--barro); }
+.timbre__apresentacao { margin: .9em 0 0; color: var(--cal); font-style: italic; }
+.timbre__nav { margin-top: .5em; }
+.timbre__nav a { margin: 0 .7ch; color: var(--cal); display: inline-block; padding: .25em 0; }
+.timbre a:focus-visible { outline-color: var(--cal); }
+.timbre__nav a:hover { color: var(--carvao); background: var(--cal); }
+.timbre__nav a[aria-current=page] { color: var(--cal); font-weight: 700; text-decoration: none; }
+@media (min-width: 56rem) {
+  .timbre::after { content: ""; position: absolute; inset: 4.4rem 2rem auto; height: 6.4rem; pointer-events: none; --janela: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 104'><path fill='%23f4ecdc' d='M0 0l14.1 .9 15.4-.5 15 .2 15.7-1 14.2 .8 14.7-.9 16 1.2 14.9-.7 .2 14.4 .6 14.7-1.8 15 .9 14.4-.5 15.5 .7 14.4-.1 15.6-15.3 .8-13.7-.5-15.6-.1-16.1-1.1-15.3 1.7-13.6 .1-16.4-.6-14-.3 0-14.4-.4-14.3-.4-15.8 1.3-14.1 0-15.3 .1-14.4z'/><path fill='%231c1916' d='M4 5l12.8 2.3 13.2 1.7 .6 12.9-.7 12.1 .7 12-.4 12-.1 12.6-.8 12.3 .7 12.1-12.2 2.6-13.8 1.4 .4-13.6 0-13.1-.5-13-.6-13.6-.1-13.7 .8-14zM90 9l13.3-2 12.7-2 .2 14.1-.6 12 .1 14.5-.2 12.6 1.1 14.2-.7 13.8 .1 12.8-13.3-1.7-12.7-2.3-.5-12.4 1-11.5 .1-13.1-.5-12.4-.7-12 1.1-11.8zM35 6l12.8 .7 11.8-1.2 12.8 .1 12.6 .4-.5 13 .7 13.3-.5 13.7 1.1 12.5-1.5 12.5 1.3 13.1-.6 13.9-12.2 .1-13.1 .4-13-1.1-11.7 .6-.1-13.9 .6-12.8-1.1-13.5 .8-12.5 0-12.8 .3-12.6z'/><path fill='%23f4ecdc' d='M39 10l19 0 .2 12.6-.2 13 0 13.4-19 0-.6-13 .9-13.4zM39 54l19 0-.3 12.8 .5 13.2-.2 13-19 0 .1-12.7-.2-12.9zM62 10l19 0 .5 12.5 0 13.8-.5 12.7-19 0-.4-13.1 .6-12.4zM62 54l19 0-.1 13.1 .6 13.3-.5 12.6-19 0 .5-13-.3-13.4z'/><path stroke='%23f4ecdc' stroke-width='2.6' d='M10 18v68M17 19v66M24 20v64M96 20v64M103 19v66M110 18v68'/></svg>"); background: var(--janela) 0 0 / auto 100% no-repeat, var(--janela) 100% 0 / auto 100% no-repeat; }
 }
 
-/* Cabeçalho com fio duplo */
-.timbre { text-align: center; border-top: 3px double var(--fita); border-bottom: 3px double var(--fita); padding: 1.2em 0; margin-bottom: 2em; }
-.timbre__nome { font-size: 2rem; letter-spacing: .04em; text-decoration: none; }
-.timbre__nav { justify-content: center; }
+/* Quem abre um texto vê a mesma casa, mais baixa */
+.folha:has(article) .timbre { padding: 2.9rem 1rem 2.7rem; margin-bottom: 3.4rem; }
+.folha:has(article) .timbre__nome { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.8rem); }
+.folha:has(article) .timbre__apresentacao { display: none; }
+.folha:has(article) .timbre::after { inset-block-start: 3.6rem; height: 5.4rem; }
 
-/* Lista de textos em fichas */
-.livro h2 { color: var(--fita); font-size: .9rem; text-transform: uppercase; letter-spacing: .25em; border-bottom: 1px solid var(--fita); }
-.livro li { list-style: none; background: var(--papel-2); border-left: 4px solid var(--fita); border-radius: 0 6px 6px 0; padding: .6em .9em; margin: .5em 0; }
+/* 3. A lista: cada texto é um folheto no varal */
+.livro h2 { width: max-content; margin: 0 auto 1.6rem; padding: .1em .9em; color: var(--papel); background: var(--tinta); font: 800 1.15rem/1.5 var(--titulo); letter-spacing: .08em; }
+.livro ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 3.2rem 1.8rem; padding-top: 1.4rem; }
+.livro li {
+  --capa: #b62a1f; position: relative; display: flex; flex-direction: column; margin: 0; padding: 1rem 1rem 1.1rem; min-height: 19rem;
+  color: var(--carvao); background: var(--cal) padding-box; border: .7rem solid; border-image: var(--moldura) 12 / .7rem / 0 stretch;
+  --giro: -1.2deg; rotate: var(--giro); transform-origin: 50% -1rem; transition: rotate .35s, translate .35s;
+}
+.livro li:nth-child(even) { --capa: #2c6c4e; --giro: 1deg; }
+.livro li:nth-child(3n) { --capa: #1c1916; --giro: -.6deg; }
+.livro li:hover, .livro li:focus-within { --giro: 0deg; translate: 0 .35rem; }
+.livro li::before { content: ""; position: absolute; left: -1.7rem; right: -1.7rem; top: -1.55rem; height: .22rem; background: var(--tinta-2); rotate: calc(-1 * var(--giro)); transition: rotate .35s; }
+.livro li::after { content: ""; position: absolute; left: 50%; top: -2.3rem; width: .85rem; height: 2.6rem; margin-left: -.42rem; background: linear-gradient(90deg, transparent 45%, #1c1916 45% 55%, transparent 55%), #c79a55; border: .14rem solid #1c1916; border-radius: .2rem .2rem .1rem .1rem; }
+.livro time { order: 2; margin-top: .7rem; color: #5d5344; font-size: .85em; }
+.livro a { order: 1; display: block; color: #1c1916; font: 800 1.3rem/1.18 var(--titulo); text-decoration: none; text-wrap: balance; }
+.livro a::before { content: ""; display: block; height: 9.6rem; margin-bottom: 1rem; background: var(--capa); -webkit-mask: var(--desenho) center / contain no-repeat; mask: var(--desenho) center / contain no-repeat; --desenho: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M0 22Q50 44 100 22v3.500Q50 47 0 25z'/><g transform='rotate(5 18 33)'><path fill-rule='evenodd' d='M6 33l11.7 .5 12.3-.5 .4 9.6-.7 10.6 .1 9.4 .2 10.4-11.7-.1-12.3 .1 .3-10.4-.4-9.4-.4-10.5zM9.5 36.5l.1 11.3 .3 10.4-.4 11.3 17 0 0-10.8 0-11.1 0-11.1zM13 42h10v3h-10zM13 49h10v2h-10zM13 55h7v2h-7zM13 61h10v2h-10zM16 24h4v14h-4z'/></g><g transform='rotate(-3 50 40)'><path fill-rule='evenodd' d='M38 40l11.7-.4 12.3 .4-.4 9.5 .5 10.5 0 9.6-.1 10.4-12.3-.3-11.7 .3 .3-9.5 .1-10.9-.8-9.1zM41.5 43.5l0 11.2-.1 10.8 .1 11 17 0 0-11.1 .1-11.3-.1-10.6zM45 49h10v3h-10zM45 56h10v2h-10zM45 62h7v2h-7zM45 68h10v2h-10zM48 31h4v14h-4z'/></g><g transform='rotate(-6 82 33)'><path fill-rule='evenodd' d='M70 33l12.2 .3 11.8-.3-.3 10 .5 9.9-.5 9.8 .3 10.3-12-.5-12 .5 .4-9.7-.2-9.9-.1-10.5zM73.5 36.5l.1 11 .3 11.2-.4 10.8 17 0-.2-10.7 .4-11.1-.2-11.2zM77 42h10v3h-10zM77 49h10v2h-10zM77 55h7v2h-7zM77 61h10v2h-10zM80 24h4v14h-4z'/></g></svg>"); }
+.livro li:nth-child(3n + 2) a::before { --desenho: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill-rule='evenodd' d='M6 34l10.6 .6 12.1 .1 10.4-.3 10.6 .2 11.8-.8 9.9 .1 11.7 .5 10.9-.4 0 12 .4 12.7-.4 13.3-10.6-.5-11.6 .9-11.3-.9-10.5 .8-10.5 0-10.9-.3-11-.6-11.6 .6-.4-12.6 .1-12.4zM10.5 38.5l.1 14.5-.1 14.5 11.6 .1 10.8-.2 11.8 .5 10.7 0 12-.4 10.9-.3 11.2 .3 0-14.5 0-14.5-11.2-.5-10.9 .5-11.9 .3-11.1-.3-11.1-.4-11.5 .3zM14 42l10.7 .4 9.6-.4 10.2-.1 11 .5 9.9-.6 10 .3 10.6-.1 .4 10.6-.4 11.4-10-.5-10.9 .2-9.8 .1-10.6 .3-10.5 .1-10.3-.2-9.9 0-.2-11.3zM16.5 44.5l0 17 11.2-.1 11 0 11.3-.2 10.9 .4 11.6-.1 11 0 0-17-10.8 .1-11.2-.4-11.3 .6-11-.5-11.7 .6zM22 50h38v5H22zM66 50h12v5H66zM20 6h4v28h-4zM76 6h4v28h-4z'/><path d='M8 80l9 10 9-10 9 10 9-10 9 10 9-10 9 10 9-10 9 10 3-4v5l-3 4-9-10-9 10-9-10-9 10-9-10-9 10-9-10-9 10-9-10z'/></svg>"); }
+.livro li:nth-child(3n) a::before { --desenho: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path fill-rule='evenodd' d='M22 46h56l-5 46H27zM18 38h64v6H18zM26 34l4-14 10.2-3.7 9.8-4.3 10.1 4.2 9.9 3.8 4 14-4 0-4-11-16-6.5-16 6.5-4 11zM36 44q-2 14 1 26q5 6 8 0V56q4-4 7 0v26q5 6 8 0V44z'/></svg>"); }
+.livro a::after { content: ""; position: absolute; inset: -.7rem; z-index: 1; }
+.livro a:hover { color: var(--capa); }
+.livro a:focus-visible { outline: 0; }
+.livro a:focus-visible::after { outline: .2rem solid var(--fita); outline-offset: .2rem; }
 
-/* Texto */
-article h1 { font-size: 2.2rem; line-height: 1.15; color: var(--fita); }
-.carta-linha { font-style: italic; }
-blockquote { border-left: 4px solid var(--grifo); background: var(--papel-2); padding: .6em 1em; }
-.botao { border-radius: 999px; }
-.rodape { border-top: 3px double var(--fita); text-align: center; }
+/* 4. O texto aberto */
+article, .sublinhar, .vizinhos, .cartas, .arquivos, .busca, .formulario, main > hr, main > h1, main > .nota { max-width: 40rem; margin-left: auto; margin-right: auto; }
+main h1 { font: 800 clamp(1.9rem, 1.3rem + 2.4vw, 2.9rem)/1.1 var(--titulo); letter-spacing: -.015em; text-wrap: balance; margin-bottom: .5em; }
+main h2 { font-family: var(--titulo); font-weight: 800; }
+.carta-linha { margin: 0 0 2em; font-style: italic; }
+.e-content > p:first-child::first-letter { float: left; margin: .06em .12em 0 0; color: var(--barro); font: 800 3.5em/.8 var(--titulo); }
+pre { padding: 1.3rem 1.4rem 1.3rem 2.2rem; color: #f4ecdc; background: linear-gradient(90deg, #2c6c4e .8rem, transparent 0), #1c1916; border: .28rem solid #1c1916; font: .92em/1.55 "Courier Prime", "Courier New", monospace; }
+code { font-family: "Courier Prime", "Courier New", monospace; }
+blockquote { margin: 2em 0; padding: 1rem 1.3rem; border: .7rem solid; border-image: var(--moldura) 12 / .7rem / 0 stretch; color: #1c1916; background: #e3c98a padding-box; }
+blockquote a:hover { color: #1c1916; }
+blockquote > :last-child { margin-bottom: 0; }
+hr { margin: 3rem auto; }
+hr::after { content: ""; display: block; height: 3.2rem; background: var(--barro); --voluta: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 60'><path fill='%231c1916' d='M26.6 55.8 14.1 49.5 7 37.9 7.2 24.8 14 14.1 25 9 36.6 10.4 45.2 17.4 48.7 27.4 46.4 37.3 39.6 44.1 30.6 46.1 22.5 43.2 17.5 36.8 16.7 29.2 19.9 22.9 25.5 19.5 31.6 19.6 36.2 22.8 38.1 27.4 37.3 31.9 34.5 34.7 31.1 35.3 28.5 34.1 27.4 32 27.9 30.2 29.3 29.6 30 30 29.6 30 28.8 30.9 29.2 32.3 30.7 33.4 33 33.2 35.1 31.3 35.9 28.1 34.6 24.6 31.2 22.1 26.5 21.8 22 24.4 19.4 29.4 20 35.5 23.9 40.7 30.5 43.1 37.8 41.5 43.5 36 45.4 27.9 42.6 19.5 35.5 13.7 25.8 12.5 16.7 16.8 10.9 25.6 10.7 36.6 16.6 46.4 27.2 51.8z'/></svg>"); -webkit-mask: var(--voluta) center / contain no-repeat; mask: var(--voluta) center / contain no-repeat; }
+.botao { padding: .6em 1.2em .5em; color: var(--cal); background: var(--verde); border: .18rem solid var(--tinta); box-shadow: .28rem .28rem 0 var(--tinta); font: 800 1em/1.2 var(--titulo); transition: translate .12s, box-shadow .12s; }
+.botao:hover { color: #f4ecdc; background: #b62a1f; }
+.botao:active { translate: .28rem .28rem; box-shadow: 0 0 0 var(--tinta); }
+
+/* 5. Receber por e-mail: um envelope */
+.cartas { --tinta: #1c1916; margin-top: 4rem; padding: 1.4rem 1.5rem 1.6rem; color: var(--tinta); border: .75rem solid transparent; background: linear-gradient(#f4ecdc, #f4ecdc) padding-box, repeating-linear-gradient(-45deg, #b62a1f 0 .9rem, #f4ecdc .9rem 1.8rem, #2c6c4e 1.8rem 2.7rem, #f4ecdc 2.7rem 3.6rem) border-box; outline: .18rem solid #1c1916; }
+.cartas h2 { margin-top: 0; }
+.cartas .nota, .cartas input::placeholder { color: #5d5344; opacity: 1; }
+
+/* 6. O rodapé, e o caramujo que anda conforme a leitura */
+.rodape { margin-top: 4.5rem; padding-top: 1.6rem; text-align: center; border-top: .3rem double var(--tinta); }
+.marca__concha { color: var(--barro); }
+body::before, body::after { content: ""; position: fixed; z-index: 2; left: 0; bottom: 0; pointer-events: none; }
+body::before { width: 100%; height: .3rem; background: var(--barro); transform-origin: 0 50%; scale: .06 1; }
+body::after { width: 4.2rem; aspect-ratio: 104 / 64; bottom: .1rem; background: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 104 64'><path fill='%23f4ecdc' stroke='%23f4ecdc' stroke-width='7' stroke-linejoin='round' d='M3 61Q34 50 64 52 78 50 81 33L80 14 92 14 95 32Q95 58 74 61z'/><path fill='%231c1916' d='M3 61Q34 50 62 53 77 51 80 34 84 25 93 31 98 57 74 61z'/><path stroke='%231c1916' stroke-width='3.2' d='M84 32L80 14M90 32L95 13'/><g fill='%23f4ecdc' stroke='%231c1916' stroke-width='2.6'><circle cx='80' cy='11' r='5'/><circle cx='96' cy='10' r='5'/></g><circle cx='82' cy='11' r='1.8' fill='%231c1916'/><circle cx='98' cy='10' r='1.8' fill='%231c1916'/><circle cx='40' cy='32' r='28' fill='%23f4ecdc'/><circle cx='40' cy='32' r='25.5' fill='%231c1916'/><circle cx='40' cy='32' r='22.5' fill='%23b62a1f'/><path fill='%231c1916' d='M38.2 53 28.5 48.4 22.6 39.9 21.6 29.9 25.4 21.1 32.8 15.5 41.6 14.3 49.5 17.3 54.6 23.6 56 31.3 53.5 38.2 48.3 42.8 41.8 44.2 35.9 42.3 31.9 38 30.7 32.7 32.2 27.8 35.6 24.6 39.7 23.7 43.4 24.8 45.7 27.4 46.3 30.4 45.3 32.8 43.5 34.1 41.7 34.2 40.6 33.2 40.5 32 41 31.5 40.9 31.8 41.3 32.7 42.4 33 43.7 32.3 44.6 30.7 44.3 28.6 42.8 26.6 40.1 25.6 36.9 26.3 34.2 28.7 32.9 32.4 33.8 36.6 36.9 40.1 41.7 41.7 46.9 40.7 51.2 37 53.3 31.3 52.2 25 48 19.8 41.5 17.2 34.1 18.2 28 22.8 24.7 30.2 25.5 38.5 30.5 45.7 38.6 49.6z'/><path fill='%231c1916' d='M42 57V47a5.5 5.5 0 0 1 11 0v8z'/><path fill='%23f4ecdc' d='M45 55v-7.5a2.6 2.6 0 0 1 5.2 0V54z'/></svg>") center bottom / contain no-repeat; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    body::before { animation: rastro linear both; animation-timeline: scroll(root); }
+    body::after { animation: passo linear both; animation-timeline: scroll(root); }
+  }
+}
+@keyframes rastro { from { scale: .02 1; } to { scale: .97 1; } }
+@keyframes passo { to { left: calc(100% - 4.4rem); } }
+
+/* 7. Celular, menos movimento e papel */
+@media (max-width: 34rem) {
+  .folha { padding-top: 6.4rem; }
+  .folha::before { width: 6.5rem; top: .8rem; }
+  .timbre { padding: 2.8rem .6rem 3.2rem; margin-bottom: 3.4rem; }
+  .timbre::before { left: -.8rem; right: -.8rem; height: 3.8rem; }
+  .livro li { min-height: 0; }
+  body::after { width: 2.8rem; }
+  .livro li::before { left: -1.5rem; right: -1.5rem; }
+}
+@media (prefers-reduced-motion: reduce) { .livro li, .botao { transition: none; } }
+@media print { .folha { padding-top: 0; } .timbre { color: #000; background: none; } .timbre::before, .timbre::after, .folha::before, body::before, body::after { display: none; } }

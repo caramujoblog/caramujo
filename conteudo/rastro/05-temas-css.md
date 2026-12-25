@@ -2,11 +2,11 @@ titulo: Temas e CSS próprio
 slug: temas-e-css-proprio
 tipo: texto
 data: 2026-12-13T14:00:00Z
-etiquetas: concha, como usar
+etiquetas: como usar
 ---
-Todo blog escolhe entre três temas: Datilografado, Carbono e Mimeógrafo. A Concha acrescenta Caderno, Livro e Máquina antiga. A troca fica em Ajustes, na Escrivaninha.
+Todo blog escolhe entre seis temas: Datilografado, Carbono, Mimeógrafo, Caderno, Livro e Máquina antiga. Os três últimos eram da Concha e passaram a valer para todos. A troca fica em Ajustes, na Escrivaninha.
 
-Com a Concha, o campo de CSS próprio muda qualquer parte da aparência. Embaixo dele, o "Modelo para começar" traz as cores do seu tema e o nome de cada parte da página. Um exemplo que troca as cores e a letra do blog:
+Todo blog também tem, de graça, o campo de CSS próprio, que muda as cores, a letra e o desenho do blog. Só o rodapé com "Escrito no Caramujo" e "Denunciar este blog" continua igual. O campo está na mesma página de Ajustes. Embaixo dele, o "Modelo para começar" traz as cores do seu tema e o nome de cada parte da página. Um exemplo que troca as cores e a letra do blog:
 
 ```css
 :root {
@@ -18,6 +18,8 @@ Com a Concha, o campo de CSS próprio muda qualquer parte da aparência. Embaixo
 .timbre { border-bottom: 1px solid var(--fita); }
 ```
 
-Para proteger quem lê, o CSS não carrega nada de outros sites. Imagens de fundo só podem vir do próprio blog.
+Para proteger quem lê, o CSS não carrega nada de outros sites. Imagens de fundo só podem vir do próprio blog. Se alguma linha não valer, Ajustes mostra o que ficou de fora.
+
+Se você não sabe CSS, copie o "Modelo para começar", cole numa IA e descreva o blog que imagina. Depois cole a resposta no campo e salve. Para voltar atrás, apague o campo e salve de novo.
 
 Para ver um blog inteiro com CSS próprio, visite a [Vitrine do Caramujo](https://vitrine.caramujo.blog/).
