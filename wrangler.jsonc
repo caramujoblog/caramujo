@@ -50,6 +50,8 @@
         "PAGAMENTO_PROVEDOR": "stripe",
         "ITERACOES_SENHA": "10000",
         "DOMINIOS_REDIRECIONADOS": "caramujoblog.com.br",
+        // Zona caramujo.blog no Cloudflare for SaaS (não é segredo; o token CLOUDFLARE_TOKEN_DOMINIOS é).
+        "CLOUDFLARE_ZONA_ID": "7f2a88e9ef499ac87c57ddcdc0c37ebe",
         "BLOG_EXEMPLO": "rastro",
         "TURNSTILE_CHAVE_SITE": "0x4AAAAAAGtA7plbtZiG-dth"
       },
