@@ -20,7 +20,7 @@ Plataforma de blogs de texto, leves e sem rastreadores. Qualquer pessoa cria uma
 - **Plano Concha (pago):** domínio próprio com HTTPS, **Cartas** (cada texto novo vai por e-mail aos assinantes), até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé.
 - **Princípios:** páginas públicas sem nenhum JavaScript, fonte única (Courier Prime), CSS embutido, nada de rastreador, compromisso escrito de saída.
 
-A identidade visual e as regras de escrita estão em [docs/identidade.md](docs/identidade.md).
+A identidade visual e as regras de escrita estão em [docs/identidade.md](docs/identidade.md). Do que o Caramujo depende, e como mudar de hospedagem, em [docs/como-durar.md](docs/como-durar.md).
 
 ## Stack
 
@@ -46,7 +46,7 @@ Os comandos abaixo são para o terminal do Linux Mint, dentro da pasta do projet
 
 1. Instale as dependências (só na primeira vez):
    ```bash
-   npm install --legacy-peer-deps
+   npm ci
    ```
 2. Crie o arquivo de segredos locais a partir do exemplo (só na primeira vez):
    ```bash
@@ -104,7 +104,7 @@ src/temas/            os seis temas e a limpeza do CSS próprio
 migrations/           esquema do banco
 test/                 testes automatizados
 prototipo/            protótipo estático da Fase 3
-docs/                 identidade visual e regras de escrita
+docs/                 identidade visual, regras de escrita e como o projeto dura
 ```
 
 ## Como o Caramujo é feito

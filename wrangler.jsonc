@@ -5,7 +5,6 @@
   "name": "caramujo",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "compatibility_flags": ["nodejs_compat"],
   "vars": {
     "DOMINIO_PRINCIPAL": "caramujo.localhost",
     "BLOG_EXEMPLO": "marta",

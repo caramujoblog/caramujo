@@ -209,7 +209,6 @@ input{font:inherit;color:var(--tinta);background:transparent;border:0;border-bot
 .estante ul{list-style:none;padding:0}
 .rodape{margin-top:3.4em;color:var(--tinta-2);font-size:.92em}
 .rodape h2{color:var(--tinta);font-size:1.1em;margin:1.6em 0 .4em}
-.marca__concha{color:var(--fita)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 @media (max-width:600px){.livro li{display:block;padding:.36em 0;line-height:1.35}.livro li::before{display:none}.livro a{display:block;font-size:1.04em}.livro time{display:block;font-size:.84em;margin-top:.12em}}
 `;
