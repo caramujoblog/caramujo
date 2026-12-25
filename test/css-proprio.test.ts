@@ -95,10 +95,11 @@ describe("sinais de CSS que esconde o rodapé", () => {
   it("aponta regras que miram o rodapé ou cobrem a página", () => {
     expect(sinaisDeCss(".caramujo-selo{display:none}")).toHaveLength(1);
     expect(sinaisDeCss("body{height:100vh;overflow:hidden}")).toHaveLength(1);
-    expect(sinaisDeCss("body::after{content:'';position:fixed;bottom:0;height:9em;background:#fff}")).toHaveLength(1);
+    expect(sinaisDeCss("html{clip-path:inset(0 0 9em 0)}")).toHaveLength(1);
   });
 
   it("não aponta CSS comum", () => {
-    expect(sinaisDeCss(":root{--papel:#fff}.timbre{position:sticky;top:0}pre{overflow:auto}")).toEqual([]);
+    expect(sinaisDeCss(":root{--papel:#fff}.timbre{position:sticky;top:0}pre{overflow:auto}body::after{content:'';position:fixed;bottom:0}")).toEqual([]);
+    expect(sinaisDeCss(vitrineCss)).toEqual([]);
   });
 });

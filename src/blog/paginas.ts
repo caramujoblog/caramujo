@@ -94,7 +94,7 @@ const blindar = (declaracoes: string) =>
  * "Escrito no Caramujo" e "Denunciar este blog" ficam fora da .folha, com estilo no próprio elemento.
  * O `all:initial`/`all:revert` com !important no atributo style vence qualquer regra do CSS próprio,
  * então seletores do autor não conseguem esconder, encolher, mover nem apagar a cor deste bloco.
- * As cores são as do tema, fixas, e não as variáveis (que o autor pode trocar).
+ * A cor do texto é a do tema, fixa, e não as variáveis (que o autor pode trocar); o fundo é transparente.
  * Ainda dá para cobrir o bloco mexendo na página inteira (html, body); ver interno/decisoes.md.
  */
 function selo(ctx: Contexto): HtmlConfiavel {
@@ -104,7 +104,7 @@ function selo(ctx: Contexto): HtmlConfiavel {
   const margem = "clamp(20px,6vw,88px)";
   const fora = blindar(
     `all:initial;display:block;position:relative;z-index:2147483647;zoom:1;color-scheme:light dark;` +
-      `background:${claro.papel};background:light-dark(${claro.papel},${escuro.papel});` +
+      // Sem fundo próprio (o all:initial deixa transparente): aparece o fundo do blog, sem faixa de outra cor.
       `color:${claro.tinta2};color:light-dark(${claro.tinta2},${escuro.tinta2});` +
       `font-family:${fonte};font-size:clamp(17px,15.7px + .35vw,19px);line-height:1.62;text-align:left`,
   );

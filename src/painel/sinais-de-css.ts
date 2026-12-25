@@ -1,6 +1,7 @@
 // Sinais de CSS próprio que pode estar escondendo o rodapé protegido ("Escrito no Caramujo" e "Denunciar este blog").
 // O bloco do rodapé já resiste a regras sobre ele mesmo; o que sobra é mexer na página inteira (html, body),
-// cobrir o fim da página com um elemento fixo ou mirar o bloco pelo nome. Nada é bloqueado: vira uma denúncia
+// ou mirar o bloco pelo nome. Cobrir o fim da página com um elemento fixo não entra: blogs usam
+// enfeites fixos (a Vitrine tem dois), e o aviso viraria ruído. Nada é bloqueado: vira uma denúncia
 // automática e um e-mail, como em sinais-de-spam.ts, para a administração olhar o blog.
 
 import parse, { type NoCss } from "css-tree/parser";
@@ -11,7 +12,6 @@ import { origemPrincipal } from "../lib/enderecos";
 import type { Ambiente, Blog } from "../tipos";
 
 const PAGINA_INTEIRA = /(^|,)\s*(html|body|:root)\s*(::?(before|after))?\s*(?=,|$)/;
-const PSEUDO_DA_PAGINA = /(html|body|:root|\.folha)\s*::?(before|after)/;
 
 /** Lista os sinais encontrados no CSS (vazia quando nada chama atenção). */
 export function sinaisDeCss(css: string): string[] {
@@ -31,7 +31,6 @@ export function sinaisDeCss(css: string): string[] {
       if (/overflow(-y)?:(hidden|clip)/.test(bloco)) sinais.add(`${seletor} com overflow escondido`);
       if (/(clip-path|mask(-image)?):(?!none)/.test(bloco)) sinais.add(`${seletor} com recorte (clip-path ou mask)`);
     }
-    if (PSEUDO_DA_PAGINA.test(seletor) && /position:fixed/.test(bloco)) sinais.add(`${seletor} fixo sobre a página`);
   });
   return [...sinais];
 }
