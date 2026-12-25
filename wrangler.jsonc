@@ -56,6 +56,8 @@
       "routes": [
         { "pattern": "caramujo.blog", "custom_domain": true },
         { "pattern": "*.caramujo.blog/*", "zone_name": "caramujo.blog" },
+        // Domínios próprios dos autores (Cloudflare for SaaS): chegam pela zona caramujo.blog com outro Host.
+        { "pattern": "*/*", "zone_name": "caramujo.blog" },
         { "pattern": "caramujoblog.com.br", "custom_domain": true },
         { "pattern": "www.caramujoblog.com.br", "custom_domain": true }
       ],
