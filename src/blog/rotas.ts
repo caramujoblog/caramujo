@@ -34,7 +34,7 @@ async function montarContexto(env: AmbienteDoBlog): Promise<Contexto> {
     )
       .bind(blog.id)
       .all<Pick<Texto, "slug" | "titulo">>(),
-    env.BANCO.prepare("SELECT titulo, url, descricao FROM estante WHERE blog_id = ? ORDER BY ordem, id")
+    env.BANCO.prepare("SELECT titulo, url, descricao FROM estante WHERE blog_id = ? ORDER BY ordem, id LIMIT 30")
       .bind(blog.id)
       .all<{ titulo: string; url: string; descricao: string }>(),
     recursosDoUsuario(env, blog.usuario_id),
@@ -157,7 +157,7 @@ rotasDoBlog.get("/sitemap.xml", (c) =>
   }),
 );
 
-const RESULTADOS_POR_VEZ = 50;
+const RESULTADOS_POR_VEZ = 30;
 
 rotasDoBlog.get("/busca/", async (c) => {
   const termo = (c.req.query("q") ?? "").trim().slice(0, 80);

@@ -11,7 +11,8 @@ import { planoDoUsuario, RECURSOS, recursosDoUsuario, vagasFundador } from "../l
 import { vendedorResumido } from "../lib/vendedor";
 import { MOTIVOS_DE_DENUNCIA } from "../blog/paginas";
 import { fecharTodasAsSessoes } from "../lib/sessao";
-import { agoraIso, dataPorExtenso, emailNormalizado, subdominioValido } from "../lib/texto-util";
+import { agoraIso, dataCurta, dataPorExtenso, emailNormalizado, quantosMostrar, subdominioValido } from "../lib/texto-util";
+import { CABECA_PEQUENA, CONCHA_PEQUENA } from "../lib/marca";
 import { provedorAtual } from "../pagamentos/provedores";
 import type { Periodo } from "../pagamentos/servico";
 import { PRECOS } from "../site/paginas";
@@ -93,7 +94,7 @@ function menuDoBlog(blog: Blog, atual: string): HtmlConfiavel {
     ["dominio/", "Domínio"],
   ];
   // Fora da lista de textos (que já tem o nome do blog no título), lembra de qual blog é a tela.
-  return html`${atual === "" ? "" : html`<p class="situacao" style="margin:-.8em 0 .6em">${blog.titulo} · ${blog.subdominio}</p>`}<nav class="barra" style="margin-bottom:2em" aria-label="Seções do blog">${itens.map(
+  return html`${atual === "" ? "" : html`<p class="situacao" style="margin:-.8em 0 .6em">${blog.titulo} · ${blog.subdominio}</p>`}<nav class="nav nav--secao" aria-label="Seções do blog">${itens.map(
     ([caminho, rotulo]) => html`<a href="/escrivaninha/b/${blog.id}/${caminho}"${caminho === atual ? confiavel(' aria-current="page"') : ""}>${rotulo}</a>`,
   )}</nav>`;
 }
@@ -166,27 +167,77 @@ rotasDaEscrivaninha.post("/novo-blog", async (c) => {
 
 // Textos de um blog
 
+/** Listas da Escrivaninha (imagens, Estante, contas, denúncias): quantos itens por vez. */
+const POR_VEZ = 30;
+
+// Botão "Copiar" ao lado de cada código (só aparece com JavaScript); sem ele, o código se seleciona com um toque.
+const SCRIPT_COPIAR = `(function(){document.querySelectorAll("[data-copiar]").forEach(function(b){var c=b.closest("li").querySelector(".codigo");if(!c||!navigator.clipboard)return;b.hidden=false;b.addEventListener("click",function(){navigator.clipboard.writeText(c.textContent).then(function(){b.textContent="Copiado";setTimeout(function(){b.textContent="Copiar"},1500)})})})})();`;
+
+// Pergunta antes de apagar, nos formulários marcados com data-confirmar.
+const SCRIPT_CONFIRMAR = `(function(){document.querySelectorAll("form[data-confirmar]").forEach(function(f){f.addEventListener("submit",function(ev){var pergunta=f.dataset.confirmar;if(window.confirm(pergunta)===false)ev.preventDefault()})})})();`;
+
+/** Quantos textos cada grupo da lista mostra de uma vez; "Ver mais textos" traz a próxima leva. */
+const TEXTOS_POR_VEZ = 15;
+
+type ItemDaLista = Pick<Texto, "id" | "titulo" | "tipo" | "situacao" | "publicado_em" | "atualizado_em">;
+
 rotasDaEscrivaninha.get("/b/:id", async (c) => {
   const blog = await blogDoAutor(c);
   if (!blog) return semBlog(c);
-  const { results } = await c.env.BANCO.prepare(
-    "SELECT id, titulo, slug, tipo, situacao, publicado_em, atualizado_em FROM textos WHERE blog_id = ? ORDER BY situacao = 'publicado', COALESCE(publicado_em, atualizado_em) DESC",
-  )
-    .bind(blog.id)
-    .all<Pick<Texto, "id" | "titulo" | "slug" | "tipo" | "situacao" | "publicado_em" | "atualizado_em">>();
+  const agora = agoraIso();
+  const termo = (c.req.query("q") ?? "").trim().slice(0, 80);
+  const padrao = `%${termo.replace(/[%_]/g, "")}%`;
+  const busca = termo ? " AND (titulo LIKE ? OR corpo_md LIKE ? OR etiquetas LIKE ?)" : "";
+  // Rascunhos, agendados, páginas fixas e publicados, nesta ordem. Cada grupo tem a sua conta e o seu "ver mais".
+  const grupos = [
+    { chave: "rascunhos", titulo: "Rascunhos", onde: "situacao = 'rascunho'", ordem: "atualizado_em DESC", data: (t: ItemDaLista) => `mexido em ${dataCurta(t.atualizado_em, "pt-BR")}` },
+    { chave: "agendados", titulo: "Agendados", onde: "situacao = 'publicado' AND tipo = 'texto' AND publicado_em > ?", ordem: "publicado_em ASC", data: (t: ItemDaLista) => `sai em ${dataCurta(t.publicado_em ?? "", "pt-BR")}` },
+    { chave: "paginas", titulo: "Páginas fixas", onde: "situacao = 'publicado' AND tipo = 'pagina'", ordem: "titulo", data: (t: ItemDaLista) => (t.publicado_em ? dataCurta(t.publicado_em, "pt-BR") : "") },
+    { chave: "mostrar", titulo: "Publicados", onde: "situacao = 'publicado' AND tipo = 'texto' AND publicado_em <= ?", ordem: "publicado_em DESC", data: (t: ItemDaLista) => dataCurta(t.publicado_em ?? "", "pt-BR") },
+  ];
+  const valores = (g: (typeof grupos)[number]) => [blog.id, ...(g.onde.includes("?") ? [agora] : []), ...(termo ? [padrao, padrao, padrao] : [])];
+  const contas = await c.env.BANCO.batch(
+    grupos.map((g) => c.env.BANCO.prepare(`SELECT COUNT(*) AS n FROM textos WHERE blog_id = ? AND ${g.onde}${busca}`).bind(...valores(g))),
+  );
+  const totais = contas.map((r) => (r.results[0] as { n: number } | undefined)?.n ?? 0);
+  const quantos = grupos.map((g, i) => quantosMostrar(c.req.query(g.chave), TEXTOS_POR_VEZ, totais[i] ?? 0));
+  const listas = await c.env.BANCO.batch(
+    grupos.map((g, i) =>
+      c.env.BANCO.prepare(`SELECT id, titulo, tipo, situacao, publicado_em, atualizado_em FROM textos WHERE blog_id = ? AND ${g.onde}${busca} ORDER BY ${g.ordem} LIMIT ?`).bind(...valores(g), quantos[i] ?? TEXTOS_POR_VEZ),
+    ),
+  );
   const base = await origemDoBlog(c.env, blog);
+  // O link "ver mais" mantém a busca e o que os outros grupos já mostram.
+  const linkMais = (i: number) => {
+    const p = new URLSearchParams();
+    if (termo) p.set("q", termo);
+    grupos.forEach((g, j) => {
+      const n = j === i ? Math.min((quantos[j] ?? 0) + TEXTOS_POR_VEZ, totais[j] ?? 0) : quantos[j] ?? 0;
+      if (n > TEXTOS_POR_VEZ) p.set(g.chave, String(n));
+    });
+    return `/escrivaninha/b/${blog.id}/?${p.toString()}#${ancora(grupos[i]?.chave ?? "")}-${(quantos[i] ?? 0) + 1}`;
+  };
+  const ancora = (chave: string) => (chave === "mostrar" ? "mais" : chave);
+  const algum = totais.some((n) => n > 0);
   return pagina(
     c,
     blog.titulo,
-    html`<h1>${blog.titulo}</h1>
+    html`<h1 style="margin-bottom:.6rem">${blog.titulo}</h1>
 ${menuDoBlog(blog, "")}
-<p><a class="botao" href="/escrivaninha/b/${blog.id}/textos/novo">Escrever um texto</a> <a href="/escrivaninha/b/${blog.id}/textos/novo?tipo=pagina">Criar página fixa</a> · <a href="${base}/">Ver o blog</a></p>
-${results.length
-      ? html`<ul class="lista-simples">${results.map(
-          (t) => html`<li><a href="/escrivaninha/b/${blog.id}/textos/${t.id}">${t.titulo}</a>
-<span class="situacao">${t.tipo === "pagina" ? "página fixa, " : ""}${t.situacao === "publicado" ? (t.publicado_em ? (Date.parse(t.publicado_em) > Date.now() ? `agendado para ${dataPorExtenso(t.publicado_em, "pt-BR")}` : dataPorExtenso(t.publicado_em, "pt-BR")) : "publicado") : "rascunho"}</span></li>`,
-        )}</ul>`
-      : html`<p>Nenhum texto ainda.</p>`}`,
+<p class="acao"><a href="/escrivaninha/b/${blog.id}/textos/novo">Escrever um texto</a><a href="/escrivaninha/b/${blog.id}/textos/novo?tipo=pagina">Criar página fixa</a><a href="${base}/">Ver o blog</a></p>
+<form class="busca" action="/escrivaninha/b/${blog.id}/" method="get" role="search">${confiavel(CONCHA_PEQUENA)}<input type="search" name="q" value="${termo}" maxlength="80" aria-label="Buscar nos meus textos" placeholder="buscar nos meus textos" enterkeyhint="search">${confiavel(CABECA_PEQUENA)}<button class="oculto" type="submit">Buscar</button></form>
+${termo ? html`<p class="situacao" role="status">${algum ? `Textos com “${termo}”.` : `Nenhum texto com “${termo}”.`} <a href="/escrivaninha/b/${blog.id}/">Ver todos</a></p>` : ""}
+${!termo && !algum ? html`<p>Nenhum texto ainda.</p>` : ""}
+${grupos.map((g, i) => {
+      const lista = (listas[i]?.results ?? []) as ItemDaLista[];
+      if (!lista.length) return "";
+      const total = totais[i] ?? 0;
+      return html`<h2 class="menor">${g.titulo}</h2>
+<ul class="itens">${lista.map(
+        (t, k) => html`<li id="${ancora(g.chave)}-${k + 1}"><a href="/escrivaninha/b/${blog.id}/textos/${t.id}">${t.titulo}</a><span>${g.data(t)}</span></li>`,
+      )}</ul>
+${total > lista.length ? html`<p class="mais"><a href="${linkMais(i)}">Ver mais textos</a><span>${lista.length} de ${total}</span></p>` : ""}`;
+    })}`,
   );
 });
 
@@ -256,15 +307,15 @@ ${texto.tipo === "texto"
 <div class="escrivaninha__previa"><p class="rotulo" aria-hidden="true">Pré-visualização</p><div class="previa" id="previa" aria-live="off">${confiavel(markdownParaHtml(texto.corpo_md ?? ""))}</div></div>
 </div>
 <p class="nota">Para pôr uma imagem, envie em <a href="/escrivaninha/b/${blog.id}/imagens/">Imagens</a> e cole o código que aparece lá.</p>
-<div class="botoes">
+<div class="salvar">
 <button class="botao" type="submit" name="acao" value="publicar">${publicado ? "Salvar e manter publicado" : "Publicar"}</button>
 <button class="botao botao--claro" type="submit" name="acao" value="${publicado ? "despublicar" : "rascunho"}">${publicado ? "Voltar para rascunho" : "Salvar rascunho"}</button>
 </div>
 </form>
 ${texto.id
-      ? html`<form method="post" action="/escrivaninha/b/${blog.id}/textos/${texto.id}/apagar" style="margin-top:3em" onsubmit="return confirm('Apagar este texto? Não dá para desfazer.')"><button class="botao botao--claro" type="submit">Apagar este texto</button></form>`
+      ? html`<form method="post" action="/escrivaninha/b/${blog.id}/textos/${texto.id}/apagar" style="margin-top:3em" data-confirmar="Apagar este texto? Não dá para desfazer."><button class="botao botao--claro" type="submit">Apagar este texto</button></form>`
       : ""}`,
-    SCRIPT_EDITOR,
+    SCRIPT_EDITOR + SCRIPT_CONFIRMAR,
     erro ? 400 : 200,
   );
 }
@@ -363,29 +414,30 @@ ${c.req.query("salvo") ? html`<p class="ok" role="status">Ajustes salvos.</p>` :
 <p><label for="apresentacao">Apresentação (uma linha, embaixo do nome)</label><input id="apresentacao" name="apresentacao" maxlength="200" value="${blog.apresentacao}"></p>
 <p><label for="cidade">Cidade (aparece na data dos textos, como numa carta)</label><input id="cidade" name="cidade" maxlength="60" value="${blog.cidade}"></p>
 <p><label for="idioma">Idioma do blog</label><select id="idioma" name="idioma"><option value="pt-BR"${blog.idioma === "pt-BR" ? confiavel(" selected") : ""}>português</option><option value="en"${blog.idioma === "en" ? confiavel(" selected") : ""}>inglês</option></select></p>
-<fieldset style="border:0;padding:0;margin:0 0 1.1em"><legend style="font-weight:700">Tema</legend>
+<fieldset><legend>Tema</legend>
 ${TEMAS.map((t) => {
       const bloqueado = t.exclusivo && !recursos.temasExtras;
-      return html`<p style="margin:.3em 0"><label style="font-weight:400"><input type="radio" name="tema" value="${t.id}"${blog.tema === t.id ? confiavel(" checked") : ""}${bloqueado ? confiavel(" disabled") : ""}> <strong style="color-scheme:light dark;color:${t.claro.tinta};color:light-dark(${t.claro.tinta},${t.escuro.tinta})">${t.nome["pt-BR"]}</strong>: ${t.descricao["pt-BR"]}${bloqueado ? html` <span class="situacao">(Concha)</span>` : ""}</label></p>`;
+      return html`<label class="tema"><input type="radio" name="tema" value="${t.id}"${blog.tema === t.id ? confiavel(" checked") : ""}${bloqueado ? confiavel(" disabled") : ""}><span>${t.nome["pt-BR"]}${bloqueado ? html` <span class="situacao">(Concha)</span>` : ""}<small>${t.descricao["pt-BR"]}</small></span></label>`;
     })}</fieldset>
-<fieldset style="border:0;padding:0;margin:0 0 1.1em"><legend style="font-weight:700">Apoie quem escreve (opcional, em qualquer plano)</legend>
+<fieldset><legend>Apoie quem escreve (opcional, em qualquer plano)</legend>
 <p><label for="apoio_pix">Sua chave Pix</label><input id="apoio_pix" name="apoio_pix" maxlength="80" value="${blog.apoio_pix}" aria-describedby="apoio-ajuda"></p>
 <p><label for="apoio_link">Ou um link de apoio (Apoia.se, Catarse, Ko-fi...)</label><input id="apoio_link" name="apoio_link" type="url" maxlength="300" value="${blog.apoio_link}" placeholder="https://"></p>
 <p class="ajuda" id="apoio-ajuda">Aparece no rodapé do blog. O dinheiro vai direto para você; o Caramujo não toca nele. Use a <strong>chave aleatória</strong> do seu banco: chave de CPF ou telefone fica visível para qualquer leitor.</p>
 </fieldset>
-<p><label style="font-weight:400"><input type="checkbox" name="bloquear_ia" value="1"${marcado(blog.bloquear_robos_ia)}> Pedir aos robôs de IA que não leiam o blog (robots.txt)</label></p>
-<p><label style="font-weight:400"><input type="checkbox" name="varal" value="1"${marcado(blog.pode_ir_ao_varal)}> Este blog pode aparecer na lista de blogs e no Varal</label></p>
+<p><label><input type="checkbox" name="bloquear_ia" value="1"${marcado(blog.bloquear_robos_ia)}> Pedir aos robôs de IA que não leiam o blog (robots.txt)</label></p>
+<p><label><input type="checkbox" name="varal" value="1"${marcado(blog.pode_ir_ao_varal)}> Este blog pode aparecer na lista de blogs e no Varal</label></p>
 ${recursos.removerAssinatura
-      ? html`<p><label style="font-weight:400"><input type="checkbox" name="assinatura" value="1"${marcado(blog.assinatura_visivel)}> Mostrar "Escrito no Caramujo" no rodapé</label></p>`
+      ? html`<p><label><input type="checkbox" name="assinatura" value="1"${marcado(blog.assinatura_visivel)}> Mostrar "Escrito no Caramujo" no rodapé</label></p>`
       : html`<p class="nota">Tirar "Escrito no Caramujo" do rodapé faz parte da <a href="/escrivaninha/plano/">Concha</a>.</p>`}
 ${recursos.cssProprio
       ? html`<p><label for="css">CSS próprio</label><textarea id="css" name="css" maxlength="${LIMITE_CSS}" spellcheck="false" aria-describedby="css-ajuda">${blog.css_proprio}</textarea><span class="ajuda" id="css-ajuda">Entra depois do tema e muda qualquer parte da aparência. O texto e a ordem da página continuam os mesmos. Imagens só em data:image ou enviadas ao Caramujo (/i/...); endereços de outros sites e @import ficam de fora. O rodapé com "Escrito no Caramujo" e "Denunciar este blog" não muda com o CSS.</span></p>
 ${cssIgnorado(blog.css_proprio)}
 <details><summary>Modelo para começar</summary><p class="nota">Copie para o campo acima e mude o que quiser. As cores são as do tema escolhido.</p><pre><code>${modeloCss(blog.tema)}</code></pre></details>`
       : ""}
-<p><button class="botao" type="submit">Salvar ajustes</button></p>
+<div class="salvar"><button class="botao" type="submit">Salvar ajustes</button><a class="situacao" href="${await origemDoBlog(c.env, blog)}/">Ver o blog</a></div>
 </form>
-<form method="post" action="/escrivaninha/b/${blog.id}/apagar" style="margin-top:3em">
+<form class="form" method="post" action="/escrivaninha/b/${blog.id}/apagar" style="margin-top:3em">
+<h2 class="menor">Apagar o blog</h2>
 <p class="nota">Apagar o blog tira do ar todos os textos e imagens dele. Não dá para desfazer. Baixe uma cópia antes em <a href="/escrivaninha/conta/">Dados e exportação</a>.</p>
 <p><label for="confirmar-blog">Para confirmar, digite o endereço do blog (${blog.subdominio})</label><input id="confirmar-blog" name="confirmar" required></p>
 <button class="botao botao--claro" type="submit">Apagar este blog</button>
@@ -453,8 +505,10 @@ function urlValida(entrada: string): string | null {
 rotasDaEscrivaninha.get("/b/:id/estante", async (c) => {
   const blog = await blogDoAutor(c);
   if (!blog) return semBlog(c);
-  const { results } = await c.env.BANCO.prepare("SELECT * FROM estante WHERE blog_id = ? ORDER BY ordem, id")
-    .bind(blog.id)
+  const total = (await c.env.BANCO.prepare("SELECT COUNT(*) AS n FROM estante WHERE blog_id = ?").bind(blog.id).first<{ n: number }>())?.n ?? 0;
+  const mostrar = quantosMostrar(c.req.query("mostrar"), POR_VEZ, total);
+  const { results } = await c.env.BANCO.prepare("SELECT * FROM estante WHERE blog_id = ? ORDER BY ordem, id LIMIT ?")
+    .bind(blog.id, mostrar)
     .all<{ id: number; titulo: string; url: string; descricao: string }>();
   return pagina(
     c,
@@ -464,9 +518,10 @@ ${menuDoBlog(blog, "estante/")}
 <p>Blogs que você lê e recomenda. Aparecem no rodapé do seu blog e ajudam outras pessoas a achar quem escreve.</p>
 ${results.length
       ? html`<ul class="lista-simples">${results.map(
-          (e) => html`<li><span><a href="${e.url}">${e.titulo}</a>${e.descricao ? html`, ${e.descricao}` : ""}</span>
+          (e, k) => html`<li id="mais-${k + 1}"><span class="quebra"><a href="${e.url}">${e.titulo}</a>${e.descricao ? html`, ${e.descricao}` : ""}</span>
 <form method="post" action="/escrivaninha/b/${blog.id}/estante/${e.id}/apagar"><button class="botao botao--claro" type="submit">Tirar</button></form></li>`,
-        )}</ul>`
+        )}</ul>
+${total > results.length ? html`<p class="mais"><a href="?mostrar=${String(Math.min(mostrar + POR_VEZ, total))}#mais-${String(results.length + 1)}">Ver mais</a><span>${results.length} de ${total}</span></p>` : ""}`
       : ""}
 <form class="form" method="post" action="/escrivaninha/b/${blog.id}/estante/">
 <p><label for="titulo">Nome do blog</label><input id="titulo" name="titulo" required maxlength="80"></p>
@@ -531,7 +586,7 @@ rotasDaEscrivaninha.get("/b/:id/visitas", async (c) => {
   ]);
   const tabela = (titulo: string, linhas: { chave: string; visitas: number; unicos: number }[], vazio: string) =>
     html`<h2>${titulo}</h2>${linhas.length
-      ? html`<table><thead><tr><th scope="col">${titulo}</th><th scope="col">Visitas</th><th scope="col">Pessoas</th></tr></thead><tbody>${linhas.map(
+      ? html`<table class="numeros"><thead><tr><th scope="col">${titulo}</th><th scope="col">Visitas</th><th scope="col">Pessoas</th></tr></thead><tbody>${linhas.map(
           (l) => html`<tr><td>${l.chave || vazio}</td><td>${l.visitas}</td><td>${l.unicos}</td></tr>`,
         )}</tbody></table>`
       : html`<p>Sem dados.</p>`}`;
@@ -559,8 +614,10 @@ rotasDaEscrivaninha.get("/b/:id/imagens", async (c) => {
   if (!blog) return semBlog(c);
   const recursos = await recursosDoUsuario(c.env, blog.usuario_id);
   const usado = await bytesUsados(c.env, blog.usuario_id);
-  const { results } = await c.env.BANCO.prepare("SELECT id, chave, bytes, descricao FROM imagens WHERE blog_id = ? ORDER BY id DESC")
-    .bind(blog.id)
+  const totalDeImagens = (await c.env.BANCO.prepare("SELECT COUNT(*) AS n FROM imagens WHERE blog_id = ?").bind(blog.id).first<{ n: number }>())?.n ?? 0;
+  const mostrar = quantosMostrar(c.req.query("mostrar"), POR_VEZ, totalDeImagens);
+  const { results } = await c.env.BANCO.prepare("SELECT id, chave, bytes, descricao FROM imagens WHERE blog_id = ? ORDER BY id DESC LIMIT ?")
+    .bind(blog.id, mostrar)
     .all<{ id: number; chave: string; bytes: number; descricao: string }>();
   const origem = origemPrincipal(c.env);
   const erro = c.req.query("erro");
@@ -587,19 +644,24 @@ ${erro && mensagensErro[erro] ? html`<p class="erro" role="alert">${mensagensErr
 <p><button class="botao" type="submit">Enviar</button></p>
 </form>
 ${results.length
-      ? html`<ul class="lista-simples">${results.map(
-          (i) => html`<li style="display:block">${i.chave.endsWith(".pdf")
-            ? html`<p>PDF: <a href="${origem}/i/${i.chave}">${i.descricao || i.chave}</a></p>
-<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>[${i.descricao || "nome do arquivo"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>`
+      ? html`<ul class="lista-simples">${results.map((i, k) => {
+          const endereco = `${origem}/i/${i.chave}`;
+          const codigo = i.chave.endsWith(".pdf")
+            ? `[${i.descricao || "nome do arquivo"}](${endereco})`
+            : `![${i.descricao || (i.chave.endsWith(".mp3") ? "descreva o áudio aqui" : "descreva a imagem aqui")}](${endereco})`;
+          return html`<li style="display:block" id="mais-${k + 1}">${i.chave.endsWith(".pdf")
+            ? html`<p>PDF: <a class="quebra" href="${endereco}">${i.descricao || i.chave}</a></p>`
             : i.chave.endsWith(".mp3")
-              ? html`<audio controls preload="none" src="${origem}/i/${i.chave}"></audio>
-<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>![${i.descricao || "descreva o áudio aqui"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>`
-              : html`<img src="${origem}/i/${i.chave}" alt="${i.descricao}" loading="lazy" style="max-height:8em;width:auto">
-<p class="nota" style="margin:.3em 0">Código para colar no texto: <code>![${i.descricao || "descreva a imagem aqui"}](${origem}/i/${i.chave})</code> · ${mb(i.bytes)}</p>`}
-<form method="post" action="/escrivaninha/b/${blog.id}/imagens/${i.id}/apagar" onsubmit="return confirm('Apagar esta imagem? Os textos que usam ela ficam sem a imagem.')"><button class="botao botao--claro" type="submit">Apagar</button></form></li>`,
-        )}</ul>`
+              ? html`<audio controls preload="none" src="${endereco}" style="max-width:100%"></audio>`
+              : html`<img src="${endereco}" alt="${i.descricao}" loading="lazy" style="max-height:8em;width:auto">`}
+<p class="nota" style="margin:.3em 0 .1em">Código para colar no texto (um toque seleciona tudo):</p>
+<code class="codigo" tabindex="0">${codigo}</code>
+<div class="botoes"><span class="situacao">${mb(i.bytes)}</span><button class="botao botao--claro" type="button" data-copiar hidden>Copiar</button>
+<form method="post" action="/escrivaninha/b/${blog.id}/imagens/${i.id}/apagar" data-confirmar="Apagar esta imagem? Os textos que usam ela ficam sem a imagem."><button class="botao botao--claro" type="submit">Apagar</button></form></div></li>`;
+        })}</ul>
+${totalDeImagens > results.length ? html`<p class="mais"><a href="?mostrar=${String(Math.min(mostrar + POR_VEZ, totalDeImagens))}#mais-${String(results.length + 1)}">Ver mais</a><span>${results.length} de ${totalDeImagens}</span></p>` : ""}`
       : ""}`,
-    SCRIPT_LIMPAR_METADADOS,
+    SCRIPT_LIMPAR_METADADOS + SCRIPT_COPIAR + SCRIPT_CONFIRMAR,
   );
 });
 
@@ -858,83 +920,98 @@ rotasDaEscrivaninha.post("/plano/reembolso", async (c) => {
 rotasDaEscrivaninha.get("/contas", async (c) => {
   const u = eu(c);
   if (!u.admin) return pagina(c, "Sem acesso", html`<h1>Sem acesso</h1><p>Esta página é só da administração do Caramujo.</p>`, undefined, 403);
-  const agora = Date.now();
-  const [{ results: contas }, { results: blogs }, { results: denuncias }] = await Promise.all([
-    c.env.BANCO.prepare(
-    `SELECT u.id, u.email, u.criado_em, u.email_confirmado_em, u.admin, a.plano, a.situacao, a.valido_ate, a.periodo,
-            EXISTS (SELECT 1 FROM emails_barrados e WHERE e.usuario_id = u.id) AS barrado
-       FROM usuarios u LEFT JOIN assinaturas a ON a.usuario_id = u.id
-      ORDER BY u.criado_em DESC LIMIT 500`,
-  ).all<{ id: number; email: string; criado_em: string; email_confirmado_em: string | null; admin: number; plano: string | null; situacao: string | null; valido_ate: string | null; periodo: string | null; barrado: number }>(),
-    c.env.BANCO.prepare(
-    `SELECT b.id, b.usuario_id, b.subdominio, b.titulo, b.suspenso_em,
-            (SELECT COUNT(*) FROM textos t WHERE t.blog_id = b.id AND t.tipo = 'texto' AND t.situacao = 'publicado' AND t.visivel_em IS NOT NULL) AS textos
-       FROM blogs b ORDER BY b.criado_em`,
-  ).all<{ id: number; usuario_id: number; subdominio: string; titulo: string; suspenso_em: string | null; textos: number }>(),
-    c.env.BANCO.prepare(
-    `SELECT d.id, d.endereco, d.motivo, d.detalhe, d.contato, d.criado_em, b.id AS blog_id, b.subdominio, b.suspenso_em
-       FROM denuncias d JOIN blogs b ON b.id = d.blog_id
-      WHERE d.resolvida_em IS NULL ORDER BY d.criado_em DESC LIMIT 200`,
-  ).all<{ id: number; endereco: string; motivo: string; detalhe: string; contato: string; criado_em: string; blog_id: number; subdominio: string; suspenso_em: string | null }>(),
-  ]);
+  const agora = agoraIso();
   const aba = c.req.query("aba") === "suspensas" ? "suspensas" : "ativas";
+  // Conta suspensa: não é da administração, tem blog e todos os blogs dela estão suspensos. Fica numa aba à parte.
+  const SUSPENSA = `u.admin = 0 AND EXISTS (SELECT 1 FROM blogs b WHERE b.usuario_id = u.id)
+    AND NOT EXISTS (SELECT 1 FROM blogs b WHERE b.usuario_id = u.id AND b.suspenso_em IS NULL)`;
+  const NA_CONCHA = `a.plano = 'casa' AND (a.situacao <> 'cancelada' OR (a.valido_ate IS NOT NULL AND a.valido_ate > ?))`;
+  const [resumo, abas, totalDenuncias] = await Promise.all([
+    c.env.BANCO.prepare(
+      `SELECT COUNT(*) AS contas, COUNT(u.email_confirmado_em) AS confirmadas,
+              SUM(CASE WHEN u.admin = 0 AND ${NA_CONCHA} THEN 1 ELSE 0 END) AS concha,
+              (SELECT COUNT(*) FROM blogs) AS blogs,
+              (SELECT COUNT(*) FROM blogs b WHERE EXISTS (SELECT 1 FROM textos t WHERE t.blog_id = b.id AND t.tipo = 'texto' AND t.situacao = 'publicado' AND t.visivel_em IS NOT NULL)) AS com_texto
+         FROM usuarios u LEFT JOIN assinaturas a ON a.usuario_id = u.id`,
+    )
+      .bind(agora)
+      .first<{ contas: number; confirmadas: number; concha: number | null; blogs: number; com_texto: number }>(),
+    c.env.BANCO.prepare(`SELECT SUM(CASE WHEN ${SUSPENSA} THEN 1 ELSE 0 END) AS suspensas, COUNT(*) AS todas FROM usuarios u`).first<{ suspensas: number | null; todas: number }>(),
+    c.env.BANCO.prepare("SELECT COUNT(*) AS n FROM denuncias WHERE resolvida_em IS NULL").first<{ n: number }>(),
+  ]);
+  const suspensas = abas?.suspensas ?? 0;
+  const ativas = (abas?.todas ?? 0) - suspensas;
+  const totalNaAba = aba === "suspensas" ? suspensas : ativas;
+  const mostrar = quantosMostrar(c.req.query("mostrar"), POR_VEZ, totalNaAba);
+  const nDenuncias = totalDenuncias?.n ?? 0;
+  const mostrarDenuncias = quantosMostrar(c.req.query("denuncias"), POR_VEZ, nDenuncias);
+  const [{ results: contas }, { results: denuncias }] = await Promise.all([
+    c.env.BANCO.prepare(
+      `SELECT u.id, u.email, u.criado_em, u.email_confirmado_em, u.admin, a.periodo,
+              CASE WHEN ${NA_CONCHA} THEN 1 ELSE 0 END AS concha,
+              EXISTS (SELECT 1 FROM emails_barrados e WHERE e.usuario_id = u.id) AS barrado
+         FROM usuarios u LEFT JOIN assinaturas a ON a.usuario_id = u.id
+        WHERE ${aba === "suspensas" ? "" : "NOT "}(${SUSPENSA})
+        ORDER BY u.criado_em DESC LIMIT ?`,
+    )
+      .bind(agora, mostrar)
+      .all<{ id: number; email: string; criado_em: string; email_confirmado_em: string | null; admin: number; periodo: string | null; concha: number; barrado: number }>(),
+    c.env.BANCO.prepare(
+      `SELECT d.id, d.endereco, d.motivo, d.detalhe, d.contato, d.criado_em, b.id AS blog_id, b.subdominio, b.suspenso_em
+         FROM denuncias d JOIN blogs b ON b.id = d.blog_id
+        WHERE d.resolvida_em IS NULL ORDER BY d.criado_em DESC LIMIT ?`,
+    )
+      .bind(mostrarDenuncias)
+      .all<{ id: number; endereco: string; motivo: string; detalhe: string; contato: string; criado_em: string; blog_id: number; subdominio: string; suspenso_em: string | null }>(),
+  ]);
+  const { results: blogs } = contas.length
+    ? await c.env.BANCO.prepare(
+        `SELECT b.id, b.usuario_id, b.subdominio, b.suspenso_em,
+                (SELECT COUNT(*) FROM textos t WHERE t.blog_id = b.id AND t.tipo = 'texto' AND t.situacao = 'publicado' AND t.visivel_em IS NOT NULL) AS textos
+           FROM blogs b WHERE b.usuario_id IN (${contas.map(() => "?").join(",")}) ORDER BY b.criado_em`,
+      )
+        .bind(...contas.map((k) => k.id))
+        .all<{ id: number; usuario_id: number; subdominio: string; suspenso_em: string | null; textos: number }>()
+    : { results: [] };
+  const blogsDe = new Map<number, typeof blogs>();
+  for (const b of blogs) blogsDe.set(b.usuario_id, [...(blogsDe.get(b.usuario_id) ?? []), b]);
   const botaoBlog = (id: number, suspenso: string | null) =>
     html`<form method="post" action="/escrivaninha/contas/blog/${String(id)}/${suspenso ? "reativar" : "suspender"}" style="display:inline"><input type="hidden" name="aba" value="${aba}"><button class="botao botao--claro" type="submit">${suspenso ? "reativar" : "suspender"}</button></form>`;
-  const blogsDe = new Map<number, typeof blogs>();
-  for (const b of blogs) {
-    const lista = blogsDe.get(b.usuario_id);
-    if (lista) lista.push(b);
-    else blogsDe.set(b.usuario_id, [b]);
-  }
-  const naConcha = (k: (typeof contas)[number]) =>
-    k.plano === "casa" && (k.situacao !== "cancelada" || (k.valido_ate !== null && Date.parse(k.valido_ate) > agora));
-  // Conta suspensa: tem blog e todos os blogs dela estão suspensos. Fica numa aba à parte, sem se misturar com as ativas.
-  const suspensa = (k: (typeof contas)[number]) => {
-    const dela = blogsDe.get(k.id) ?? [];
-    return !k.admin && dela.length > 0 && dela.every((b) => b.suspenso_em);
-  };
-  const suspensas = contas.filter(suspensa);
-  const ativas = contas.filter((k) => !suspensa(k));
-  const naAba = aba === "suspensas" ? suspensas : ativas;
-  const resumo = {
-    contas: contas.length,
-    confirmadas: contas.filter((k) => k.email_confirmado_em).length,
-    concha: contas.filter((k) => !k.admin && naConcha(k)).length,
-    blogs: blogs.length,
-    comTexto: blogs.filter((b) => b.textos > 0).length,
-  };
+  const maisContas = Math.min(mostrar + POR_VEZ, totalNaAba);
   return pagina(
     c,
     "Contas criadas",
     html`<h1>Contas criadas</h1>
-<p>${resumo.contas} contas, ${resumo.confirmadas} com e-mail confirmado e ${resumo.concha} na Concha. ${resumo.blogs} blogs, dos quais ${resumo.comTexto} já publicaram algum texto.</p>
+<p>${resumo?.contas ?? 0} contas, ${resumo?.confirmadas ?? 0} com e-mail confirmado e ${resumo?.concha ?? 0} na Concha. ${resumo?.blogs ?? 0} blogs, dos quais ${resumo?.com_texto ?? 0} já publicaram algum texto.</p>
 <h2>Denúncias abertas</h2>
 ${denuncias.length
       ? html`<ul class="itens">${denuncias.map(
-          (d) => html`<li><strong><a href="${origemDoSubdominio(c.env, d.subdominio)}/">${d.subdominio}</a> · ${MOTIVOS_DE_DENUNCIA[d.motivo]?.[0] ?? d.motivo}</strong>
-<span class="nota">${dataPorExtenso(d.criado_em, "pt-BR")}${d.suspenso_em ? " · blog já suspenso" : ""}</span>
-${d.endereco ? html`<br>${/^https?:\/\//i.test(d.endereco) ? html`<a href="${d.endereco}" rel="nofollow noopener">${d.endereco}</a>` : d.endereco}` : ""}
-${d.detalhe ? html`<br>${d.detalhe}` : ""}
-${d.contato ? html`<br><span class="nota">Contato: ${d.contato}</span>` : ""}
-<br>${botaoBlog(d.blog_id, d.suspenso_em)} <form method="post" action="/escrivaninha/contas/denuncia/${String(d.id)}/resolver" style="display:inline"><button class="botao botao--claro" type="submit">marcar como resolvida</button></form></li>`,
-        )}</ul>`
+          (d, k) => html`<li id="denuncia-${k + 1}" class="quebra">${MOTIVOS_DE_DENUNCIA[d.motivo]?.[0] ?? d.motivo}: <a href="${origemDoSubdominio(c.env, d.subdominio)}/">${d.subdominio}</a>
+<span class="situacao">${dataPorExtenso(d.criado_em, "pt-BR")}${d.suspenso_em ? " · blog já suspenso" : ""}</span>
+${d.endereco ? html`${/^https?:\/\//i.test(d.endereco) ? html`<a href="${d.endereco}" rel="nofollow noopener">${d.endereco}</a>` : d.endereco}<br>` : ""}
+${d.detalhe ? html`${d.detalhe}<br>` : ""}
+${d.contato ? html`<span class="situacao">Contato: ${d.contato}</span>` : ""}
+<span class="botoes">${botaoBlog(d.blog_id, d.suspenso_em)} <form method="post" action="/escrivaninha/contas/denuncia/${String(d.id)}/resolver" style="display:inline"><button class="botao botao--claro" type="submit">marcar como resolvida</button></form></span></li>`,
+        )}</ul>
+${nDenuncias > denuncias.length ? html`<p class="mais"><a href="?aba=${aba}&amp;denuncias=${String(Math.min(mostrarDenuncias + POR_VEZ, nDenuncias))}#denuncia-${String(denuncias.length + 1)}">Ver mais</a><span>${denuncias.length} de ${nDenuncias}</span></p>` : ""}`
       : html`<p>Nenhuma denúncia aberta.</p>`}
 <h2 id="contas">Contas</h2>
-<nav aria-label="Contas" class="abas"><a href="/escrivaninha/contas/?aba=ativas#contas"${aba === "ativas" ? confiavel(' aria-current="page"') : ""}>Ativas (${ativas.length})</a> · <a href="/escrivaninha/contas/?aba=suspensas#contas"${aba === "suspensas" ? confiavel(' aria-current="page"') : ""}>Suspensas (${suspensas.length})</a></nav>
-${naAba.length
+<nav aria-label="Contas" class="nav nav--secao" style="margin-top:0"><a href="/escrivaninha/contas/?aba=ativas#contas"${aba === "ativas" ? confiavel(' aria-current="page"') : ""}>Ativas (${ativas})</a><a href="/escrivaninha/contas/?aba=suspensas#contas"${aba === "suspensas" ? confiavel(' aria-current="page"') : ""}>Suspensas (${suspensas})</a></nav>
+${contas.length
       ? html`<table class="comparacao">
 <thead><tr><th scope="col">Criada em</th><th scope="col">E-mail</th><th scope="col">Plano</th><th scope="col">Blogs</th></tr></thead>
-<tbody>${naAba.map(
-      (k) => html`<tr>
-<td>${dataPorExtenso(k.criado_em, "pt-BR")}</td>
-<td>${k.email}${k.email_confirmado_em ? "" : html` <span class="nota">(não confirmado)</span>`}${k.barrado ? html` <span class="nota">(e-mail barrado)</span>` : ""}${aba === "suspensas" ? html`<br><form method="post" action="/escrivaninha/contas/conta/${String(k.id)}/${k.barrado ? "liberar" : "barrar"}" style="display:inline"><button class="botao botao--claro" type="submit">${k.barrado ? "liberar o e-mail" : "barrar o e-mail"}</button></form>` : ""}</td>
-<td>${k.admin ? "administração" : naConcha(k) ? `Concha${k.periodo ? `, ${k.periodo}` : ""}` : "Grátis"}</td>
-<td>${(blogsDe.get(k.id) ?? []).map(
-        (b) => html`<a href="${origemDoSubdominio(c.env, b.subdominio)}/">${b.subdominio}</a> <span class="nota">(${b.textos} ${b.textos === 1 ? "texto" : "textos"}${b.suspenso_em ? ", suspenso" : ""})</span> ${k.admin ? "" : botaoBlog(b.id, b.suspenso_em)}<br>`,
+<tbody>${contas.map(
+      (k, i) => html`<tr id="conta-${i + 1}">
+<td data-rotulo="Criada em">${dataPorExtenso(k.criado_em, "pt-BR")}</td>
+<td data-rotulo="E-mail">${k.email}${k.email_confirmado_em ? "" : html` <span class="situacao">(não confirmado)</span>`}${k.barrado ? html` <span class="situacao">(e-mail barrado)</span>` : ""}${aba === "suspensas" ? html`<br><form method="post" action="/escrivaninha/contas/conta/${String(k.id)}/${k.barrado ? "liberar" : "barrar"}" style="display:inline"><button class="botao botao--claro" type="submit">${k.barrado ? "liberar o e-mail" : "barrar o e-mail"}</button></form>` : ""}</td>
+<td data-rotulo="Plano">${k.admin ? "administração" : k.concha ? `Concha${k.periodo ? `, ${k.periodo}` : ""}` : "Grátis"}</td>
+<td data-rotulo="Blogs">${(blogsDe.get(k.id) ?? []).map(
+        (b) => html`<a href="${origemDoSubdominio(c.env, b.subdominio)}/">${b.subdominio}</a> <span class="situacao">(${b.textos} ${b.textos === 1 ? "texto" : "textos"}${b.suspenso_em ? ", suspenso" : ""})</span> ${k.admin ? "" : botaoBlog(b.id, b.suspenso_em)}<br>`,
       )}</td>
 </tr>`,
     )}</tbody>
-</table>`
+</table>
+${totalNaAba > contas.length ? html`<p class="mais" style="margin-top:1rem"><a href="?aba=${aba}&amp;mostrar=${String(maisContas)}#conta-${String(contas.length + 1)}">Ver mais contas</a><span>${contas.length} de ${totalNaAba}</span></p>` : ""}`
       : html`<p>${aba === "suspensas" ? "Nenhuma conta suspensa." : "Nenhuma conta ativa."}</p>`}`,
   );
 });

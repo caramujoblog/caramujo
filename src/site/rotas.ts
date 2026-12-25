@@ -14,6 +14,7 @@ import { rotasDaEscrivaninha } from "../painel/rotas";
 import type { Ambiente, Idioma } from "../tipos";
 import { rotasDoVaral } from "../varal/rotas";
 import { FAVICON_SVG, molduraDoSite, PARES } from "./moldura";
+import { MARCA_SELO_SVG } from "../lib/marca";
 import { ajuda, apresentacao, comparar, oQueE, planos, scriptEndereco } from "./paginas";
 import { blogsDaLista, paginaBlogs } from "./blogs";
 
@@ -53,6 +54,9 @@ rotasPrincipais.get("/sitemap.xml", (c) => {
   const corpo = `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${enderecos.map((e) => `<url><loc>${o}${e}</loc></url>`).join("\n")}\n</urlset>\n`;
   return new Response(corpo, { headers: { "content-type": "application/xml; charset=utf-8", "cache-control": "public, max-age=3600" } });
 });
+rotasPrincipais.get("/marca.svg", () =>
+  new Response(MARCA_SELO_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800", "access-control-allow-origin": "*" } }),
+);
 rotasPrincipais.get("/favicon.ico", (c) => c.redirect("/favicon.svg", 301));
 
 // Imagens dos blogs, guardadas no R2.

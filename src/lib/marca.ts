@@ -17,3 +17,9 @@ export function marca(tipo: "fina" | "media", classe = "marca", estilo = ""): st
   const desenho = tipo === "fina" ? MARCA_FINA_DESENHO : MARCA_MEDIA_DESENHO;
   return `<svg class="${classe}" viewBox="${caixa}" aria-hidden="true" focusable="false"${estilo ? ` style="${estilo}"` : ""}>${desenho}</svg>`;
 }
+
+/**
+ * A marca média como arquivo SVG, para o selo dos blogs: o desenho vem do domínio principal (com cache longo)
+ * em vez de ir dentro de cada página. As cores seguem o claro e o escuro de quem lê.
+ */
+export const MARCA_SELO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARCA_MEDIA_CAIXA}"><style>.a{fill:#b3261e}.r{fill:none;stroke:#25231f}@media (prefers-color-scheme:dark){.a{fill:#f07a70}.r{stroke:#e8e6e1}}</style>${MARCA_MEDIA_DESENHO.replace(/<path fill="[^"]*"/, '<path class="a"').replace(/style="fill:none;stroke:currentColor;/, 'class="r" style="')}</svg>`;

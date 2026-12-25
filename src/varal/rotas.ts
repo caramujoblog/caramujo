@@ -5,7 +5,7 @@ import { Hono, type Context } from "hono";
 import type { Variaveis } from "../contas/rotas";
 import { escapar, html, respostaHtml, type HtmlConfiavel } from "../lib/html";
 import { origemDoSubdominio, origemPrincipal } from "../lib/enderecos";
-import { agoraIso, semanaIso } from "../lib/texto-util";
+import { agoraIso, quantosMostrar, semanaIso } from "../lib/texto-util";
 import { molduraDoSite } from "../site/moldura";
 import type { Ambiente } from "../tipos";
 
@@ -60,7 +60,10 @@ rotasDoVaral.get("/", async (c) => {
   const filtroIdioma = idioma === "en" || idioma === "pt-BR" ? " AND COALESCE(NULLIF(t.idioma, ''), b.idioma) = ?" : "";
   const consulta = c.env.BANCO.prepare(`${CONSULTA_ITENS} AND v.semana = ?${filtroIdioma} ORDER BY v.escolhido_em DESC`);
   const { results: itens } = await (filtroIdioma ? consulta.bind(semana, idioma) : consulta.bind(semana)).all<ItemVaral>();
-  const { results: semanas } = await c.env.BANCO.prepare("SELECT DISTINCT semana FROM varal ORDER BY semana DESC LIMIT 12").all<{ semana: string }>();
+  // Semanas anteriores: 12 por vez; "Ver semanas mais antigas" traz mais 12.
+  const totalSemanas = (await c.env.BANCO.prepare("SELECT COUNT(DISTINCT semana) AS n FROM varal").first<{ n: number }>())?.n ?? 0;
+  const quantasSemanas = quantosMostrar(c.req.query("semanas"), 12, totalSemanas);
+  const { results: semanas } = await c.env.BANCO.prepare("SELECT DISTINCT semana FROM varal ORDER BY semana DESC LIMIT ?").bind(quantasSemanas).all<{ semana: string }>();
   const { results: indicados } = await c.env.BANCO.prepare(
     `SELECT e.url, MIN(e.titulo) AS titulo, COUNT(DISTINCT e.blog_id) AS n FROM estante e
       WHERE e.url LIKE ? GROUP BY e.url ORDER BY n DESC, MIN(e.id) DESC LIMIT 10`,
@@ -68,11 +71,9 @@ rotasDoVaral.get("/", async (c) => {
     .bind(`%.${c.env.DOMINIO_PRINCIPAL}%`)
     .all<{ url: string; titulo: string }>();
 
-  const conteudo = html`<section class="abertura" aria-labelledby="titulo">
-<h1 id="titulo">Varal</h1>
-<p class="abertura__apoio">Textos escolhidos à mão nos blogs do Caramujo. Seleção da semana ${semana}. Também dá para acompanhar pelo <a href="/varal/feed/">RSS do Varal</a>.</p>
-</section>
-<nav class="barra" style="margin-bottom:2em" aria-label="Partes do Varal">
+  const conteudo = html`<h1>Varal</h1>
+<p>Textos escolhidos à mão nos blogs do Caramujo. Seleção da semana ${semana}. Também dá para acompanhar pelo <a href="/varal/feed/">RSS do Varal</a>.</p>
+<nav class="nav nav--secao" style="margin-top:0" aria-label="Partes do Varal">
 <a href="/varal/"${!idioma ? html` aria-current="page"` : ""}>Todos</a>
 <a href="/varal/?idioma=pt-BR"${idioma === "pt-BR" ? html` aria-current="page"` : ""}>Em português</a>
 <a href="/varal/?idioma=en"${idioma === "en" ? html` aria-current="page"` : ""} lang="en">In English</a>
@@ -80,13 +81,14 @@ rotasDoVaral.get("/", async (c) => {
 </nav>
 ${itens.length ? listaDeItens(c.env, itens) : html`<p>Nada pendurado nesta semana ainda.</p>`}
 ${indicados.length
-    ? html`<section class="secao" aria-labelledby="estantes"><h2 id="estantes">Indicados nas Estantes</h2>
+    ? html`<section aria-labelledby="estantes"><h2 id="estantes">Indicados nas Estantes</h2>
 <p>Blogs que os autores daqui recomendam nas próprias Estantes.</p>
 <ul>${indicados.map((i) => html`<li><a href="${i.url}">${i.titulo}</a></li>`)}</ul></section>`
     : ""}
 ${semanas.length > 1
-    ? html`<section class="secao" aria-labelledby="arquivo"><h2 id="arquivo">Semanas anteriores</h2>
-<p>${semanas.map((s) => html`<a href="/varal/?semana=${s.semana}">${s.semana}</a> `)}</p></section>`
+    ? html`<section aria-labelledby="arquivo"><h2 id="arquivo">Semanas anteriores</h2>
+<p>${semanas.map((s) => html`<a href="/varal/?semana=${s.semana}">${s.semana}</a> `)}</p>
+${totalSemanas > semanas.length ? html`<p class="mais" style="margin-top:0"><a href="/varal/?semanas=${String(Math.min(quantasSemanas + 12, totalSemanas))}#arquivo">Ver semanas mais antigas</a></p>` : ""}</section>`
     : ""}`;
   return pagina(c, "Varal | Caramujo", conteudo);
 });

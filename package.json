@@ -12,7 +12,8 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "conferir": "node scripts/conferir-originalidade.mjs",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "css-tree": "3.2.1",

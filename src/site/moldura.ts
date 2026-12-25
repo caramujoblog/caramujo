@@ -2,7 +2,7 @@
 
 import { confiavel, html, type HtmlConfiavel } from "../lib/html";
 import { FAVICON, marca } from "../lib/marca";
-import { cssDoBlog } from "../temas/temas";
+import { CSS_BUSCA, CSS_FORMULARIO, CSS_TEXTO, cssDoBlog } from "../temas/temas";
 import type { Idioma, Usuario } from "../tipos";
 
 const CSS_SITE = `
@@ -88,9 +88,17 @@ const CSS_SITE = `
 .form p{margin-bottom:1.2em}
 .form label{display:block;color:var(--tinta-2);font-size:.9em}
 .form input:not([type]),.form input[type=email],.form input[type=password],.form input[type=text],.form input[type=url],.form input[type=search],.form input[type=datetime-local],.form select,.form textarea{width:100%;font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:.25em 0}
+.form input[type=file]{max-width:100%;font:inherit;font-size:.9em}
 .form textarea{border:1px solid var(--tinta-2);padding:.6em .8em;min-height:8em;resize:vertical}
 .form input[type=checkbox],.form input[type=radio]{width:1.15em;height:1.15em;accent-color:var(--fita);vertical-align:-.2em;margin-right:.4ch}
 .form label:has(input[type=checkbox]),.form label:has(input[type=radio]){color:var(--tinta);font-size:1em}
+.form fieldset{border:0;padding:0;margin:0 0 1.2em;min-width:0}
+.form legend{color:var(--tinta-2);font-size:.9em;padding:0;margin-bottom:.2em}
+.form label.tema{display:grid;grid-template-columns:1.6rem 1fr;gap:0 .3rem;padding:.35em 0;align-items:start;color:var(--tinta);font-size:1em}
+.tema input{margin:.25em 0 0}
+.tema small{display:block;color:var(--tinta-2);font-size:.86em}
+html:has(.salvar){scroll-padding-bottom:5rem}
+form:has(textarea:focus) .salvar{position:static}
 .form .ajuda{color:var(--tinta-2);font-size:.9em;margin:.2em 0 0}
 .erro{color:var(--fita)}
 .ok{color:var(--tinta)}
@@ -114,10 +122,20 @@ summary{cursor:pointer;color:var(--fita);margin:.6em 0;padding:.2em 0}
 .botoes{display:flex;flex-wrap:wrap;gap:.2em 1.6em;align-items:center}
 .salvar{position:sticky;bottom:0;z-index:1;background:var(--papel);border-top:1px solid var(--linha);padding:.5rem 0;margin-top:1.6rem;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.2rem 1.6rem}
 .salvar .botao{font-size:1.05em}
+.acao{display:flex;flex-wrap:wrap;gap:.3rem 1.4rem;margin:0 0 1.8rem}
+.site main .acao a{padding:.25em 0}
+.site main .acao a:first-child{flex-basis:100%;font-size:1.2em}
+.itens{list-style:none;margin:0 0 2.2rem;padding:0}
+.itens li{padding:.35em 0;line-height:1.35;margin:0}
+.itens>li>span{display:block;color:var(--tinta-2);font-size:.86em;margin-top:.1em}
+.site main h2.menor{font-size:1.3rem;margin:0 0 .5rem}
 .mais{display:flex;flex-wrap:wrap;gap:0 1rem;align-items:baseline;margin:-1.2rem 0 2.2rem}
 .mais span{color:var(--tinta-2);font-size:.86em}
 .mais a{display:inline-block;padding:.4em 0}
-.codigo{width:100%;font:.88em/1.4 ui-monospace,"Courier Prime",monospace;color:var(--tinta);background:var(--papel-2);border:0;padding:.5em .6em;resize:none;overflow-wrap:anywhere}
+.codigo{display:block;font:.86em/1.45 ui-monospace,"Courier Prime",monospace;color:var(--tinta);background:var(--papel-2);padding:.5em .6em;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;cursor:text}
+.site main table{display:table;table-layout:fixed;width:100%;overflow:visible}
+.site main td,.site main th{overflow-wrap:anywhere}
+.numeros th:first-child{width:60%}
 .quebra{overflow-wrap:anywhere}
 @media (max-width:600px){.meio>p{margin-bottom:3rem}.capa .barra{padding-top:1.6rem}.meio form{padding-bottom:3.2rem;position:relative}.criar{position:absolute;right:0;bottom:0;margin:0}.bicho{position:static}.bicho::before{bottom:calc(3.2rem + 1px)}.concha{height:42px}.corpo{padding:calc(60px - 1.2em - 10px) 8px 8px}.capa .pe{padding-bottom:1.4rem}.par,.ganha div{grid-template-columns:1fr}.compara dl{grid-template-columns:1fr;gap:.55rem}.compara div{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:.8rem}.comparacao thead{display:none}.comparacao tr,.comparacao td,.comparacao th{display:block}.comparacao tr{border-bottom:1px solid var(--linha);padding:.6em 0}.comparacao td,.comparacao th{border:0;padding:.1em 0}.comparacao td[data-rotulo]::before{content:attr(data-rotulo) ": ";color:var(--tinta-2)}}
 @media (max-width:48em){.escrivaninha{grid-template-columns:minmax(0,1fr)}.previa{min-height:0}}
@@ -200,7 +218,7 @@ ${!op.robos && op.atual && PARES.some(([pt, en]) => pt === op.atual || en === op
     ? PARES.filter(([pt, en]) => pt === op.atual || en === op.atual).map(([pt, en]) => html`<link rel="alternate" hreflang="pt-BR" href="${op.origem}${pt}"><link rel="alternate" hreflang="en" href="${op.origem}${en}"><link rel="alternate" hreflang="x-default" href="${op.origem}${pt}">`)
     : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<style>${confiavel(cssDoBlog("folha", op.origem) + CSS_SITE)}</style>
+<style>${confiavel(cssDoBlog("folha", op.origem) + CSS_TEXTO + CSS_BUSCA + CSS_FORMULARIO + CSS_SITE)}</style>
 </head>
 <body class="site">
 ${corpo}

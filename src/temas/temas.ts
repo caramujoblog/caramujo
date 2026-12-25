@@ -129,7 +129,7 @@ function variaveis(p: Paleta): string {
 const FAMILIAS: Record<Fonte, { nome: string; pilha: string; peso: number; arquivos: [string, number, string][] }> = {
   aleo: {
     nome: "Aleo",
-    pilha: 'Aleo,"Rockwell Nova",Rockwell,Georgia,serif',
+    pilha: "Aleo,Rockwell,Georgia,serif",
     peso: 300,
     arquivos: [["aleo-latin-300-normal.woff2", 300, "normal"], ["aleo-latin-400-normal.woff2", 400, "normal"], ["aleo-latin-400-italic.woff2", 400, "italic"], ["aleo-latin-700-normal.woff2", 700, "normal"]],
   },
@@ -157,7 +157,7 @@ const FAMILIAS: Record<Fonte, { nome: string; pilha: string; peso: number; arqui
 export function cssFontes(origemFontes: string, fonte: Fonte = "aleo"): string {
   const familia = FAMILIAS[fonte];
   return familia.arquivos
-    .map(([arquivo, peso, estilo]) => `@font-face{font-family:"${familia.nome}";src:url("${origemFontes}/fontes/${arquivo}") format("woff2");font-weight:${peso};font-style:${estilo};font-display:swap}`)
+    .map(([arquivo, peso, estilo]) => `@font-face{font-family:${familia.nome.includes(" ") ? `"${familia.nome}"` : familia.nome};src:url(${origemFontes}/fontes/${arquivo});font-weight:${peso};font-style:${estilo};font-display:swap}`)
     .join("");
 }
 
@@ -166,19 +166,17 @@ const ESTRUTURA = `
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--papel);color:var(--tinta);font-family:var(--fonte);font-size:clamp(1.0625rem,1rem + .3vw,1.1875rem);line-height:1.65;overflow-wrap:break-word}
 ::selection{background:var(--grifo);color:var(--tinta)}
-a{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;text-decoration-color:var(--linha)}
-a:hover{color:var(--fita)}
+a{color:var(--fita);text-decoration:none;text-underline-offset:.2em}
+a:hover{text-decoration:underline}
 :focus-visible{outline:2px solid var(--fita);outline-offset:3px}
 .folha{max-width:688px;margin:0 auto;padding:clamp(1.9rem,6vw,3.8rem) 24px 2.6rem}
 .timbre{margin-bottom:clamp(1.8rem,5vw,2.8rem)}
-.timbre__nome{display:inline-block;font-weight:var(--peso-titulo);font-size:clamp(1.8rem,1.55rem + .9vw,2.15rem);line-height:1.2;letter-spacing:-.01em;text-decoration:none}
-.timbre__nome:hover{color:inherit}
+.timbre__nome{display:inline-block;font-weight:var(--peso-titulo);font-size:clamp(1.8rem,1.55rem + .9vw,2.15rem);line-height:1.2;letter-spacing:-.01em;color:var(--tinta)}
+.timbre__nome:hover{text-decoration:none}
 .timbre__apresentacao{margin:.15rem 0 0;color:var(--tinta-2)}
 .timbre__nav{display:flex;flex-wrap:wrap;gap:0 1.15rem;margin-top:.45rem}
-.timbre__nav a,.livro a,.mais a,.e-content a,.arquivado a,.vizinhos a,.rodape a,.arquivos a{color:var(--fita);text-decoration:none}
 .timbre__nav a{padding:.15em 0}
 .timbre__nav a[aria-current=page]{color:var(--tinta-2)}
-.timbre__nav a:hover,.livro a:hover,.mais a:hover,.e-content a:hover,.arquivado a:hover,.vizinhos a:hover,.rodape a:hover,.arquivos a:hover{text-decoration-line:underline;text-decoration-color:currentColor}
 h1,h2,h3,h4{font-weight:var(--peso-titulo);line-height:1.2;letter-spacing:-.012em;text-wrap:balance;margin:2em 0 .6em}
 h1{font-size:clamp(1.9rem,1.5rem + 1.6vw,2.5rem);margin-top:0}
 h2{font-size:1.45em}
@@ -188,16 +186,7 @@ p,ul,ol,pre,blockquote,table,figure{margin:0 0 1.1em}
 strong,b{font-weight:700}
 ul,ol{padding-left:1.4em}
 li+li{margin-top:.3em}
-blockquote{margin-left:1.4em;margin-right:0;padding:0;color:var(--tinta-2);font-style:italic}
-hr{height:1px;border:none;background:var(--linha);margin:2.4em 0}
-code{font-family:ui-monospace,"Courier Prime","Courier New",monospace;font-size:.9em;background:var(--papel-2);padding:.05em .3em}
-pre{background:var(--papel-2);padding:1em 1.2em;overflow-x:auto;line-height:1.45}
-pre code{background:none;padding:0}
 img,video{max-width:100%;height:auto;display:block}
-.audio{margin:0 0 1.1em}.audio audio{width:100%;display:block}.audio figcaption{color:var(--tinta-2);font-size:.92em;margin-top:.3em}
-table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
-th,td{text-align:left;padding:.35em 1.2em .35em 0;vertical-align:top}
-thead th{font-weight:400;border-bottom:1px solid var(--tinta-2)}
 .livro{list-style:none;margin:0;padding:0}
 .livro li{display:flex;align-items:last baseline;gap:.7em;margin:0;padding:.1em 0;line-height:1.5}
 .livro li::before{content:"";order:1;flex:1 1 1.2em;min-width:1.2em;border-bottom:1px solid var(--linha);transform:translateY(-.22em)}
@@ -207,43 +196,64 @@ thead th{font-weight:400;border-bottom:1px solid var(--tinta-2)}
 .mais{margin:1.4em 0 0}
 .mais a{display:inline-block;padding:.3em 0}
 .vazio{margin:0}
-article time,.carta-linha{display:block;color:var(--tinta-2);font-size:.92em}
-.carta-linha{margin:-.1em 0 1.8em}
-.arquivado{color:var(--tinta-2);font-size:.92em;margin-top:2em}
-.footnotes{font-size:.92em;color:var(--tinta-2);margin-top:2.4em}
-.footnotes-sep{display:none}
-.footnote-ref a,.footnote-backref{text-decoration:none}
-.vizinhos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4em 2em;margin:2.2em 0;font-size:.92em}
-.vizinhos a{padding:.2em 0}
-.sublinhar{margin-top:2.4em}
-.sublinhar p,.nota{color:var(--tinta-2);font-size:.92em;margin-bottom:.3em}
+.nota{color:var(--tinta-2);font-size:.92em;margin-bottom:.3em}
 .botao{font:inherit;color:var(--fita);background:none;border:0;padding:.5em 0;min-height:40px;cursor:pointer;text-decoration:none;display:inline-block}
-.botao:hover{text-decoration:underline}
 .botao--claro{color:var(--tinta-2)}
-input[type=email],input[type=text],input[type=search],input[type=url],select,textarea{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:.25em 0;min-width:0;min-height:2em}
-textarea{width:100%;border:1px solid var(--tinta-2);padding:.4em .6em}
-select{background:var(--papel)}
+input{font:inherit;color:var(--tinta);background:transparent;border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:.25em 0;min-width:0;min-height:2em}
 .cartas{margin-top:2.6em}
 .cartas h2{font-size:1.2em;margin:0 0 .3em}
 .cartas form{display:flex;flex-wrap:wrap;gap:0 1.2em;align-items:end}
 .cartas input{flex:1 1 16em}
-.busca{display:flex;align-items:flex-end;width:100%;max-width:24rem;height:30px;margin:0 0 1.8rem}
-.busca svg{flex:none;overflow:visible}
-.busca input{flex:1;min-width:0;height:100%;min-height:0;font-size:.95em;border-bottom:1.2px solid var(--tinta);padding:0 6px 3px;margin-left:3px;appearance:none;-webkit-appearance:none}
-.busca input::placeholder{color:var(--tinta-2);opacity:1}
-.busca input::-webkit-search-decoration{-webkit-appearance:none}
 .arquivos{margin-top:2.6em}
 .arquivos h2{font-size:1.2em;margin:0 0 .4em}
-.formulario p{margin:0 0 1.1em}
-.formulario input:not([type=hidden]),.formulario select,.formulario textarea{width:100%;max-width:48ch}
 .estante ul{list-style:none;padding:0}
 .rodape{margin-top:3.4em;color:var(--tinta-2);font-size:.92em}
 .rodape h2{color:var(--tinta);font-size:1.1em;margin:1.6em 0 .4em}
 .marca__concha{color:var(--fita)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-@media (max-width:600px){.livro li{display:block;padding:.36em 0;line-height:1.35}.livro li::before{display:none}.livro a{display:block;font-size:1.04em}.livro time{display:block;font-size:.84em;margin-top:.12em}.busca{max-width:none}}
-@media print{body{background:#fff;color:#000}.timbre__nav,.cartas,.sublinhar,.vizinhos{display:none}}
+@media (max-width:600px){.livro li{display:block;padding:.36em 0;line-height:1.35}.livro li::before{display:none}.livro a{display:block;font-size:1.04em}.livro time{display:block;font-size:.84em;margin-top:.12em}}
 `;
+
+// Partes que só algumas páginas usam: vão no <head> delas, antes do CSS do blog (o CSS próprio continua por último).
+/** O que só a página de um texto usa: citação, código, tabela, notas, Sublinhar e os textos vizinhos. */
+export const CSS_TEXTO = `
+blockquote{margin-left:1.4em;margin-right:0;padding:0;color:var(--tinta-2);font-style:italic}
+hr{height:1px;border:none;background:var(--linha);margin:2.4em 0}
+code{font-family:ui-monospace,"Courier Prime","Courier New",monospace;font-size:.9em;background:var(--papel-2);padding:.05em .3em}
+pre{background:var(--papel-2);padding:1em 1.2em;overflow-x:auto;line-height:1.45}
+pre code{background:none;padding:0}
+.audio{margin:0 0 1.1em}.audio audio{width:100%;display:block}.audio figcaption{color:var(--tinta-2);font-size:.92em;margin-top:.3em}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
+th,td{text-align:left;padding:.35em 1.2em .35em 0;vertical-align:top}
+thead th{font-weight:400;border-bottom:1px solid var(--tinta-2)}
+article time,.carta-linha{display:block;color:var(--tinta-2);font-size:.92em}
+.carta-linha{margin:-.1em 0 1.8em}
+.arquivado{color:var(--tinta-2);font-size:.92em;margin-top:2em}
+.footnotes{font-size:.92em;color:var(--tinta-2);margin-top:2.4em}
+.footnotes-sep{display:none}
+.vizinhos{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.4em 2em;margin:2.2em 0;font-size:.92em}
+.vizinhos a{padding:.2em 0}
+.sublinhar{margin-top:2.4em}
+.sublinhar p{color:var(--tinta-2);font-size:.92em;margin-bottom:.3em}
+`.replace(/\n+/g, "");
+
+/** Campo de busca em forma de caramujo (busca do blog e textos da Escrivaninha). */
+export const CSS_BUSCA = `
+.busca{display:flex;align-items:flex-end;width:100%;max-width:24rem;height:30px;margin:0 0 1.8rem}
+.busca svg{flex:none;overflow:visible}
+.busca input{flex:1;min-width:0;height:100%;min-height:0;font-size:.95em;border-bottom:1.2px solid var(--tinta);padding:0 6px 3px;margin-left:3px;appearance:none;-webkit-appearance:none}
+.busca input::placeholder{color:var(--tinta-2);opacity:1}
+.busca input::-webkit-search-decoration{-webkit-appearance:none}
+@media (max-width:600px){.busca{max-width:none}}
+`.replace(/\n+/g, "");
+
+/** Formulário de denúncia. */
+export const CSS_FORMULARIO = `
+.formulario p{margin:0 0 1.1em}
+.formulario input:not([type=hidden]),.formulario select,.formulario textarea{width:100%;max-width:48ch}
+select,textarea{font:inherit;color:var(--tinta);background:var(--papel);border:0;border-bottom:1px solid var(--tinta);border-radius:0;padding:.25em 0}
+textarea{width:100%;border:1px solid var(--tinta-2);padding:.4em .6em}
+`.replace(/\n+/g, "");
 
 function compactar(css: string): string {
   return css.replace(/\n+/g, "").replace(/\s{2,}/g, " ").trim();

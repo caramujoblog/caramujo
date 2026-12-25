@@ -3,8 +3,8 @@
 import { textos as t } from "../i18n";
 import { confiavel, html, type HtmlConfiavel } from "../lib/html";
 import { dataCurta, dataPorExtenso, linhaDeCarta, paraSlug } from "../lib/texto-util";
-import { CABECA_PEQUENA, CONCHA_PEQUENA, MARCA_MEDIA_CAIXA, MARCA_MEDIA_DESENHO } from "../lib/marca";
-import { coresFixas, cssDoBlog } from "../temas/temas";
+import { CABECA_PEQUENA, CONCHA_PEQUENA, MARCA_MEDIA_CAIXA } from "../lib/marca";
+import { coresFixas, CSS_BUSCA, CSS_FORMULARIO, CSS_TEXTO, cssDoBlog } from "../temas/temas";
 import type { Blog, Texto } from "../tipos";
 
 /** Quantos textos a página inicial mostra; acima disso, o resto fica em /todos/. */
@@ -30,7 +30,7 @@ function moldura(ctx: Contexto, titulo: string, descricao: string, conteudo: Htm
 <title>${nomeCompleto}</title>
 <meta name="description" content="${descricao.length > 160 ? descricao.slice(0, descricao.lastIndexOf(" ", 157)) + "…" : descricao}">
 <link rel="alternate" type="application/atom+xml" href="/feed/" title="${blog.titulo}">
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(iconeSvg(blog.titulo))}">
+<link rel="icon" href="data:image/svg+xml,${iconeSvg(blog.titulo)}">
 ${extras}
 <style>${confiavel(cssDoBlog(blog.tema, ctx.origemPrincipal, blog.css_proprio))}</style>
 </head>
@@ -61,7 +61,7 @@ ${selo(ctx)}
 
 function iconeSvg(titulo: string): string {
   const inicial = (titulo.trim()[0] ?? "c").toUpperCase();
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" fill="#1b1a18"/><text x="16" y="23" font-family="Courier New,monospace" font-size="22" font-weight="700" text-anchor="middle" fill="#fbfbf9">${inicial.replace(/[<&>"]/g, "")}</text></svg>`;
+  return `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2325231f'/><text x='16' y='23' font-family='Georgia,serif' font-size='22' text-anchor='middle' fill='%23fcfcfb'>${inicial.replace(/[<&>"'%#]/g, "")}</text></svg>`;
 }
 
 function rodape(ctx: Contexto): HtmlConfiavel {
@@ -120,17 +120,12 @@ function selo(ctx: Contexto): HtmlConfiavel {
   );
   const link = blindar("all:revert;color:inherit;text-decoration:none;padding:3px 0");
   // A marca tem sempre o mesmo tamanho: altura e largura fixas, em relação à letra do selo.
-  const [x0, y0, largura, altura] = MARCA_MEDIA_CAIXA.split(" ").map(Number) as [number, number, number, number];
-  const svg = blindar(
-    `display:inline-block;visibility:visible;opacity:1;width:${((1.05 * largura) / altura).toFixed(3)}em;height:1.05em;` +
-      `margin:0 0 0 .35em;vertical-align:-.14em;overflow:visible;transform:none;filter:none;clip-path:none;mask:none;color:${cor(claro.tinta, escuro.tinta)}`,
+  const [, , largura, altura] = MARCA_MEDIA_CAIXA.split(" ").map(Number) as [number, number, number, number];
+  const estiloMarca = blindar(
+    `all:revert;content:normal;display:inline-block;visibility:visible;opacity:1;width:${((1.05 * largura) / altura).toFixed(2)}em;height:1.05em;` +
+      "margin:0 0 0 .35em;padding:0;border:0;vertical-align:-.14em;transform:none;filter:none;clip-path:none;mask:none",
   );
-  const arroba = MARCA_MEDIA_DESENHO.match(/<path fill="[^"]*" d="([^"]+)"/)?.[1] ?? "";
-  const rastro = MARCA_MEDIA_DESENHO.match(/<path d="([^"]+)" style="[^"]*stroke-width:([\d.]+)/);
-  const desenho =
-    `<path d="${arroba}" style="${blindar(`visibility:visible;opacity:1;transform:none;fill:${claro.fita};fill:light-dark(${claro.fita},${escuro.fita})`)}"/>` +
-    (rastro ? `<path d="${rastro[1]}" style="${blindar(`visibility:visible;opacity:1;transform:none;fill:none;stroke:currentColor;stroke-width:${rastro[2]};stroke-linecap:round`)}"/>` : "");
-  const marca = confiavel(`<svg viewBox="${x0} ${y0} ${largura} ${altura}" aria-hidden="true" focusable="false" style="${svg}">${desenho}</svg>`);
+  const marca = html`<img src="${ctx.origemPrincipal}/marca.svg" alt="" style="${estiloMarca}">`;
   return html`<div class="caramujo-selo" style="${fora}"><div style="${dentro}">
 ${ctx.mostrarAssinatura ? html`<a href="${ctx.origemPrincipal}/" style="${link}">${d.escritoNo} Caramujo${marca}</a>` : html`<span></span>`}
 <a href="/denunciar/" rel="nofollow" style="${link}">${en ? "Report this blog" : "Denunciar este blog"}</a>
@@ -154,7 +149,7 @@ function formularioCartas(ctx: Contexto): HtmlConfiavel {
 /** Lista de textos como o sumário de um livro: título, o rastro de uma linha fina e a data. */
 function livro(textosDoBlog: Texto[], idioma: Blog["idioma"], ancoras = false): HtmlConfiavel {
   return html`<ul class="livro h-feed">${textosDoBlog.map(
-    (x, i) => html`<li class="h-entry"${ancoras ? confiavel(` id="mais-${i + 1}"`) : ""}><a class="u-url p-name" href="/${x.slug}/">${x.titulo}</a><time class="dt-published" datetime="${x.publicado_em}">${dataCurta(x.publicado_em ?? "", idioma)}</time></li>`,
+    (x, i) => html`<li class="h-entry"${ancoras ? confiavel(` id="mais-${i + 1}"`) : ""}><a class="u-url p-name" href="/${x.slug}/">${x.titulo}</a><time datetime="${(x.publicado_em ?? "").slice(0, 10)}">${dataCurta(x.publicado_em ?? "", idioma)}</time></li>`,
   )}</ul>`;
 }
 
@@ -207,7 +202,8 @@ ${vizinhos.proximo ? html`<a href="/${vizinhos.proximo.slug}/" rel="next">${d.pr
 </nav>
 ${formularioCartas(ctx)}`
   : ""}`;
-  const canonica = html`<link rel="canonical" href="/${texto.slug}/">
+  const canonica = html`<style>${confiavel(CSS_TEXTO)}</style>
+<link rel="canonical" href="/${texto.slug}/">
 <meta property="og:title" content="${texto.titulo}">
 <meta property="og:type" content="article">`;
   return moldura(ctx, texto.titulo, texto.resumo, conteudo, `/${texto.slug}/`, canonica, ehTexto);
@@ -251,7 +247,7 @@ ${arquivos.length
   ? html`<section class="arquivos" aria-labelledby="arquivos"><h2 id="arquivos">${d.arquivos}</h2>
 <p>${arquivos.map((e, i) => html`${i ? " · " : ""}<a href="/etiqueta/${e.slug}/">${e.nome}</a>`)}${temSemEtiqueta ? html` · <a href="/sem-etiqueta/">${d.semEtiqueta.toLowerCase()}</a>` : ""}</p></section>`
   : ""}`;
-  return moldura(ctx, d.buscarRotulo, d.buscarRotulo, conteudo, "/busca/");
+  return moldura(ctx, d.buscarRotulo, d.buscarRotulo, conteudo, "/busca/", html`<style>${confiavel(CSS_BUSCA)}</style>`);
 }
 
 export function paginaAviso(ctx: Contexto, titulo: string, mensagem: string): HtmlConfiavel {
@@ -300,5 +296,5 @@ export function paginaDenuncia(ctx: Contexto, endereco: string, enviado = false)
 <p class="oculto" aria-hidden="true"><label for="site">Site</label><input id="site" name="site" tabindex="-1" autocomplete="off"></p>
 <p><button class="botao" type="submit">${en ? "Send report" : "Enviar denúncia"}</button></p>
 </form>`;
-  return moldura(ctx, titulo, titulo, conteudo, "", html`<meta name="robots" content="noindex">`);
+  return moldura(ctx, titulo, titulo, conteudo, "", html`<meta name="robots" content="noindex"><style>${confiavel(CSS_FORMULARIO)}</style>`);
 }
