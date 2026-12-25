@@ -1,4 +1,5 @@
-// Nenhuma página pode rolar para o lado no celular (320 e 390 px), na Escrivaninha inclusive.
+// Nenhuma página pode rolar para o lado no celular (320 e 390 px), na Escrivaninha inclusive,
+// nem ter script barrado pela política de conteúdo.
 import { readFileSync } from "node:fs";
 import { expect, test, type BrowserContext } from "@playwright/test";
 
@@ -33,6 +34,10 @@ for (const largura of [320, 390]) {
     const enderecos = [...SITE.map((p) => PRINCIPAL + p), ...BLOGS, ...(await paginasDaEscrivaninha(contexto))];
     const pagina = await contexto.newPage();
     const problemas: string[] = [];
+    // Script nosso barrado pela política de conteúdo também é problema.
+    pagina.on("console", (m) => {
+      if (m.type() === "error" && /Content Security Policy/i.test(m.text()) && !/cloudflareinsights/.test(m.text())) problemas.push(`${pagina.url()}: ${m.text().slice(0, 140)}`);
+    });
     for (const endereco of enderecos) {
       const resposta = await pagina.goto(endereco);
       expect(resposta?.status(), endereco).toBeLessThan(500);

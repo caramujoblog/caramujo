@@ -1,5 +1,7 @@
 # Copie para .dev.vars (que fica fora do git) e ajuste.
 SEGREDO_HASH=troque-por-um-texto-longo-e-aleatorio
 SEGREDO_WEBHOOK=troque-por-outro-texto-longo
+# Chave que entra no cálculo das senhas. Guarde uma cópia fora da Cloudflare: sem ela, ninguém entra.
+SEGREDO_SENHAS=troque-por-mais-um-texto-longo
 # Chave de teste do Turnstile, que sempre aprova:
 TURNSTILE_SEGREDO=1x0000000000000000000000000000000AA

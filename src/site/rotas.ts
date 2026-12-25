@@ -78,7 +78,7 @@ rotasPrincipais.get("/i/*", async (c) => {
   return new Response(objeto.corpo, { headers: cabecalhos });
 });
 
-function paginaDoSite(c: { env: Ambiente; get(chave: "usuario"): Variaveis["usuario"] }, idioma: Idioma, atual: string, titulo: string, descricao: string, conteudo: ReturnType<typeof html>, scripts?: string, capa = false) {
+function paginaDoSite(c: { env: Ambiente; get(chave: "usuario"): Variaveis["usuario"] }, idioma: Idioma, atual: string, titulo: string, descricao: string, conteudo: ReturnType<typeof html>, scripts?: string[], capa = false) {
   return respostaHtml(
     molduraDoSite({ titulo, descricao, idioma, atual, usuario: c.get("usuario"), origem: origemPrincipal(c.env), scripts, capa }, conteudo),
     200,
@@ -102,12 +102,12 @@ async function blogDeExemplo(env: Ambiente, subdominio = env.BLOG_EXEMPLO): Prom
 rotasPrincipais.get("/", (c) =>
   paginaDoSite(c, "pt-BR", "/", "Caramujo: blogs de texto, leves e sem rastreadores",
     "Crie um blog de texto em um minuto. Páginas leves, sem anúncios e sem rastreadores.",
-    apresentacao("pt-BR", c.env.DOMINIO_PRINCIPAL), scriptEndereco(), true),
+    apresentacao("pt-BR", c.env.DOMINIO_PRINCIPAL), [scriptEndereco()], true),
 );
 rotasPrincipais.get("/en", (c) =>
   paginaDoSite(c, "en", "/en/", "Caramujo: light text blogs with no trackers",
     "Start a text blog in a minute. Light pages, no ads, no trackers.",
-    apresentacao("en", c.env.DOMINIO_PRINCIPAL), scriptEndereco(), true),
+    apresentacao("en", c.env.DOMINIO_PRINCIPAL), [scriptEndereco()], true),
 );
 rotasPrincipais.get("/o-que-e", async (c) =>
   paginaDoSite(c, "pt-BR", "/o-que-e/", "O que é o Caramujo", "Blogs de texto com páginas leves, CSS próprio, RSS e exportação em Markdown.",

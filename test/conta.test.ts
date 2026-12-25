@@ -49,16 +49,25 @@ describe("confirmação e login", () => {
     expect(await autenticar(ambiente, "ninguem@exemplo.com", senha)).toBeNull();
   });
 
-  it("refaz o hash no login quando o número de iterações muda", async () => {
+  it("refaz o hash no login quando o jeito de guardar muda (iterações e versão)", async () => {
     const { email, senha, usuarioId } = await novaConta("rehash");
+    // Conta antiga: versão 1 (PBKDF2 da senha pura) e menos iterações.
     const fraco = await gerarHashSenha(senha, undefined, 10_000);
-    await ambiente.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ? WHERE id = ?")
+    await ambiente.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ?, senha_versao = 1 WHERE id = ?")
       .bind(fraco.hash, fraco.sal, fraco.iteracoes, usuarioId)
       .run();
+    expect(await autenticar(ambiente, email, "senha errada de propósito")).toBeNull();
     expect(await autenticar(ambiente, email, senha)).toBe(usuarioId);
-    const u = await ambiente.BANCO.prepare("SELECT senha_iteracoes FROM usuarios WHERE id = ?").bind(usuarioId).first<{ senha_iteracoes: number }>();
+    const u = await ambiente.BANCO.prepare("SELECT senha_hash, senha_sal, senha_iteracoes, senha_versao FROM usuarios WHERE id = ?")
+      .bind(usuarioId)
+      .first<{ senha_hash: string; senha_sal: string; senha_iteracoes: number; senha_versao: number }>();
     expect(u?.senha_iteracoes).toBe(100_000);
+    expect(u?.senha_versao).toBe(2);
+    // Na versão 2, só o banco não basta: o PBKDF2 da senha pura, com o mesmo sal, não dá o hash guardado.
+    expect((await gerarHashSenha(senha, u?.senha_sal, u?.senha_iteracoes)).hash).not.toBe(u?.senha_hash);
     expect(await autenticar(ambiente, email, senha)).toBe(usuarioId);
+    // Sem a chave do servidor, a versão 2 não entra (falha fechada).
+    await expect(autenticar({ ...ambiente, SEGREDO_SENHAS: undefined }, email, senha)).rejects.toThrow();
   });
 
   it("abre sessão pelo formulário e dá acesso à Escrivaninha", async () => {

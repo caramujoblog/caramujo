@@ -61,7 +61,7 @@ ${results.length
         })}</ul>
 ${totalDeImagens > results.length ? html`<p class="mais"><a href="?mostrar=${String(Math.min(mostrar + POR_VEZ, totalDeImagens))}#mais-${String(results.length + 1)}">Ver mais</a><span>${results.length} de ${totalDeImagens}</span></p>` : ""}`
       : ""}`,
-    SCRIPT_LIMPAR_METADADOS + SCRIPT_COPIAR + SCRIPT_CONFIRMAR,
+    [SCRIPT_LIMPAR_METADADOS, SCRIPT_COPIAR, SCRIPT_CONFIRMAR],
   );
 });
 

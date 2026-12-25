@@ -21,6 +21,7 @@ export interface Ambiente {
   RESEND_CHAVE?: string;
   PAGAMENTO_PROVEDOR: string;
   SEGREDO_HASH: string;
+  SEGREDO_SENHAS?: string; // chave do servidor que entra no cálculo das senhas (versão 2)
   SEGREDO_WEBHOOK: string;
   TURNSTILE_SEGREDO: string;
   TURNSTILE_CHAVE_SITE?: string;

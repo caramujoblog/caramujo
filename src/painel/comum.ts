@@ -45,7 +45,7 @@ export function eu(c: C): Usuario {
   return c.get("usuario") as Usuario;
 }
 
-export function pagina(c: C, titulo: string, conteudo: HtmlConfiavel, scripts?: string, status = 200): Response {
+export function pagina(c: C, titulo: string, conteudo: HtmlConfiavel, scripts?: string[], status = 200): Response {
   return respostaHtml(
     molduraDoSite({ titulo: titulo === "Escrivaninha" ? "Escrivaninha | Caramujo" : `${titulo} | Escrivaninha`, origem: origemPrincipal(c.env), usuario: eu(c), atual: "/escrivaninha/", robos: "noindex", scripts }, conteudo),
     status,

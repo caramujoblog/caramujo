@@ -2,7 +2,7 @@
 
 import { enviarEmail } from "../lib/correio";
 import { apagarArquivos } from "../lib/armazem";
-import { conferirSenha, gerarHashSenha, iteracoesAlvo, sha256, tokenAleatorio } from "../lib/cripto";
+import { gerarHashSenha, hmacSha256, iguaisSemVazar, iteracoesAlvo, sha256, tokenAleatorio } from "../lib/cripto";
 import { origemPrincipal } from "../lib/enderecos";
 import { emailNormalizado, emailValido, somarSegundos, subdominioValido } from "../lib/texto-util";
 import type { Ambiente, Idioma } from "../tipos";
@@ -10,6 +10,24 @@ import type { Ambiente, Idioma } from "../tipos";
 export const SENHA_MINIMA = 10;
 
 export type ErroCadastro = "email" | "senha" | "endereco-formato" | "endereco-curto" | "endereco-reservado" | "endereco-ocupado" | "email-ocupado" | "email-barrado" | "titulo";
+
+/**
+ * O que entra no PBKDF2. Na versão 2, a senha passa antes por HMAC-SHA256 com a chave do servidor
+ * (SEGREDO_SENHAS): sem ela, uma cópia do banco não basta para testar senhas.
+ */
+async function entradaDaSenha(env: Ambiente, senha: string, versao: number): Promise<string> {
+  if (versao === 1) return senha;
+  if (!env.SEGREDO_SENHAS) throw new Error("SEGREDO_SENHAS não configurado.");
+  return hmacSha256(env.SEGREDO_SENHAS, senha);
+}
+
+/** Versão usada nas senhas novas: a 2 quando a chave do servidor existe. */
+const versaoAlvo = (env: Ambiente) => (env.SEGREDO_SENHAS ? 2 : 1);
+
+async function novoHashDeSenha(env: Ambiente, senha: string): Promise<{ hash: string; sal: string; iteracoes: number; versao: number }> {
+  const versao = versaoAlvo(env);
+  return { ...(await gerarHashSenha(await entradaDaSenha(env, senha, versao), undefined, iteracoesAlvo(env))), versao };
+}
 
 export interface DadosCadastro {
   email: string;
@@ -38,11 +56,11 @@ export async function cadastrar(env: Ambiente, dados: DadosCadastro): Promise<{ 
   if (emailUsado) return { ok: false, erro: "email-ocupado" };
   if (enderecoUsado) return { ok: false, erro: "endereco-ocupado" };
 
-  const senha = await gerarHashSenha(dados.senha, undefined, iteracoesAlvo(env));
+  const senha = await novoHashDeSenha(env, dados.senha);
   const usuario = await env.BANCO.prepare(
-    "INSERT INTO usuarios (email, senha_hash, senha_sal, senha_iteracoes, idioma) VALUES (?, ?, ?, ?, ?) RETURNING id",
+    "INSERT INTO usuarios (email, senha_hash, senha_sal, senha_iteracoes, senha_versao, idioma) VALUES (?, ?, ?, ?, ?, ?) RETURNING id",
   )
-    .bind(email, senha.hash, senha.sal, senha.iteracoes, dados.idioma)
+    .bind(email, senha.hash, senha.sal, senha.iteracoes, senha.versao, dados.idioma)
     .first<{ id: number }>();
   if (!usuario) throw new Error("Falha ao criar usuário.");
   const blog = await env.BANCO.prepare("INSERT INTO blogs (usuario_id, subdominio, titulo, idioma, tema) VALUES (?, ?, ?, ?, 'folha') RETURNING id")
@@ -102,21 +120,21 @@ export async function confirmarEmail(env: Ambiente, token: string): Promise<numb
 }
 
 export async function autenticar(env: Ambiente, email: string, senha: string): Promise<number | null> {
-  const u = await env.BANCO.prepare("SELECT id, senha_hash, senha_sal, senha_iteracoes FROM usuarios WHERE email = ?")
+  const u = await env.BANCO.prepare("SELECT id, senha_hash, senha_sal, senha_iteracoes, senha_versao FROM usuarios WHERE email = ?")
     .bind(email.trim().toLowerCase())
-    .first<{ id: number; senha_hash: string; senha_sal: string; senha_iteracoes: number }>();
+    .first<{ id: number; senha_hash: string; senha_sal: string; senha_iteracoes: number; senha_versao: number }>();
   if (!u) {
     // Mesmo custo de tempo quando o e-mail não existe, para não revelar quem tem conta.
-    await gerarHashSenha(senha, undefined, iteracoesAlvo(env));
+    await novoHashDeSenha(env, senha);
     return null;
   }
-  if (!(await conferirSenha(senha, u.senha_hash, u.senha_sal, u.senha_iteracoes))) return null;
-  const alvo = iteracoesAlvo(env);
-  if (u.senha_iteracoes !== alvo) {
-    // O alvo mudou (por exemplo, ao passar para o plano pago): refaz o hash com a senha que acabou de conferir.
-    const novo = await gerarHashSenha(senha, undefined, alvo);
-    await env.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ? WHERE id = ?")
-      .bind(novo.hash, novo.sal, novo.iteracoes, u.id)
+  const calculado = await gerarHashSenha(await entradaDaSenha(env, senha, u.senha_versao), u.senha_sal, u.senha_iteracoes);
+  if (!iguaisSemVazar(calculado.hash, u.senha_hash)) return null;
+  if (u.senha_iteracoes !== iteracoesAlvo(env) || u.senha_versao !== versaoAlvo(env)) {
+    // O jeito de guardar mudou (mais iterações, ou a chave do servidor): refaz o hash com a senha que acabou de conferir.
+    const novo = await novoHashDeSenha(env, senha);
+    await env.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ?, senha_versao = ? WHERE id = ?")
+      .bind(novo.hash, novo.sal, novo.iteracoes, novo.versao, u.id)
       .run();
   }
   return u.id;
@@ -143,10 +161,10 @@ export async function trocarSenha(env: Ambiente, token: string, novaSenha: strin
   if (novaSenha.length < SENHA_MINIMA || novaSenha.length > 200) return "senha";
   const usuarioId = await usarToken(env, token, "senha");
   if (!usuarioId) return "token";
-  const s = await gerarHashSenha(novaSenha, undefined, iteracoesAlvo(env));
+  const s = await novoHashDeSenha(env, novaSenha);
   await env.BANCO.batch([
-    env.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ?, email_confirmado_em = COALESCE(email_confirmado_em, strftime('%Y-%m-%dT%H:%M:%SZ','now')) WHERE id = ?")
-      .bind(s.hash, s.sal, s.iteracoes, usuarioId),
+    env.BANCO.prepare("UPDATE usuarios SET senha_hash = ?, senha_sal = ?, senha_iteracoes = ?, senha_versao = ?, email_confirmado_em = COALESCE(email_confirmado_em, strftime('%Y-%m-%dT%H:%M:%SZ','now')) WHERE id = ?")
+      .bind(s.hash, s.sal, s.iteracoes, s.versao, usuarioId),
     env.BANCO.prepare("DELETE FROM sessoes WHERE usuario_id = ?").bind(usuarioId),
   ]);
   return "ok";

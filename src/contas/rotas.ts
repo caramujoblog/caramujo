@@ -43,9 +43,11 @@ function desafio(c: C): HtmlConfiavel {
   return html`<div class="cf-turnstile" data-sitekey="${c.env.TURNSTILE_CHAVE_SITE}"></div>`;
 }
 
-function scriptDesafio(c: C): string | undefined {
-  if (!c.env.TURNSTILE_CHAVE_SITE) return undefined;
-  return `var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js";s.async=true;document.head.appendChild(s);`;
+/** Carrega o desafio do Turnstile (só no cadastro, e só quando a chave do site existe). */
+export const SCRIPT_TURNSTILE = `var s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js";s.async=true;document.head.appendChild(s);`;
+
+function scriptDesafio(c: C): string[] | undefined {
+  return c.env.TURNSTILE_CHAVE_SITE ? [SCRIPT_TURNSTILE] : undefined;
 }
 
 function formCadastro(c: C, valores: { email?: string; endereco?: string; titulo?: string }, erro?: string): Response {

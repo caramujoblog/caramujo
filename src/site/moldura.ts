@@ -155,7 +155,7 @@ export interface OpcoesMoldura {
   atual?: string;
   usuario?: Usuario | null;
   origem: string;
-  scripts?: string;
+  scripts?: string[]; // cada um vira uma <script> própria; todos precisam estar em src/site/politica.ts
   robos?: "noindex";
   capa?: boolean; // página inicial: cabe numa tela, com os links no rodapé
 }
@@ -222,7 +222,7 @@ ${!op.robos && op.atual && PARES.some(([pt, en]) => pt === op.atual || en === op
 </head>
 <body class="site">
 ${corpo}
-${op.scripts ? confiavel(`<script>${op.scripts}</script>`) : ""}
+${(op.scripts ?? []).map((s) => confiavel(`<script>${s}</script>`))}
 </body>
 </html>`;
 }

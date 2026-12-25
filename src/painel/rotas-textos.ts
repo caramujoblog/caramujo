@@ -84,7 +84,7 @@ function dataLocal(iso: string | null | undefined): string {
 
 // Editor: fuso do navegador, pré-visualização ao vivo, botão para mostrar/esconder a prévia
 // e cópia do que está sendo escrito no próprio navegador (localStorage), para não perder nada se a página fechar.
-const SCRIPT_EDITOR = `(function(){
+export const SCRIPT_EDITOR = `(function(){
 var z=document.getElementById("fuso");if(z)z.value=String(new Date().getTimezoneOffset());
 var f=document.getElementById("form-texto"),e=document.getElementById("corpo"),ti=document.getElementById("titulo"),p=document.getElementById("previa"),g=document.querySelector(".escrivaninha"),b=document.getElementById("alternar-previa"),st=document.getElementById("estado-copia"),av=document.getElementById("aviso-rascunho");
 if(!f||!e||!p)return;
@@ -150,7 +150,7 @@ ${texto.tipo === "texto"
 ${texto.id
       ? html`<form method="post" action="/escrivaninha/b/${blog.id}/textos/${texto.id}/apagar" style="margin-top:3em" data-confirmar="Apagar este texto? Não dá para desfazer."><button class="botao botao--claro" type="submit">Apagar este texto</button></form>`
       : ""}`,
-    SCRIPT_EDITOR + SCRIPT_CONFIRMAR,
+    [SCRIPT_EDITOR, SCRIPT_CONFIRMAR],
     erro ? 400 : 200,
   );
 }

@@ -69,11 +69,6 @@ export async function gerarHashSenha(
   return { hash: bytesParaHex(bits), sal: bytesParaHex(sal), iteracoes };
 }
 
-export async function conferirSenha(senha: string, hash: string, sal: string, iteracoes: number): Promise<boolean> {
-  const calculado = await gerarHashSenha(senha, sal, iteracoes);
-  return iguaisSemVazar(calculado.hash, hash);
-}
-
 /**
  * Identificador de leitor que só vale por um dia: hash do IP com a data e um segredo.
  * Não permite recuperar o IP e muda à meia-noite (UTC).

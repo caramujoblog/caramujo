@@ -11,6 +11,7 @@ export default defineConfig(async () => {
           bindings: {
             MIGRACOES_TESTE: migracoes,
             SEGREDO_HASH: "segredo-de-teste",
+            SEGREDO_SENHAS: "chave-das-senhas-de-teste",
             SEGREDO_WEBHOOK: "webhook-de-teste",
             TURNSTILE_SEGREDO: "1x0000000000000000000000000000000AA",
           },

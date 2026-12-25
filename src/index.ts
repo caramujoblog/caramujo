@@ -8,6 +8,7 @@ import { limparTentativasAntigas } from "./lib/tentativas";
 import { lembrarRenovacoesPix } from "./pagamentos/lembretes";
 import { limparVisitantesAntigos } from "./lib/visitas";
 import { liberarAgendados } from "./painel/publicacao";
+import { politicaDoSite } from "./site/politica";
 import { rotasPrincipais } from "./site/rotas";
 import type { Ambiente, Blog, MensagemCarta } from "./tipos";
 
@@ -89,7 +90,7 @@ async function atender(req: Request, env: Ambiente, ctx: ExecutionContext): Prom
     return Response.redirect(`https://${env.DOMINIO_PRINCIPAL}${url.pathname}${url.search}`, 301);
   }
   const destino = await resolverBlog(env, host);
-  if (destino === "principal") return rotasPrincipais.fetch(req, env, ctx);
+  if (destino === "principal") return comPoliticaDoSite(await rotasPrincipais.fetch(req, env, ctx), url.pathname);
   if (!destino) return paginaSemBlog(env);
   if (destino.suspenso_em) return paginaSuspensa(env, destino.idioma);
   const resposta = comPoliticaDoBlog(await rotasDoBlog.fetch(req, { ...env, BLOG_ATUAL: destino }, ctx), env);
@@ -131,6 +132,14 @@ function comPoliticaDoBlog(resposta: Response, env: Ambiente): Response {
       "frame-ancestors 'none'",
     ].join("; "),
   );
+  return r;
+}
+
+/** Política de conteúdo das páginas HTML do domínio principal (ver src/site/politica.ts). */
+async function comPoliticaDoSite(resposta: Response, caminho: string): Promise<Response> {
+  if (!(resposta.headers.get("content-type") ?? "").startsWith("text/html") || resposta.headers.has("content-security-policy")) return resposta;
+  const r = new Response(resposta.body, resposta);
+  r.headers.set("content-security-policy", await politicaDoSite(caminho));
   return r;
 }
 
