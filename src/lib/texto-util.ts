@@ -81,6 +81,21 @@ export function emailValido(email: string): boolean {
   return /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/.test(email) && email.length <= 254;
 }
 
+/**
+ * Forma do e-mail usada na lista de barrados: minúsculas, sem o "+etiqueta" e, no Gmail, sem os pontos,
+ * porque fulano.silva+2@gmail.com e fulanosilva@googlemail.com chegam à mesma caixa.
+ */
+export function emailNormalizado(email: string): string {
+  const limpo = email.trim().toLowerCase();
+  const arroba = limpo.lastIndexOf("@");
+  if (arroba < 1) return limpo;
+  let usuario = limpo.slice(0, arroba).split("+")[0] || limpo.slice(0, arroba);
+  let dominio = limpo.slice(arroba + 1);
+  if (dominio === "googlemail.com") dominio = "gmail.com";
+  if (dominio === "gmail.com") usuario = usuario.replace(/\./g, "");
+  return `${usuario}@${dominio}`;
+}
+
 export function etiquetasDeTexto(entrada: string): string[] {
   const vistas = new Set<string>();
   for (const parte of entrada.split(",")) {

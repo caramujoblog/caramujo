@@ -4,12 +4,12 @@ import { enviarEmail } from "../lib/correio";
 import { apagarArquivos } from "../lib/armazem";
 import { conferirSenha, gerarHashSenha, iteracoesAlvo, sha256, tokenAleatorio } from "../lib/cripto";
 import { origemPrincipal } from "../lib/enderecos";
-import { emailValido, somarSegundos, subdominioValido } from "../lib/texto-util";
+import { emailNormalizado, emailValido, somarSegundos, subdominioValido } from "../lib/texto-util";
 import type { Ambiente, Idioma } from "../tipos";
 
 export const SENHA_MINIMA = 10;
 
-export type ErroCadastro = "email" | "senha" | "endereco-formato" | "endereco-curto" | "endereco-reservado" | "endereco-ocupado" | "email-ocupado" | "titulo";
+export type ErroCadastro = "email" | "senha" | "endereco-formato" | "endereco-curto" | "endereco-reservado" | "endereco-ocupado" | "email-ocupado" | "email-barrado" | "titulo";
 
 export interface DadosCadastro {
   email: string;
@@ -29,10 +29,12 @@ export async function cadastrar(env: Ambiente, dados: DadosCadastro): Promise<{ 
   if (problema) return { ok: false, erro: `endereco-${problema}` as ErroCadastro };
   if (!titulo) return { ok: false, erro: "titulo" };
 
-  const [emailUsado, enderecoUsado] = await Promise.all([
+  const [barrado, emailUsado, enderecoUsado] = await Promise.all([
+    env.BANCO.prepare("SELECT 1 FROM emails_barrados WHERE email = ?").bind(emailNormalizado(email)).first(),
     env.BANCO.prepare("SELECT 1 FROM usuarios WHERE email = ?").bind(email).first(),
     env.BANCO.prepare("SELECT 1 FROM blogs WHERE subdominio = ?").bind(subdominio).first(),
   ]);
+  if (barrado) return { ok: false, erro: "email-barrado" };
   if (emailUsado) return { ok: false, erro: "email-ocupado" };
   if (enderecoUsado) return { ok: false, erro: "endereco-ocupado" };
 

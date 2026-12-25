@@ -23,6 +23,7 @@ const ERROS: Record<ErroCadastro | "limite" | "robo" | "login", string> = {
   "endereco-reservado": "Esse endereço é reservado. Escolha outro.",
   "endereco-ocupado": "Esse endereço já tem dono. Escolha outro.",
   "email-ocupado": "Já existe uma conta com esse e-mail. Tente entrar ou trocar a senha.",
+  "email-barrado": "Esse e-mail não pode criar conta no Caramujo. Se acha que é engano, escreva para ajuda@caramujo.blog.",
   titulo: "Dê um nome ao blog.",
   limite: "Muitas tentativas seguidas. Espere alguns minutos e tente de novo.",
   robo: "Não conseguimos confirmar que você não é um robô. Tente de novo.",

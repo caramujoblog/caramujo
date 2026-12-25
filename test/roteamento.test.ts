@@ -5,6 +5,8 @@ import { describe, expect, it } from "vitest";
 import worker from "../src/index";
 import { aplicarEvento } from "../src/pagamentos/servico";
 import { salvarTexto } from "../src/painel/publicacao";
+import { cadastrar } from "../src/contas/servico";
+import { emailNormalizado } from "../src/lib/texto-util";
 import { sinaisDeSpam } from "../src/painel/sinais-de-spam";
 import { adicionarDominio, dominiosLigados } from "../src/painel/dominios";
 import { markdownParaHtml } from "../src/lib/markdown";
@@ -272,6 +274,14 @@ describe("contas criadas", () => {
   });
 });
 
+describe("e-mail normalizado para barrar", () => {
+  it("junta as grafias que chegam à mesma caixa", () => {
+    expect(emailNormalizado(" Fulano.Silva+2@Gmail.com ")).toBe("fulanosilva@gmail.com");
+    expect(emailNormalizado("fulanosilva@googlemail.com")).toBe("fulanosilva@gmail.com");
+    expect(emailNormalizado("f.silva+x@exemplo.com.br")).toBe("f.silva@exemplo.com.br");
+  });
+});
+
 describe("denúncias e suspensão", () => {
   it("leitor denuncia, administração vê, suspende e reativa", async () => {
     const autor = await novaConta("denunciado");
@@ -305,6 +315,17 @@ describe("denúncias e suspensão", () => {
     const suspensas = await (await chamar(`${PRINCIPAL}/escrivaninha/contas/?aba=suspensas`, { headers: { cookie } })).text();
     expect(ativas.split("<h2 id=\"contas\">")[1]).not.toContain(autor.email);
     expect(suspensas.split("<h2 id=\"contas\">")[1]).toContain(autor.email);
+
+    // Barrar o e-mail: a conta segue na aba das suspensas e o endereço, em qualquer grafia, não cria conta nova.
+    expect((await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/conta/${autor.usuarioId}/barrar`, {}, cookieAutor)).status).toBe(403);
+    await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/conta/${autor.usuarioId}/barrar`, {}, cookie);
+    const barrada = await (await chamar(`${PRINCIPAL}/escrivaninha/contas/?aba=suspensas`, { headers: { cookie } })).text();
+    expect(barrada.split("<h2 id=\"contas\">")[1]).toContain("(e-mail barrado)");
+    const [nome = "", dominio = ""] = autor.email.split("@");
+    const outraGrafia = `${nome.toUpperCase()}+volta@${dominio}`;
+    expect(await cadastrar(ambiente, { email: outraGrafia, senha: "uma senha comprida", subdominio: "volta-do-spam", titulo: "Volta", idioma: "pt-BR" })).toEqual({ ok: false, erro: "email-barrado" });
+    await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/conta/${autor.usuarioId}/liberar`, {}, cookie);
+    expect((await cadastrar(ambiente, { email: outraGrafia, senha: "uma senha comprida", subdominio: "volta-do-spam", titulo: "Volta", idioma: "pt-BR" })).ok).toBe(true);
 
     await enviarFormulario(`${PRINCIPAL}/escrivaninha/contas/blog/${autor.blog.id}/reativar`, {}, cookie);
     expect((await chamar(blogUrl)).status).toBe(200);

@@ -11,7 +11,7 @@ import { planoDoUsuario, RECURSOS, recursosDoUsuario, vagasFundador } from "../l
 import { vendedorResumido } from "../lib/vendedor";
 import { MOTIVOS_DE_DENUNCIA } from "../blog/paginas";
 import { fecharTodasAsSessoes } from "../lib/sessao";
-import { agoraIso, dataPorExtenso, subdominioValido } from "../lib/texto-util";
+import { agoraIso, dataPorExtenso, emailNormalizado, subdominioValido } from "../lib/texto-util";
 import { provedorAtual } from "../pagamentos/provedores";
 import type { Periodo } from "../pagamentos/servico";
 import { PRECOS } from "../site/paginas";
@@ -861,10 +861,11 @@ rotasDaEscrivaninha.get("/contas", async (c) => {
   const agora = Date.now();
   const [{ results: contas }, { results: blogs }, { results: denuncias }] = await Promise.all([
     c.env.BANCO.prepare(
-    `SELECT u.id, u.email, u.criado_em, u.email_confirmado_em, u.admin, a.plano, a.situacao, a.valido_ate, a.periodo
+    `SELECT u.id, u.email, u.criado_em, u.email_confirmado_em, u.admin, a.plano, a.situacao, a.valido_ate, a.periodo,
+            EXISTS (SELECT 1 FROM emails_barrados e WHERE e.usuario_id = u.id) AS barrado
        FROM usuarios u LEFT JOIN assinaturas a ON a.usuario_id = u.id
       ORDER BY u.criado_em DESC LIMIT 500`,
-  ).all<{ id: number; email: string; criado_em: string; email_confirmado_em: string | null; admin: number; plano: string | null; situacao: string | null; valido_ate: string | null; periodo: string | null }>(),
+  ).all<{ id: number; email: string; criado_em: string; email_confirmado_em: string | null; admin: number; plano: string | null; situacao: string | null; valido_ate: string | null; periodo: string | null; barrado: number }>(),
     c.env.BANCO.prepare(
     `SELECT b.id, b.usuario_id, b.subdominio, b.titulo, b.suspenso_em,
             (SELECT COUNT(*) FROM textos t WHERE t.blog_id = b.id AND t.tipo = 'texto' AND t.situacao = 'publicado' AND t.visivel_em IS NOT NULL) AS textos
@@ -926,7 +927,7 @@ ${naAba.length
 <tbody>${naAba.map(
       (k) => html`<tr>
 <td>${dataPorExtenso(k.criado_em, "pt-BR")}</td>
-<td>${k.email}${k.email_confirmado_em ? "" : html` <span class="nota">(não confirmado)</span>`}</td>
+<td>${k.email}${k.email_confirmado_em ? "" : html` <span class="nota">(não confirmado)</span>`}${k.barrado ? html` <span class="nota">(e-mail barrado)</span>` : ""}${aba === "suspensas" ? html`<br><form method="post" action="/escrivaninha/contas/conta/${String(k.id)}/${k.barrado ? "liberar" : "barrar"}" style="display:inline"><button class="botao botao--claro" type="submit">${k.barrado ? "liberar o e-mail" : "barrar o e-mail"}</button></form>` : ""}</td>
 <td>${k.admin ? "administração" : naConcha(k) ? `Concha${k.periodo ? `, ${k.periodo}` : ""}` : "Grátis"}</td>
 <td>${(blogsDe.get(k.id) ?? []).map(
         (b) => html`<a href="${origemDoSubdominio(c.env, b.subdominio)}/">${b.subdominio}</a> <span class="nota">(${b.textos} ${b.textos === 1 ? "texto" : "textos"}${b.suspenso_em ? ", suspenso" : ""})</span> ${k.admin ? "" : botaoBlog(b.id, b.suspenso_em)}<br>`,
@@ -947,6 +948,23 @@ rotasDaEscrivaninha.post("/contas/blog/:id/:acao{suspender|reativar}", async (c)
     .run();
   const aba = (await c.req.formData()).get("aba") === "suspensas" ? "suspensas" : "ativas";
   return c.redirect(`/escrivaninha/contas/?aba=${aba}#contas`, 303);
+});
+
+// Barrar o e-mail: a conta fica onde está, com os blogs suspensos, e o endereço não cria conta nova.
+rotasDaEscrivaninha.post("/contas/conta/:id/:acao{barrar|liberar}", async (c) => {
+  if (!eu(c).admin) return c.text("Sem acesso", 403);
+  const id = Number(c.req.param("id"));
+  const conta = await c.env.BANCO.prepare("SELECT email, admin FROM usuarios WHERE id = ?").bind(id).first<{ email: string; admin: number }>();
+  if (conta && !conta.admin) {
+    if (c.req.param("acao") === "barrar") {
+      await c.env.BANCO.prepare("INSERT INTO emails_barrados (email, usuario_id) VALUES (?, ?) ON CONFLICT (email) DO UPDATE SET usuario_id = excluded.usuario_id")
+        .bind(emailNormalizado(conta.email), id)
+        .run();
+    } else {
+      await c.env.BANCO.prepare("DELETE FROM emails_barrados WHERE usuario_id = ? OR email = ?").bind(id, emailNormalizado(conta.email)).run();
+    }
+  }
+  return c.redirect("/escrivaninha/contas/?aba=suspensas#contas", 303);
 });
 
 rotasDaEscrivaninha.post("/contas/denuncia/:id/resolver", async (c) => {
