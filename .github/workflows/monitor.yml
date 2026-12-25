@@ -14,7 +14,11 @@ jobs:
       - name: Página inicial
         run: curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/
       - name: Fontes
-        run: curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/fontes/courier-prime-regular.woff2
+        run: |
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/fontes/aleo-latin-300-normal.woff2
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/fontes/aleo-latin-400-normal.woff2
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/fontes/courier-prime-regular.woff2
+          curl --fail --silent --show-error --max-time 20 -o /dev/null https://caramujo.blog/marca.svg
       - name: Página inicial com conteúdo (não só status 200)
         run: curl --fail --silent --max-time 20 https://caramujo.blog/ | grep -q "<h1"
       - name: Blog e texto (banco de dados respondendo)
