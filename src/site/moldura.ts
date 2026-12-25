@@ -135,7 +135,8 @@ summary{cursor:pointer;color:var(--fita);margin:.6em 0;padding:.2em 0}
 .codigo{display:block;font:.86em/1.45 ui-monospace,"Courier Prime",monospace;color:var(--tinta);background:var(--papel-2);padding:.5em .6em;overflow-wrap:anywhere;-webkit-user-select:all;user-select:all;cursor:text}
 .site main table{display:table;table-layout:fixed;width:100%;overflow:visible}
 .site main td,.site main th{overflow-wrap:anywhere}
-.numeros th:first-child{width:60%}
+.numeros{table-layout:auto!important}
+.numeros td+td,.numeros th+th{white-space:nowrap;overflow-wrap:normal;text-align:right;padding-right:0;padding-left:.8em}
 .quebra{overflow-wrap:anywhere}
 @media (max-width:600px){.meio>p{margin-bottom:3rem}.capa .barra{padding-top:1.6rem}.meio form{padding-bottom:3.2rem;position:relative}.criar{position:absolute;right:0;bottom:0;margin:0}.bicho{position:static}.bicho::before{bottom:calc(3.2rem + 1px)}.concha{height:42px}.corpo{padding:calc(60px - 1.2em - 10px) 8px 8px}.capa .pe{padding-bottom:1.4rem}.par,.ganha div{grid-template-columns:1fr}.compara dl{grid-template-columns:1fr;gap:.55rem}.compara div{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:.8rem}.comparacao thead{display:none}.comparacao tr,.comparacao td,.comparacao th{display:block}.comparacao tr{border-bottom:1px solid var(--linha);padding:.6em 0}.comparacao td,.comparacao th{border:0;padding:.1em 0}.comparacao td[data-rotulo]::before{content:attr(data-rotulo) ": ";color:var(--tinta-2)}}
 @media (max-width:48em){.escrivaninha{grid-template-columns:minmax(0,1fr)}.previa{min-height:0}}
