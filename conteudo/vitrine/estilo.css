@@ -67,17 +67,16 @@ a:hover { color: var(--fita); }
 .folha:has(article) .timbre::after { inset-block-start: 3.6rem; height: 5.4rem; }
 
 /* 3. A lista: cada texto é um folheto no varal */
-.livro h2 { width: max-content; margin: 0 auto 1.6rem; padding: .1em .9em; color: var(--papel); background: var(--tinta); font: 800 1.15rem/1.5 var(--titulo); letter-spacing: .08em; }
-.livro ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 3.2rem 1.8rem; padding-top: 1.4rem; }
+.livro { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap: 3.2rem 1.8rem; padding-top: 1.4rem; }
 .livro li {
-  --capa: #b62a1f; position: relative; display: flex; flex-direction: column; margin: 0; padding: 1rem 1rem 1.1rem; min-height: 19rem;
+  --capa: #b62a1f; position: relative; display: flex; flex-direction: column; align-items: stretch; gap: 0; margin: 0; padding: 1rem 1rem 1.1rem; min-height: 19rem;
   color: var(--carvao); background: var(--cal) padding-box; border: .7rem solid; border-image: var(--moldura) 12 / .7rem / 0 stretch;
   --giro: -1.2deg; rotate: var(--giro); transform-origin: 50% -1rem; transition: rotate .35s, translate .35s;
 }
 .livro li:nth-child(even) { --capa: #2c6c4e; --giro: 1deg; }
 .livro li:nth-child(3n) { --capa: #1c1916; --giro: -.6deg; }
 .livro li:hover, .livro li:focus-within { --giro: 0deg; translate: 0 .35rem; }
-.livro li::before { content: ""; position: absolute; left: -1.7rem; right: -1.7rem; top: -1.55rem; height: .22rem; background: var(--tinta-2); rotate: calc(-1 * var(--giro)); transition: rotate .35s; }
+.livro li::before { content: ""; display: block; order: 0; border: 0; transform: none; min-width: 0; position: absolute; left: -1.7rem; right: -1.7rem; top: -1.55rem; height: .22rem; background: var(--tinta-2); rotate: calc(-1 * var(--giro)); transition: rotate .35s; }
 .livro li::after { content: ""; position: absolute; left: 50%; top: -2.3rem; width: .85rem; height: 2.6rem; margin-left: -.42rem; background: linear-gradient(90deg, transparent 45%, #1c1916 45% 55%, transparent 55%), #c79a55; border: .14rem solid #1c1916; border-radius: .2rem .2rem .1rem .1rem; }
 .livro time { order: 2; margin-top: .7rem; color: #5d5344; font-size: .85em; }
 .livro a { order: 1; display: block; color: #1c1916; font: 800 1.3rem/1.18 var(--titulo); text-decoration: none; text-wrap: balance; }
