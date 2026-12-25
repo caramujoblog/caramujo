@@ -82,7 +82,7 @@ const CSS_SITE = `
 .comparacao th{font-weight:400}
 .grade-blogs strong,.lista-simples strong,.itens strong{font-weight:400}
 .campo-endereco{display:flex;align-items:baseline;border-bottom:1px solid var(--tinta)}
-.form .campo-endereco input{flex:1 1 4ch;min-width:0;width:auto;border:0}
+.form .campo-endereco input[type=text],.form .campo-endereco input:not([type]){flex:1 1 4ch;min-width:0;width:auto;border:0}
 .sufixo{color:var(--tinta-2);white-space:nowrap}
 .comparacao th,.comparacao td{border-bottom:1px solid var(--linha);padding:.5em 1em .5em 0;text-align:left;vertical-align:top}
 .form p{margin-bottom:1.2em}
