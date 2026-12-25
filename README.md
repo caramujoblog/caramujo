@@ -1,6 +1,6 @@
 # Caramujo `@_/`
 
-Plataforma de blogs de texto, leves e sem rastreadores. Qualquer pessoa cria uma conta e publica num endereço próprio, como `marta.caramujo.blog`. A página padrão lembra uma folha datilografada.
+Plataforma de blogs de texto, leves e sem rastreadores. Qualquer pessoa cria uma conta e publica num endereço próprio, como `marta.caramujo.blog`. A página padrão é uma folha clara, com a lista de textos como o sumário de um livro.
 
 ## Visão do produto
 
@@ -15,10 +15,12 @@ Plataforma de blogs de texto, leves e sem rastreadores. Qualquer pessoa cria uma
   - **Varal** (descoberta com curadoria humana semanal);
   - **Estante** (blogs que o autor recomenda);
   - **Sublinhar** (sinal de leitura que só o autor vê);
-  - seis temas e CSS próprio, que muda a aparência do blog sem tocar no rodapé com "Escrito no Caramujo" e "Denunciar este blog";
+  - sete temas e CSS próprio, que muda a aparência do blog sem tocar no rodapé com "Escrito no Caramujo" e "Denunciar este blog";
   - exportação completa em Markdown.
 - **Plano Concha (pago):** domínio próprio com HTTPS, **Cartas** (cada texto novo vai por e-mail aos assinantes), até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé.
-- **Princípios:** páginas públicas sem nenhum JavaScript, fonte única (Courier Prime), CSS embutido, nada de rastreador, compromisso escrito de saída.
+- **Princípios:** páginas públicas sem nenhum JavaScript, no máximo duas fontes por página (a Aleo, no tema padrão), CSS embutido, nada de rastreador, compromisso escrito de saída.
+
+O Caramujo foi inspirado no [Bear Blog](https://bearblog.dev), de Herman Martinus. O código daqui é próprio, escrito do zero.
 
 A identidade visual e as regras de escrita estão em [docs/identidade.md](docs/identidade.md). Do que o Caramujo depende, e como mudar de hospedagem, em [docs/como-durar.md](docs/como-durar.md).
 
@@ -70,7 +72,15 @@ Em ambiente local, os e-mails não são enviados: eles ficam gravados na tabela 
 npm test
 ```
 
-Cobrem conta (cadastro, confirmação, login, troca de senha, apagar), publicação (rascunho, publicar, RSS, páginas fixas, cache, Markdown seguro), pagamento (webhook assinado, evento repetido, ativar e cancelar plano, recursos por plano), roteamento, visitas sem cookie, Cartas e Sublinhar.
+Cobrem conta (cadastro, confirmação, login, troca de senha, apagar), publicação (rascunho, publicar, RSS, páginas fixas, cache, Markdown seguro), pagamento (webhook assinado, evento repetido, ativar e cancelar plano, recursos por plano), roteamento, visitas sem cookie, Cartas, Sublinhar, listas longas e o peso das páginas dos blogs.
+
+No navegador, com a porta 8787 livre (pare o `npm run dev` antes):
+
+```bash
+npm run e2e
+```
+
+Abre todas as páginas, a Escrivaninha inclusive, em 320 e 390 px e reprova qualquer uma que role para o lado ou tenha script barrado pela política de conteúdo. Na primeira vez, instale o navegador do Playwright com `npx playwright install chromium`.
 
 ## Originalidade
 
@@ -96,13 +106,14 @@ src/index.ts          decide se a requisição é do site, de um subdomínio ou 
 src/blog/             páginas públicas dos blogs, feeds, robots e sitemap
 src/site/             apresentação, planos, ajuda e a moldura do site
 src/contas/           cadastro, entrar, senha
-src/painel/           Escrivaninha: editor, ajustes, Estante, visitas, imagens, domínio, conta
+src/painel/           Escrivaninha, um arquivo rotas-*.ts por assunto: textos, ajustes, imagens, plano, administração
 src/varal/            Varal e curadoria
 src/pagamentos/       pagamentos independentes do provedor
 src/cartas.ts         assinatura e envio das Cartas
-src/temas/            os seis temas e a limpeza do CSS próprio
+src/temas/            os sete temas e a limpeza do CSS próprio
 migrations/           esquema do banco
 test/                 testes automatizados
+e2e/                  testes no navegador (Playwright)
 prototipo/            protótipo estático da Fase 3
 docs/                 identidade visual, regras de escrita e como o projeto dura
 ```
@@ -119,4 +130,4 @@ O código está sob a [GNU Affero General Public License 3.0](LICENSE) (AGPL-3.0
 
 Ficam de fora da AGPL, com todos os direitos reservados: o nome e a marca Caramujo (o desenho `@_/` incluído), os textos de `conteudo/` (as obras originais do Acervo seguem em domínio público; as traduções são do Caramujo) e as peças de `marca/`. Uma cópia do código deve usar outro nome.
 
-As fontes Courier Prime e Libre Baskerville seguem a SIL Open Font License 1.1 (`public/fontes/OFL.txt` e `public/fontes/OFL-libre-baskerville.txt`); a Special Elite segue a Apache License 2.0 (`public/fontes/LICENSE-special-elite.txt`).
+As fontes Aleo, Courier Prime e Libre Baskerville seguem a SIL Open Font License 1.1 (`public/fontes/OFL-aleo.txt`, `public/fontes/OFL.txt` e `public/fontes/OFL-libre-baskerville.txt`); a Special Elite segue a Apache License 2.0 (`public/fontes/LICENSE-special-elite.txt`).
