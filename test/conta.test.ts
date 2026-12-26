@@ -45,6 +45,9 @@ describe("confirmação e login", () => {
   it("entra com a senha certa e recusa a errada", async () => {
     const { email, senha, usuarioId } = await novaConta("login");
     expect(await autenticar(ambiente, email.toUpperCase(), senha)).toBe(usuarioId);
+    // Conta nova já nasce com a chave do servidor (versão 2).
+    const v = await ambiente.BANCO.prepare("SELECT senha_versao FROM usuarios WHERE id = ?").bind(usuarioId).first<{ senha_versao: number }>();
+    expect(v?.senha_versao).toBe(2);
     expect(await autenticar(ambiente, email, "senha errada qualquer")).toBeNull();
     expect(await autenticar(ambiente, "ninguem@exemplo.com", senha)).toBeNull();
   });
