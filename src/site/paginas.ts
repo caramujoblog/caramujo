@@ -63,8 +63,8 @@ export function oQueE(idioma: Idioma, dominio: string, exemplo?: string): HtmlCo
     : "Um lugar para ter um blog de texto. Você escolhe um endereço, escreve e publica."}</p>
 ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blog de verdade"}</a></p>` : ""}
 ${en
-    ? secao("Light and fast", "An ordinary blog page weighs less than 4 KB, not counting images and fonts. Pages arrive ready from the server, with no scripts, no ads and no trackers. That is why they open quickly on a poor connection or an old phone.")
-    : secao("Leve e rápido", "Uma página comum de blog pesa menos de 4 KB, fora as imagens e as fontes. As páginas chegam prontas do servidor, sem scripts, sem anúncios e sem rastreadores. Por isso abrem depressa em conexão ruim e em celular antigo.")}
+    ? secao("Light and fast", "An ordinary blog page weighs less than 5 KB, not counting images and fonts. Pages arrive ready from the server, with no scripts, no ads and no trackers. That is why they open quickly on a poor connection or an old phone.")
+    : secao("Leve e rápido", "Uma página comum de blog pesa menos de 5 KB, fora as imagens e as fontes. As páginas chegam prontas do servidor, sem scripts, sem anúncios e sem rastreadores. Por isso abrem depressa em conexão ruim e em celular antigo.")}
 ${en
     ? secao("Write what you like", "Stories, a diary, recipes, essays, research, a letter to someone. There is no required subject and no right length, and no algorithm decides who gets to read. There are no likes or public counters either. What is not allowed fits in a short list in the terms of use: scams, hate, illegal content and spam.")
     : secao("Escreva o que quiser", "Conto, diário, receita, crônica, pesquisa, carta para alguém. Não há assunto obrigatório nem tamanho certo, e nenhum algoritmo decide quem vai ler. Curtidas e contadores públicos também não existem aqui. O que não pode está nos termos de uso, numa lista curta: golpe, ódio, conteúdo ilegal e spam.")}
