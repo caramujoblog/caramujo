@@ -217,18 +217,20 @@ describe("CSS próprio", () => {
     expect(pagina).toContain('href="/denunciar/"');
   });
 
-  it("a marca do selo segue o tema do blog: o @ na fita, o rastro na tinta", async () => {
+  it("a marca do selo vai embutida, com a fita e a tinta da página e as do tema como reserva", async () => {
     const { blog } = await novaConta("marca");
     await ambiente.BANCO.prepare("UPDATE blogs SET tema = 'livro', versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
     const pagina = await (await chamar(urlDoBlog(blog.subdominio))).text();
-    expect(pagina).toContain(`src="${PRINCIPAL}/marca/livro.svg"`);
-    const r = await chamar(`${PRINCIPAL}/marca/livro.svg`);
-    expect(r.status).toBe(200);
-    expect(r.headers.get("content-type")).toBe("image/svg+xml");
-    const svg = await r.text();
-    expect(svg).toContain(".a{fill:#8c3a1b}.r{fill:none;stroke:#2a241e}");
-    expect(svg).toContain(".a{fill:#e8936b}.r{stroke:#ece5da}");
-    expect((await chamar(`${PRINCIPAL}/marca/nenhum.svg`)).status).toBe(404);
+    const selo = pagina.slice(pagina.indexOf('<div class="caramujo-selo"'));
+    // SVG dentro de <img> não segue o modo escuro no Safari; a marca não pode depender de arquivo de fora.
+    expect(selo).not.toContain("<img");
+    expect(selo).toContain("<svg");
+    expect(selo).toContain("fill:var(--fita,light-dark(#8c3a1b,#e8936b))!important");
+    expect(selo).toContain("stroke:var(--tinta,light-dark(#2a241e,#ece5da))!important");
+    // O CSS do autor não troca as variáveis só dentro do selo.
+    expect(selo).toContain("--fita:inherit!important;--tinta:inherit!important");
+    // /marca.svg continua no ar (o monitor confere).
+    expect((await chamar(`${PRINCIPAL}/marca.svg`)).status).toBe(200);
     // No site, o rastro da marca vai na cor do texto, e não na dos links.
     expect(await (await chamar(`${PRINCIPAL}/planos/`)).text()).toContain(".marca{display:inline-block;height:1em;width:auto;vertical-align:-.12em;overflow:visible;color:var(--tinta)}");
   });

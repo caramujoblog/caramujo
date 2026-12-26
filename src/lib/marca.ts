@@ -19,9 +19,10 @@ export function marca(tipo: "fina" | "media", classe = "marca", estilo = ""): st
 }
 
 /**
- * A marca média como arquivo SVG, para o selo dos blogs: o desenho vem do domínio principal (com cache longo)
- * em vez de ir dentro de cada página. O "@" fica na fita e o rastro na tinta do tema do blog, no claro e no
- * escuro de quem lê, como no resto da página. Sem tema, as cores são as da Folha.
+ * A marca média como arquivo SVG (/marca.svg), para quem quiser usar a marca fora das páginas: o "@" na fita
+ * e o rastro na tinta, no claro e no escuro de quem lê. Sem outras cores, as da Folha. O selo dos blogs não usa
+ * este arquivo: SVG dentro de <img> não segue o modo escuro em todo navegador (o Safari ignora), então lá a
+ * marca vai embutida, com as cores da página.
  */
 export function marcaSeloSvg(claro: CoresDaMarca = FOLHA_CLARO, escuro: CoresDaMarca = FOLHA_ESCURO): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARCA_MEDIA_CAIXA}"><style>.a{fill:${claro.fita}}.r{fill:none;stroke:${claro.tinta}}@media (prefers-color-scheme:dark){.a{fill:${escuro.fita}}.r{stroke:${escuro.tinta}}}</style>${MARCA_MEDIA_DESENHO.replace(/<path fill="[^"]*"/, '<path class="a"').replace(/style="fill:none;stroke:currentColor;/, 'class="r" style="')}</svg>`;

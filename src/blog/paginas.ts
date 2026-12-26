@@ -3,7 +3,7 @@
 import { textos as t } from "../i18n";
 import { confiavel, html, type HtmlConfiavel } from "../lib/html";
 import { dataCurta, dataPorExtenso, linhaDeCarta, paraSlug } from "../lib/texto-util";
-import { CABECA_PEQUENA, CONCHA_PEQUENA, MARCA_MEDIA_CAIXA } from "../lib/marca";
+import { CABECA_PEQUENA, CONCHA_PEQUENA, MARCA_MEDIA_CAIXA, MARCA_MEDIA_DESENHO } from "../lib/marca";
 import { coresFixas, CSS_BUSCA, CSS_FORMULARIO, CSS_TEXTO, cssDoBlog } from "../temas/temas";
 import type { Blog, Texto } from "../tipos";
 
@@ -101,6 +101,9 @@ const blindar = (declaracoes: string) =>
  * O `all:initial`/`all:revert` com !important no atributo style vence qualquer regra do CSS próprio,
  * então seletores do autor não conseguem esconder, encolher, mover nem apagar a cor deste bloco.
  * A cor do texto é a do tema, fixa, e não as variáveis (que o autor pode trocar); o fundo é transparente.
+ * A marca vai embutida (SVG dentro de <img> não segue o modo escuro no Safari) e usa a fita e a tinta da página,
+ * como no resto do blog; cada elemento do selo herda as duas variáveis com !important, então o CSS do autor
+ * só muda a cor da marca se mudar a do blog inteiro.
  * Ainda dá para cobrir o bloco mexendo na página inteira (html, body); ver interno/decisoes.md.
  */
 function selo(ctx: Contexto): HtmlConfiavel {
@@ -108,25 +111,38 @@ function selo(ctx: Contexto): HtmlConfiavel {
   const d = t(ctx.blog.idioma).blog;
   const { claro, escuro, fonte } = coresFixas(ctx.blog.tema);
   const cor = (a: string, b: string) => `${a};color:light-dark(${a},${b})`;
+  // Cada parte do selo herda --fita e --tinta de quem está em volta, sem aceitar outro valor do CSS do autor.
+  const herdar = "--fita:inherit;--tinta:inherit;";
   const fora = blindar(
-    `all:initial;display:block;position:relative;z-index:2147483647;zoom:1;color-scheme:light dark;` +
+    `all:initial;${herdar}display:block;position:relative;z-index:2147483647;zoom:1;color-scheme:light dark;` +
       // Sem fundo próprio (o all:initial deixa transparente): aparece o fundo do blog, sem faixa de outra cor.
       `color:${cor(claro.tinta2, escuro.tinta2)};` +
       `font-family:${fonte};font-size:clamp(14.5px,13.6px + .25vw,16px);line-height:1.62;text-align:left`,
   );
   const dentro = blindar(
-    "all:revert;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;" +
-      "box-sizing:border-box;max-width:688px;margin:0 auto;padding:16px 24px 42px",
+    `all:revert;${herdar}display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;" +
+      "box-sizing:border-box;max-width:688px;margin:0 auto;padding:16px 24px 42px`,
   );
-  const link = blindar("all:revert;color:inherit;text-decoration:none;padding:3px 0");
+  const link = blindar(`all:revert;${herdar}color:inherit;text-decoration:none;padding:3px 0`);
   // A marca tem sempre o mesmo tamanho: altura e largura fixas, em relação à letra do selo.
-  const [, , largura, altura] = MARCA_MEDIA_CAIXA.split(" ").map(Number) as [number, number, number, number];
+  const [x0, y0, largura, altura] = MARCA_MEDIA_CAIXA.split(" ").map(Number) as [number, number, number, number];
   const estiloMarca = blindar(
-    `all:revert;content:normal;display:inline-block;visibility:visible;opacity:1;width:${((1.05 * largura) / altura).toFixed(2)}em;height:1.05em;` +
-      "margin:0 0 0 .35em;padding:0;border:0;vertical-align:-.14em;transform:none;filter:none;clip-path:none;mask:none",
+    `all:revert;${herdar}display:inline-block;visibility:visible;opacity:1;width:${((1.05 * largura) / altura).toFixed(2)}em;height:1.05em;` +
+      "margin:0 0 0 .35em;padding:0;border:0;vertical-align:-.14em;overflow:visible;transform:none;filter:none;clip-path:none;mask:none",
   );
-  // O arquivo da marca segue o tema do blog: o "@" na fita, o rastro na tinta, no claro e no escuro.
-  const marca = html`<img src="${ctx.origemPrincipal}/marca/${ctx.blog.tema}.svg" alt="" style="${estiloMarca}">`;
+  // O "@" na fita e o rastro "_/" na tinta da página, no claro e no escuro; sem as variáveis, as cores fixas do tema.
+  const arroba = MARCA_MEDIA_DESENHO.match(/<path fill="[^"]*" d="([^"]+)"/)?.[1] ?? "";
+  const rastro = MARCA_MEDIA_DESENHO.match(/<path d="([^"]+)" style="[^"]*stroke-width:([\d.]+)/);
+  const pintar = (propriedade: string, variavel: string, a: string, b: string) =>
+    `${herdar}visibility:visible;opacity:1;transform:none;${propriedade}:${a};${propriedade}:var(${variavel},light-dark(${a},${b}))`;
+  const marca = confiavel(
+    `<svg viewBox="${x0} ${y0} ${largura} ${altura}" aria-hidden="true" focusable="false" style="${estiloMarca}">` +
+      `<path d="${arroba}" style="${blindar(pintar("fill", "--fita", claro.fita, escuro.fita))}"/>` +
+      (rastro
+        ? `<path d="${rastro[1]}" style="${blindar(`${pintar("stroke", "--tinta", claro.tinta, escuro.tinta)};fill:none;stroke-width:${rastro[2]};stroke-linecap:round`)}"/>`
+        : "") +
+      "</svg>",
+  );
   return html`<div class="caramujo-selo" style="${fora}"><div style="${dentro}">
 ${ctx.mostrarAssinatura ? html`<a href="${ctx.origemPrincipal}/" style="${link}">${d.escritoNo} Caramujo${marca}</a>` : html`<span></span>`}
 <a href="/denunciar/" rel="nofollow" style="${link}">${en ? "Report this blog" : "Denunciar este blog"}</a>
