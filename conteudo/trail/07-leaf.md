@@ -1,7 +1,7 @@
 titulo: A lighter page
 slug: a-lighter-page
 tipo: texto
-data: 2026-12-26T00:57:22Z
+data: 2026-12-25T23:59:00Z
 etiquetas: news
 ---
 Caramujo blogs have a new theme, Leaf, which is now the default: a light slab serif, pale paper and the red of the shell in the links. Blogs on Typewritten were moved to Leaf. The other themes stay, and Typewritten is still in Settings for anyone who prefers the typewriter face.

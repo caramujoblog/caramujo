@@ -1,7 +1,7 @@
 titulo: Uma folha mais leve
 slug: uma-folha-mais-leve
 tipo: texto
-data: 2026-12-26T00:57:22Z
+data: 2026-12-25T23:59:00Z
 etiquetas: novidades
 ---
 Os blogs do Caramujo ganharam um tema novo, a Folha, que passa a ser o padrão: uma letra de traço fino, papel claro e o vermelho da concha nos links. Quem usava o Datilografado foi levado para a Folha. Os outros temas continuam, e o Datilografado segue na lista de Ajustes para quem preferir a letra de máquina.
