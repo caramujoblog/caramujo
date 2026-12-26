@@ -15,6 +15,6 @@ Some things it does on purpose:
 - **Underlining instead of likes.** Readers can underline a post they liked. Only the writer sees how many did.
 - **A curated line.** Each week a few posts are pinned to the Varal, the clothesline, picked by a person.
 
-The free plan has no deadline and includes custom CSS, so your blog can look like yours from day one. The paid plan, Concha, adds email newsletters, your own domain, more image space and more blogs.
+The free plan can stay free for as long as you like and includes custom CSS, so your blog can look like yours from day one. The paid plan, Concha, adds email newsletters, your own domain, more image space and more blogs.
 
 If you want to see what a blog looks like, you are reading one. If you want one, it takes a minute at [caramujo.blog](https://caramujo.blog/en/).
