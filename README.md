@@ -18,7 +18,7 @@ Plataforma de blogs de texto, leves e sem rastreadores. Qualquer pessoa cria uma
   - sete temas e CSS próprio, que muda a aparência do blog sem tocar no rodapé com "Escrito no Caramujo" e "Denunciar este blog";
   - exportação completa em Markdown.
 - **Plano Concha (pago):** domínio próprio com HTTPS, **Cartas** (cada texto novo vai por e-mail aos assinantes), até dez blogs, 5 GB de imagens, PDF e áudio MP3 nos textos, estatísticas sem limite de tempo e a opção de tirar a assinatura do rodapé.
-- **Princípios:** páginas públicas sem nenhum JavaScript, no máximo duas fontes por página (a Aleo, no tema padrão), CSS embutido, nada de rastreador, compromisso escrito de saída.
+- **Princípios:** páginas públicas sem nenhum JavaScript, no máximo duas fontes por página (a Aleo, no tema padrão), CSS embutido, nada de rastreador, exportação completa a qualquer momento.
 
 O Caramujo foi inspirado no [Bear Blog](https://bearblog.dev), de Herman Martinus. O código daqui é próprio, escrito do zero.
 
@@ -29,10 +29,10 @@ A identidade visual e as regras de escrita estão em [docs/identidade.md](docs/i
 | Peça | Serviço |
 |---|---|
 | Aplicação | Cloudflare Workers + [Hono](https://hono.dev) (TypeScript) |
-| Banco | Cloudflare D1 (SQLite gerenciado, com backup de 30 dias) |
-| Imagens | Cloudflare R2 |
+| Banco | Cloudflare D1 (SQLite gerenciado; o Time Travel volta o banco a qualquer minuto dos últimos 7 dias no plano grátis, 30 no pago) |
+| Imagens | Cloudflare Workers KV (o R2 entra no lugar quando estiver ligado) |
 | Domínio próprio | Cloudflare for SaaS (certificados automáticos) |
-| E-mail | Cloudflare Email Service, atrás da interface `src/lib/correio.ts` |
+| E-mail | Resend, atrás da interface `src/lib/correio.ts` |
 | Fila das Cartas | Cloudflare Queues |
 | Testes | Vitest dentro do runtime dos Workers (`@cloudflare/vitest-plugin`) |
 

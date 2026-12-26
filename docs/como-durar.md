@@ -19,9 +19,9 @@ O Caramujo depende de três empresas. Esta página diz o que vem de cada uma, o 
 - As imagens são arquivos comuns (JPG, PNG, WEBP, GIF, PDF, MP3).
 - O código é aberto (AGPL) e usa poucas bibliotecas: Hono, markdown-it, css-tree e fflate.
 
-## Se um deles acabar
+## Como trocar cada peça
 
-**Se a Cloudflare acabar ou mudar as regras.** O Hono roda também em Node, Deno e Bun. O caminho é:
+**Cloudflare.** O Hono roda também em Node, Deno e Bun. O caminho é:
 
 1. restaurar o último `banco.sql` num SQLite comum (ou no Turso, que fala o mesmo SQL);
 2. copiar as imagens da cópia de segurança para um disco ou para qualquer serviço compatível com S3;
@@ -32,9 +32,9 @@ O Caramujo depende de três empresas. Esta página diz o que vem de cada uma, o 
 
 O Turnstile pode sair sem troca; o cadastro continua com o limite de tentativas por IP.
 
-**Se o Resend acabar.** Trocar a função `enviarEmail` por outro serviço de envio (Postmark, Amazon SES, Brevo) ou por SMTP. Nada mais muda.
+**Resend.** Trocar a função `enviarEmail` por outro serviço de envio (Postmark, Amazon SES, Brevo) ou por SMTP. Nada mais muda.
 
-**Se a Stripe acabar.** Escrever outro provedor em `src/pagamentos/` com as mesmas funções (criar o pagamento, receber o aviso, cancelar). As assinaturas existentes precisam ser refeitas pelas pessoas no provedor novo; o plano de cada conta fica guardado no nosso banco, então ninguém perde a Concha durante a troca.
+**Stripe.** Escrever outro provedor em `src/pagamentos/` com as mesmas funções (criar o pagamento, receber o aviso, cancelar). As assinaturas existentes precisam ser refeitas pelas pessoas no provedor novo; o plano de cada conta fica guardado no nosso banco, então ninguém perde a Concha durante a troca.
 
 ## O que fazer sempre
 

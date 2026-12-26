@@ -18,7 +18,7 @@ describe("roteamento por endereço", () => {
   it("domínio principal mostra o site", async () => {
     const r = await chamar(`${PRINCIPAL}/`);
     expect(r.status).toBe(200);
-    expect(await r.text()).toContain("Um blog para escrever sem pressa");
+    expect(await r.text()).toContain("Páginas leves, que abrem rápido.");
     expect((await chamar(`${PRINCIPAL}/en/`)).status).toBe(200);
     expect((await chamar(`${PRINCIPAL}/planos/`)).status).toBe(200);
     expect((await chamar(`${PRINCIPAL}/ajuda/`)).status).toBe(200);
@@ -39,6 +39,18 @@ describe("roteamento por endereço", () => {
     const r = await worker.fetch(new Request("https://www.caramujoblog.com.br/planos/?x=1"), amb, ctx);
     expect(r.status).toBe(301);
     expect(r.headers.get("location")).toBe("https://caramujo.localhost/planos/?x=1");
+  });
+
+  it("a antiga página Comparar leva ao O que é", async () => {
+    for (const [de, para] of [["/comparar/", "/o-que-e/"], ["/en/compare/", "/en/about/"], ["/comparar", "/o-que-e/"]]) {
+      const r = await chamar(`${PRINCIPAL}${de}`);
+      expect(r.status).toBe(301);
+      expect(new URL(r.headers.get("location") ?? "", PRINCIPAL).pathname).toBe(para);
+    }
+    const sobre = await (await chamar(`${PRINCIPAL}/o-que-e/`)).text();
+    expect(sobre).not.toContain("/comparar/");
+    expect(sobre).not.toContain("seis meses");
+    expect(await (await chamar(`${PRINCIPAL}/en/about/`)).text()).not.toContain("six months");
   });
 
   it("domínio desconhecido dá 404", async () => {

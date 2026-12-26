@@ -61,13 +61,6 @@ const CSS_SITE = `
 .indice{list-style:none;padding:0;margin:0 0 1rem}
 .indice li{margin:0}
 .indice a{display:block;padding:.2em 0}
-.compara{margin:0 0 1.6rem}
-.compara section{padding:1.1rem 0;border-top:1px solid var(--linha)}
-.site main .compara h2,.site main .compara h3{font-size:1.3rem;margin:0 0 .5rem}
-.compara dl{margin:0;display:grid;grid-template-columns:repeat(var(--colunas,4),minmax(0,1fr));gap:.2rem 1.4rem}
-.compara dt{color:var(--tinta-2);font-size:.88em}
-.compara dd{margin:0}
-.compara div{min-width:0}
 .perguntas dt{color:var(--fita);margin-top:1.4em}
 .perguntas dd{margin:.2em 0 0}
 .ajuda pre,.site main pre{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -138,12 +131,12 @@ summary{cursor:pointer;color:var(--fita);margin:.6em 0;padding:.2em 0}
 .numeros{table-layout:auto!important}
 .numeros td+td,.numeros th+th{white-space:nowrap;overflow-wrap:normal;text-align:right;padding-right:0;padding-left:.8em}
 .quebra{overflow-wrap:anywhere}
-@media (max-width:600px){.meio>p{margin-bottom:3rem}.capa .barra{padding-top:1.6rem}.meio form{padding-bottom:3.2rem;position:relative}.criar{position:absolute;right:0;bottom:0;margin:0}.bicho{position:static}.bicho::before{bottom:calc(3.2rem + 1px)}.concha{height:42px}.corpo{padding:calc(60px - 1.2em - 10px) 8px 8px}.capa .pe{padding-bottom:1.4rem}.par,.ganha div{grid-template-columns:1fr}.compara dl{grid-template-columns:1fr;gap:.55rem}.compara div{display:grid;grid-template-columns:6.2rem minmax(0,1fr);gap:.8rem}.comparacao thead{display:none}.comparacao tr,.comparacao td,.comparacao th{display:block}.comparacao tr{border-bottom:1px solid var(--linha);padding:.6em 0}.comparacao td,.comparacao th{border:0;padding:.1em 0}.comparacao td[data-rotulo]::before{content:attr(data-rotulo) ": ";color:var(--tinta-2)}}
+@media (max-width:600px){.meio>p{margin-bottom:3rem}.capa .barra{padding-top:1.6rem}.meio form{padding-bottom:3.2rem;position:relative}.criar{position:absolute;right:0;bottom:0;margin:0}.bicho{position:static}.bicho::before{bottom:calc(3.2rem + 1px)}.concha{height:42px}.corpo{padding:calc(60px - 1.2em - 10px) 8px 8px}.capa .pe{padding-bottom:1.4rem}.par,.ganha div{grid-template-columns:1fr}.comparacao thead{display:none}.comparacao tr,.comparacao td,.comparacao th{display:block}.comparacao tr{border-bottom:1px solid var(--linha);padding:.6em 0}.comparacao td,.comparacao th{border:0;padding:.1em 0}.comparacao td[data-rotulo]::before{content:attr(data-rotulo) ": ";color:var(--tinta-2)}}
 @media (max-width:48em){.escrivaninha{grid-template-columns:minmax(0,1fr)}.previa{min-height:0}}
 `.replace(/\n+/g, "");
 
 // Mesma página no outro idioma, para o seletor de idioma não jogar a pessoa de volta na página inicial.
-export const PARES: [string, string][] = [["/", "/en/"], ["/o-que-e/", "/en/about/"], ["/planos/", "/en/pricing/"], ["/blogs/", "/en/blogs/"], ["/ajuda/", "/en/help/"], ["/termos/", "/en/terms/"], ["/privacidade/", "/en/privacy/"], ["/comparar/", "/en/compare/"]];
+export const PARES: [string, string][] = [["/", "/en/"], ["/o-que-e/", "/en/about/"], ["/planos/", "/en/pricing/"], ["/blogs/", "/en/blogs/"], ["/ajuda/", "/en/help/"], ["/termos/", "/en/terms/"], ["/privacidade/", "/en/privacy/"]];
 function outroIdioma(atual: string | undefined, ingles: boolean): string {
   const par = PARES.find(([pt, en]) => (ingles ? en : pt) === atual);
   return par ? (ingles ? par[0] : par[1]) : ingles ? "/" : "/en/";
@@ -186,7 +179,7 @@ ${link(ingles ? "/en/privacy/" : "/privacidade/", ingles ? "Privacy" : "Privacid
 ${conteudo}
 </main>
 <footer class="coluna pe">
-<p class="fatos">${ingles ? "Light pages, CSS of your choosing and " : "Páginas leves, CSS à sua escolha e "}<a href="${codigo}">${ingles ? "open source" : "código aberto"}</a>.</p>
+<p class="fatos">${ingles ? "Free, with no ads and no big tech behind it. " : "De graça, sem anúncios e sem big tech por trás. "}<a href="${codigo}">${ingles ? "Open source" : "Código aberto"}</a>.</p>
 <nav aria-label="${ingles ? "Site" : "Site"}"><span>${menu}</span><span>${idiomaLink}
 ${termos}</span></nav>
 </footer>
@@ -201,8 +194,7 @@ ${conteudo}
 </main>
 <footer class="pe">
 ${confiavel(marca("media"))}
-<nav aria-label="${ingles ? "Footer" : "Rodapé"}"><span>${link(ingles ? "/en/compare/" : "/comparar/", ingles ? "Compare" : "Comparar")}
-<a href="${codigo}">${ingles ? "Open source" : "Código aberto"}</a>
+<nav aria-label="${ingles ? "Footer" : "Rodapé"}"><span><a href="${codigo}">${ingles ? "Open source" : "Código aberto"}</a>
 ${idiomaLink}</span><span>${termos}
 ${link("/dados-do-vendedor/", ingles ? "Seller details" : "Dados do vendedor")}</span></nav>
 </footer>

@@ -12,7 +12,7 @@ Caramujo runs as a single program on Cloudflare Workers. The first thing it does
 
 **Readers.** No cookies for readers and no third-party scripts. To count visits, the address of the visitor is mixed with a secret and turned into a code that changes every day, so the same person can be counted once a day without being followed from one day to the next. What is kept is the country, the kind of device and the site the reader came from.
 
-**Feeds and formats.** Every blog has Atom and RSS feeds, a sitemap and a robots.txt that blocks AI crawlers by default. Posts are marked up with microformats (h-entry, h-feed) for IndieWeb readers.
+**Feeds and formats.** Every blog has Atom and RSS feeds, a sitemap and a robots.txt that blocks AI crawlers by default. Each post page is marked up as an h-entry, and the post list as an h-feed, so IndieWeb readers can follow along.
 
 **Leaving.** One click downloads a .zip with every post as a Markdown file, the images and the list of newsletter subscribers. Being able to leave easily was a rule from the first day.
 

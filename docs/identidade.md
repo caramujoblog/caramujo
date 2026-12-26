@@ -45,7 +45,7 @@ Todos os pares de texto e fundo passam de 4,5 para 1.
 ## Composição do site
 
 - **Página inicial:** cabe numa tela. O título, uma frase e o campo do endereço em forma de caramujo; os links ficam no rodapé.
-- **Outras páginas:** o menu (O que é, Blogs, Varal, Planos, Ajuda) no alto, com Entrar ou Escrivaninha à direita, e o rodapé com Comparar, Código aberto, o outro idioma, Termos, Privacidade e Dados do vendedor.
+- **Outras páginas:** o menu (O que é, Blogs, Varal, Planos, Ajuda) no alto, com Entrar ou Escrivaninha à direita, e o rodapé com Código aberto, o outro idioma, Termos, Privacidade e Dados do vendedor.
 
 ## Vocabulário próprio
 
@@ -74,7 +74,7 @@ Frases principais:
 
 - Título da página inicial: "Um blog para escrever sem pressa".
 - Apoio: "O Caramujo hospeda blogs de texto. As páginas abrem rápido até em conexão ruim, não mostram anúncios e ninguém fica rastreando quem lê. Criar o seu é grátis e leva um minuto."
-- Compromisso de saída: exportação completa a qualquer momento, endereços estáveis e aviso de seis meses, com os blogs no ar só para leitura, se o serviço encerrar.
+- Compromisso com quem escreve: exportação completa a qualquer momento, em qualquer plano, e endereços estáveis.
 
 ## Peso das páginas (protótipo)
 
@@ -103,6 +103,5 @@ A skill usada (design-taste-frontend) pede fotografias e animações em toda pá
 - **Preços:** R$ 12 por mês ou R$ 96 por ano, e US$ 5 ou US$ 40 fora do Brasil, são proposta. A decisão é da Fase 6.
 - **Limites dos planos:** 50 MB e 5 GB de imagens, 2.000 assinantes nas Cartas e até dez blogs são proposta, ligada ao custo de hospedagem e e-mail, a revisar na Fase 4.
 - **Nota fiscal:** a página de planos promete nota em cada cobrança. Depende do provedor de pagamento e da forma jurídica (MEI ou empresa), a ver na Fase 6.
-- **Prazo de seis meses** no compromisso de saída: proposta, ajustável.
 - **Versão em inglês:** a estrutura está pronta (links `/en/`), os textos em inglês ainda não foram escritos.
 - **Conteúdo de exemplo:** o "Caderno da Marta", a autora Marta Lins e os blogs do Varal e da Estante são fictícios, criados só para mostrar o tema cheio.

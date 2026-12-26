@@ -6,7 +6,7 @@ import { expect, test, type BrowserContext } from "@playwright/test";
 const PRINCIPAL = "http://caramujo.localhost:8787";
 const blog = (sub: string) => `http://${sub}.caramujo.localhost:8787`;
 
-const SITE = ["/", "/en/", "/o-que-e/", "/en/about/", "/planos/", "/en/pricing/", "/comparar/", "/en/compare/", "/ajuda/", "/en/help/",
+const SITE = ["/", "/en/", "/o-que-e/", "/en/about/", "/planos/", "/en/pricing/", "/ajuda/", "/en/help/",
   "/blogs/", "/en/blogs/", "/varal/", "/entrar/", "/cadastro/", "/termos/", "/privacidade/", "/en/terms/", "/en/privacy/", "/dados-do-vendedor/"];
 const BLOGS = [`${blog("miudezas")}/`, `${blog("miudezas")}/texto-1/`, `${blog("miudezas")}/busca/?q=Texto`, `${blog("miudezas")}/sobre/`,
   `${blog("cento")}/`, `${blog("cento")}/todos/`, `${blog("vazio")}/`, `${blog("miudezas")}/denunciar/`];

@@ -15,7 +15,7 @@ import type { Ambiente, Idioma } from "../tipos";
 import { rotasDoVaral } from "../varal/rotas";
 import { FAVICON_SVG, molduraDoSite, PARES } from "./moldura";
 import { MARCA_SELO_SVG } from "../lib/marca";
-import { ajuda, apresentacao, comparar, oQueE, planos, scriptEndereco } from "./paginas";
+import { ajuda, apresentacao, oQueE, planos, scriptEndereco } from "./paginas";
 import { blogsDaLista, paginaBlogs } from "./blogs";
 
 export const rotasPrincipais = new Hono<{ Bindings: Ambiente; Variables: Variaveis }>({ strict: false });
@@ -101,12 +101,12 @@ async function blogDeExemplo(env: Ambiente, subdominio = env.BLOG_EXEMPLO): Prom
 
 rotasPrincipais.get("/", (c) =>
   paginaDoSite(c, "pt-BR", "/", "Caramujo: blogs de texto, leves e sem rastreadores",
-    "Crie um blog de texto em um minuto. Páginas leves, sem anúncios e sem rastreadores.",
+    "Crie um blog de texto em um minuto. Páginas leves, que abrem rápido, de graça e sem anúncios. O blog é seu.",
     apresentacao("pt-BR", c.env.DOMINIO_PRINCIPAL), [scriptEndereco()], true),
 );
 rotasPrincipais.get("/en", (c) =>
   paginaDoSite(c, "en", "/en/", "Caramujo: light text blogs with no trackers",
-    "Start a text blog in a minute. Light pages, no ads, no trackers.",
+    "Start a text blog in a minute. Light pages that open fast, free and with no ads. The blog is yours.",
     apresentacao("en", c.env.DOMINIO_PRINCIPAL), [scriptEndereco()], true),
 );
 rotasPrincipais.get("/o-que-e", async (c) =>
@@ -136,12 +136,9 @@ rotasPrincipais.get("/en/help", (c) =>
   paginaDoSite(c, "en", "/en/help/", "Help | Caramujo", "How to start, write, connect a domain and export.", ajuda("en", c.env.DOMINIO_PRINCIPAL)),
 );
 
-rotasPrincipais.get("/comparar", (c) =>
-  paginaDoSite(c, "pt-BR", "/comparar/", "Caramujo, Substack, Medium e Instagram | Caramujo", "O que muda para quem escreve: quem decide quem lê, quanto custa e como levar os textos embora.", comparar("pt-BR")),
-);
-rotasPrincipais.get("/en/compare", (c) =>
-  paginaDoSite(c, "en", "/en/compare/", "Caramujo, Substack, Medium and Instagram | Caramujo", "What changes for writers: who decides who reads, what it costs, and how to take your writing with you.", comparar("en")),
-);
+// A página Comparar saiu do site; os endereços antigos levam ao "O que é".
+rotasPrincipais.get("/comparar", (c) => c.redirect("/o-que-e/", 301));
+rotasPrincipais.get("/en/compare", (c) => c.redirect("/en/about/", 301));
 rotasPrincipais.get("/termos", (c) =>
   paginaDoSite(c, "pt-BR", "/termos/", "Termos de uso | Caramujo", "Regras de uso do Caramujo.", html`<h1>Termos de uso</h1>
 <p>Valem a partir de 16 de dezembro de 2026. Ao criar uma conta, você concorda com eles.</p>

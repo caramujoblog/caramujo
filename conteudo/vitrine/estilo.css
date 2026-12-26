@@ -51,7 +51,7 @@ a:hover { color: var(--fita); }
 }
 .timbre__nome:hover { color: var(--barro); }
 .timbre__apresentacao { margin: .9em 0 0; color: var(--cal); font-style: italic; }
-.timbre__nav { margin-top: .5em; }
+.timbre__nav { margin-top: .5em; justify-content: center; gap: 0; }
 .timbre__nav a { margin: 0 .7ch; color: var(--cal); display: inline-block; padding: .25em 0; }
 .timbre a:focus-visible { outline-color: var(--cal); }
 .timbre__nav a:hover { color: var(--carvao); background: var(--cal); }

@@ -27,8 +27,8 @@ export function apresentacao(idioma: Idioma, dominio: string): HtmlConfiavel {
   const regra = en ? "Lowercase letters, numbers and hyphens, from 2 to 30 characters." : "Letras minúsculas, números e hífen, de 2 a 30 caracteres.";
   return html`<h1>${en ? "A blog for unhurried writing" : "Um blog para escrever sem pressa"}</h1>
 <p>${en
-    ? "Caramujo hosts text blogs. It is free, has no ads, and nobody tracks who reads."
-    : "O Caramujo hospeda blogs de texto. É de graça, não tem anúncio e ninguém rastreia quem lê."}</p>
+    ? "Light pages that open fast. You write what you like, and the blog is yours."
+    : "Páginas leves, que abrem rápido. Você escreve o que quiser, e o blog é seu."}</p>
 <form action="/cadastro/" method="get"><div class="bicho">${confiavel(CONCHA_GRANDE)}<label class="corpo"><input id="endereco" name="endereco" size="7" placeholder="${en ? "yourname" : "seunome"}" aria-label="${en ? "Your blog's address" : "Endereço do seu blog"}" aria-describedby="regra-endereco" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" pattern="[a-z0-9\\-]{2,30}" maxlength="30" title="${regra}" required>.${dominio}</label>${confiavel(CABECA_GRANDE)}<button class="criar" type="submit">${en ? "Create my blog" : "Criar meu blog"}</button></div>
 <p class="regra oculto" id="regra-endereco" role="alert">${regra}</p></form>`;
 }
@@ -55,11 +55,31 @@ export function oQueE(idioma: Idioma, dominio: string, exemplo?: string): HtmlCo
         ["Visitas", "Contadas sem cookies e sem seguir ninguém."],
         ["Exportação", "Um clique baixa tudo em Markdown, com as imagens."],
       ];
+  const secao = (titulo: string, texto: string) => html`<h2>${titulo}</h2>
+<p>${texto}</p>`;
   return html`<h1>${en ? "What Caramujo is" : "O que é o Caramujo"}</h1>
 <p>${en
-    ? "A place to keep a text blog. You choose an address, write and publish. Pages arrive ready from the server, with no scripts, so they open fast even on a poor connection."
-    : "Um lugar para ter um blog de texto. Você escolhe um endereço, escreve e publica. As páginas chegam prontas do servidor, sem scripts, e por isso abrem rápido até em conexão ruim."}</p>
+    ? "A place to keep a text blog. You choose an address, write and publish."
+    : "Um lugar para ter um blog de texto. Você escolhe um endereço, escreve e publica."}</p>
 ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blog de verdade"}</a></p>` : ""}
+${en
+    ? secao("Light and fast", "An ordinary blog page weighs less than 4 KB, not counting images and fonts. Pages arrive ready from the server, with no scripts, no ads and no trackers. That is why they open quickly on a poor connection or an old phone.")
+    : secao("Leve e rápido", "Uma página comum de blog pesa menos de 4 KB, fora as imagens e as fontes. As páginas chegam prontas do servidor, sem scripts, sem anúncios e sem rastreadores. Por isso abrem depressa em conexão ruim e em celular antigo.")}
+${en
+    ? secao("Write what you like", "Stories, a diary, recipes, essays, research, a letter to someone. There is no required subject and no right length, and no algorithm decides who gets to read. There are no likes or public counters either. What is not allowed fits in a short list in the terms of use: scams, hate, illegal content and spam.")
+    : secao("Escreva o que quiser", "Conto, diário, receita, crônica, pesquisa, carta para alguém. Não há assunto obrigatório nem tamanho certo, e nenhum algoritmo decide quem vai ler. Curtidas e contadores públicos também não existem aqui. O que não pode está nos termos de uso, numa lista curta: golpe, ódio, conteúdo ilegal e spam.")}
+${en
+    ? secao("The blog is yours", "Posts belong to the person who wrote them. You can change colours, type and layout with your own CSS, and one click downloads everything in Markdown, with the images, on any plan, at any time. Caramujo does not change the addresses of your posts, so links other people make keep working.")
+    : secao("O blog é seu", "Os textos são de quem escreve. Você muda cores, letra e desenho com CSS próprio, e um clique baixa tudo em Markdown, com as imagens, em qualquer plano e a qualquer hora. O Caramujo não muda os endereços dos seus textos, e os links que outras pessoas fizerem continuam funcionando.")}
+<h2>${en ? "Independent" : "Independente"}</h2>
+<p>${en
+    ? "Caramujo is made by one person, in Brazil. No big tech company owns it or decides what appears on the blogs. The money comes from Concha, the paid plan, and from people who support the project. "
+    : "O Caramujo é feito por uma pessoa só, no Brasil. Nenhuma big tech é dona dele nem decide o que aparece nos blogs. O dinheiro vem da Concha, o plano pago, e de quem apoia o projeto. "}<a href="https://github.com/caramujoblog/caramujo">${en ? "The code is open" : "O código é aberto"}</a>${en
+    ? ", and anyone can read it and check how everything works."
+    : ", e qualquer pessoa pode ler e conferir como tudo funciona."}</p>
+${en
+    ? secao("Made to last", "A post published today should still be at the same address many years from now. Caramujo was made with that in mind. Pages use HTML and CSS, which browsers have understood for decades. Posts are kept in Markdown, a format any editor can open. Running it costs little, so the project does not need ads or fast growth.")
+    : secao("Feito para durar", "Um texto publicado hoje deve continuar no mesmo endereço daqui a muitos anos. O Caramujo foi feito com essa intenção. As páginas usam HTML e CSS, que os navegadores entendem há décadas. Os textos ficam em Markdown, um formato que abre em qualquer editor. O custo para manter tudo é baixo, e o projeto não precisa de anúncios nem de crescer depressa.")}
 <h2>${en ? "How you write" : "Como se escreve"}</h2>
 <p>${en ? "Posts use Markdown, a simple markup typed with the keyboard itself." : "Os textos usam Markdown, uma marcação simples feita com o próprio teclado."}</p>
 <div class="par"><pre>${en
@@ -72,21 +92,15 @@ ${exemplo ? html`<p><a href="${exemplo}">${en ? "See a real blog" : "Veja um blo
 <p>${en
     ? "In Brazilian cordel, booklets hang from a string so passers-by can read them. The Varal (Portuguese for clothesline) works the same way: every week someone on the team reads blogs here and hangs a few posts on one page, next to the blogs writers recommend on their Shelf. There are no likes, rankings or visit counts, and paying does not buy a place."
     : "No cordel, os folhetos ficam presos num barbante para quem passa poder ler. O Varal segue essa ideia: toda semana, uma pessoa da equipe lê os blogs daqui e pendura alguns textos numa página, junto com os blogs que os autores indicam na Estante. Não há curtidas, ranking nem número de visitas, e pagar não compra lugar."} <a href="/varal/">${en ? "See this week's Varal" : "Ver o Varal desta semana"}</a></p>
-<h2>${en ? "The code is open" : "O código é aberto"}</h2>
-<p>${en ? "Anyone can " : "Qualquer pessoa pode "}<a href="https://github.com/caramujoblog/caramujo">${en ? "read the code" : "ler o código"}</a>${en ? " and check how Caramujo works." : " e conferir como o Caramujo funciona."}</p>
 <h2>${en ? "Where the idea came from" : "De onde veio a ideia"}</h2>
-<p>${confiavel(creditoDaInspiracao(idioma))}</p>
-<h2>${en ? "If Caramujo ever closes" : "Se um dia o Caramujo fechar"}</h2>
-<p>${en
-    ? "We will give six months' notice, keeping blogs online for reading during that period. Full export works at any time, on any plan, and the addresses of your posts do not change while the blog exists."
-    : "Avisamos com seis meses de antecedência, com os blogs no ar para leitura durante esse prazo. A exportação completa funciona a qualquer momento, em qualquer plano, e os endereços dos seus textos não mudam enquanto o blog existir."}</p>`;
+<p>${confiavel(creditoDaInspiracao(idioma))}</p>`;
 }
 
 function resumoPlanos(idioma: Idioma): HtmlConfiavel {
   const en = idioma === "en";
   return html`<div class="planos">
 <div class="plano"><h3>${en ? "Free" : "Grátis"}</h3><p class="preco">${en ? "US$ 0" : "R$ 0"}</p>
-<p>${en ? "A complete blog on a caramujo.blog address, with seven themes, your own CSS and no end date." : "Um blog completo no endereço caramujo.blog, com sete temas, CSS próprio e sem prazo para acabar."}</p></div>
+<p>${en ? "A complete blog on a caramujo.blog address, with seven themes and your own CSS, and it can stay free for as long as you like." : "Um blog completo no endereço caramujo.blog, com sete temas e CSS próprio, e pode continuar grátis pelo tempo que você quiser."}</p></div>
 <div class="plano"><h3>${en ? "Concha" : "Concha"}</h3>
 <p class="preco">${en ? `US$ ${PRECOS.usd.mensal}` : `R$ ${PRECOS.brl.mensal}`} <small>${en ? `a month, or US$ ${PRECOS.usd.anual} a year` : `por mês, ou R$ ${PRECOS.brl.anual} por ano`}</small></p>
 <p>${en
@@ -190,6 +204,7 @@ export function ajuda(idioma: Idioma, dominio: string): HtmlConfiavel {
           ["How do I create a blog?", "On the home page, choose an address, enter your email and a password. The blog goes online right away; to publish posts, confirm your email first. During its first week a blog stays out of search engines."],
           ["Do I need to know how to code?", "No. The editor is an ordinary text box, a bit like writing an email, with the preview beside it. Markdown is only needed if you want formatting."],
           ["What is the difference between a post and a page?", "Posts have a date and appear in the blog's list and feed. Pages, such as about or contact, sit in the menu and do not age."],
+          ["How do I bring posts from somewhere else?", "Download your posts from the old service and paste them into the editor, one at a time. Under \"Mais opções\" (more options), set the original date: the post lands in the right place in the list, and older posts do not send Letters to subscribers."],
         ]],
         ["Your own domain", [
           ["How do I use my own domain?", `It is part of the Concha plan, and you only need it if you want one: every blog already has a caramujo.blog address. If you have a domain, open Domain in your desk and type the address. The desk shows the record to create at the registrar (a CNAME pointing to dominios.${dominio}). Press Check: the page says what is already right and what is missing. HTTPS turns on by itself, usually within an hour.`],
@@ -210,6 +225,7 @@ export function ajuda(idioma: Idioma, dominio: string): HtmlConfiavel {
           ["Como crio um blog?", "Na página inicial, escolha o endereço e informe e-mail e senha. O blog já nasce no ar; para publicar textos, confirme antes o e-mail. Na primeira semana, o blog fica fora dos buscadores."],
           ["Preciso saber programar?", "Não. O editor é um campo de texto comum, parecido com o de um e-mail, com a pré-visualização ao lado. O Markdown só entra se você quiser formatar alguma coisa."],
           ["Qual a diferença entre texto e página fixa?", "Textos têm data e aparecem na lista do blog e no RSS. Páginas fixas, como \"sobre\" ou \"contato\", ficam no menu e não envelhecem."],
+          ["Como trago textos de outro lugar?", "Baixe seus textos do serviço antigo e cole no editor, um por um. Em \"Mais opções\", ponha a data original: o texto entra no lugar certo da lista, e textos antigos não disparam Cartas para os assinantes."],
         ]],
         ["Domínio próprio", [
           ["Como uso um domínio próprio?", `Faz parte do plano Concha e é opcional: todo blog já tem um endereço caramujo.blog. Se você tem um domínio (no Registro.br, um .com.br custa cerca de R$ 40 por ano), abra "Domínio" na Escrivaninha e digite o endereço. A página mostra o registro que você precisa criar no registrador (um CNAME apontando para dominios.${dominio}). Clique em "Verificar": a página diz o que já está certo e o que falta. O HTTPS liga sozinho, em geral em menos de uma hora.`],
@@ -251,64 +267,4 @@ ${blocos.slice(1).map(
 <dl class="perguntas">${perguntas.map(([p, r]) => html`<dt>${p}</dt><dd>${r}</dd>`)}</dl>
 </section>`,
   )}`;
-}
-
-/** Comparar: um bloco por assunto, com os quatro serviços lado a lado (um embaixo do outro no celular). */
-export function comparar(idioma: Idioma): HtmlConfiavel {
-  const en = idioma === "en";
-  const servicos = ["Caramujo", "Substack", "Medium", "Instagram"];
-  const assuntos: [string, string[]][] = en
-    ? [
-        ["Cost to write", ["free; Concha costs R$ 12 a month or R$ 96 a year (about US$ 2 or 17)", "free; keeps 10% of paid subscriptions", "free", "free"]],
-        ["Who decides who reads", ["whoever has the address, the RSS feed or subscribes to Letters; no algorithm", "email to subscribers, plus the app's recommendations", "the platform's algorithm and curation", "the feed algorithm"]],
-        ["Ads", ["no", "no", "no", "yes"]],
-        ["Likes and public numbers", ["no; only the writer sees how many people underlined a post", "likes and comments", "claps and comments", "likes and comments"]],
-        ["Long-form writing", ["yes", "yes", "yes", "captions up to 2,200 characters"]],
-        ["Taking your writing with you", ["one click, in Markdown, with images and subscribers", "exports posts and subscriber list", "data download in HTML", "data download, with photos and captions"]],
-      ]
-    : [
-        ["Custo para escrever", ["grátis; a Concha custa R$ 12 por mês ou R$ 96 por ano", "grátis; fica com 10% das assinaturas pagas", "grátis", "grátis"]],
-        ["Quem decide quem lê", ["quem tem o endereço, o RSS ou assina as Cartas; não há algoritmo", "e-mail para assinantes, mais as recomendações do app", "o algoritmo e a curadoria da plataforma", "o algoritmo do feed"]],
-        ["Anúncios", ["não", "não", "não", "sim"]],
-        ["Curtidas e números públicos", ["não; só quem escreve vê quantas pessoas sublinharam", "curtidas e comentários", "aplausos e comentários", "curtidas e comentários"]],
-        ["Texto longo", ["sim", "sim", "sim", "a legenda vai até 2.200 caracteres"]],
-        ["Levar os textos embora", ["um clique, em Markdown, com imagens e assinantes", "exporta textos e lista de assinantes", "download dos dados em HTML", "download dos dados, com fotos e legendas"]],
-      ];
-  const blocos = html`<div class="compara">${assuntos.map(
-    ([assunto, valores]) => html`<section><h2>${assunto}</h2><dl>${valores.map((v, i) => html`<div><dt>${servicos[i]}</dt><dd>${v}</dd></div>`)}</dl></section>`,
-  )}</div>`;
-  if (en) {
-    return html`<h1>Caramujo, Substack, Medium and Instagram</h1>
-<p>All four let you publish writing, but each treats writers differently. This page compares only what matters to people who write and read. Details about the other services are from December 2026 and may change; check their sites.</p>
-${blocos}
-<h2>When another place makes more sense</h2>
-<p>If you want readers to pay for a subscription, Substack does that and Caramujo does not. If your work is visual, Instagram shows images better. If you want the platform to bring your writing to strangers, Medium's algorithm does that, on its own terms. Caramujo is for people who want an address of their own, no race for attention, and the freedom to leave whenever they like.</p>
-<h2>Bringing your writing over</h2>
-<p>There is no automatic import yet. The way to do it is to download your posts from the old service and paste them into the Caramujo editor, one at a time:</p>
-<ul>
-<li>Substack: in your publication settings, use the export option; posts arrive as HTML files.</li>
-<li>Medium: in your account settings, request a download of your information; posts come as HTML.</li>
-<li>Instagram: in Accounts Center, request a download of your information; captions come with the photos.</li>
-</ul>
-<p>When you paste, redo headings, italics and links with Markdown, explained in <a href="/en/help/">Help</a>. Under "Mais opções" (more options), set the post's original date: it lands in the right place in the list, and older posts do not send Letters to subscribers.</p>
-<h2>Leaving Caramujo</h2>
-<p>From "Dados e exportação" (data and export) at the Desk, one click downloads a .zip with every post in Markdown, your images, your Estante (bookshelf) and your Letters subscriber list. The Desk is in Portuguese for now. Any plan, any time.</p>
-<p><a href="/en/">Start a blog</a></p>`;
-  }
-  return html`<h1>Caramujo, Substack, Medium e Instagram</h1>
-<p>Os quatro servem para publicar texto, mas cada um trata quem escreve de um jeito. A comparação trata só do que importa para quem escreve e lê. As informações dos outros serviços são de dezembro de 2026 e podem mudar; confira nos sites deles.</p>
-${blocos}
-<h2>Quando outro lugar faz mais sentido</h2>
-<p>Se você quer cobrar assinatura dos leitores, o Substack faz isso e o Caramujo não. Se o seu trabalho é imagem, o Instagram mostra imagem melhor. Se você quer que a plataforma leve seus textos a desconhecidos, o algoritmo do Medium faz isso, com as regras dele. O Caramujo é para quem quer um endereço próprio, sem disputa por atenção, e a garantia de sair quando quiser.</p>
-<h2>Como trazer seus textos</h2>
-<p>Ainda não há importação automática. O caminho é baixar seus textos do serviço antigo e colar no editor do Caramujo, um por um:</p>
-<ul>
-<li>Substack: nas configurações da publicação, use a opção de exportar; os textos chegam em arquivos HTML.</li>
-<li>Medium: nas configurações da conta, peça o download das suas informações; os textos vêm em HTML.</li>
-<li>Instagram: na Central de Contas, peça o download das suas informações; as legendas vêm junto com as fotos.</li>
-</ul>
-<p>Ao colar, refaça títulos, itálicos e links com os sinais do Markdown, explicados na <a href="/ajuda/">Ajuda</a>. Em "Mais opções", ponha a data original do texto: ele entra no lugar certo da lista, e textos antigos não disparam Cartas para os assinantes.</p>
-<h2>Como sair do Caramujo</h2>
-<p>Em "Dados e exportação", na Escrivaninha, um clique baixa um arquivo .zip com todos os textos em Markdown, as imagens, a Estante e a lista de assinantes das Cartas. Vale para qualquer plano, a qualquer hora.</p>
-<p><a href="/">Criar um blog</a></p>`;
 }
