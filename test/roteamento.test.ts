@@ -229,6 +229,7 @@ describe("CSS próprio", () => {
     expect(selo).toContain("stroke:var(--tinta,light-dark(#2a241e,#ece5da))!important");
     // O CSS do autor não troca as variáveis só dentro do selo.
     expect(selo).toContain("--fita:inherit!important;--tinta:inherit!important");
+    expect(selo).toContain("gap:4px 24px!important;box-sizing:border-box!important;max-width:688px!important");
     // /marca.svg continua no ar (o monitor confere).
     expect((await chamar(`${PRINCIPAL}/marca.svg`)).status).toBe(200);
     // No site, o rastro da marca vai na cor do texto, e não na dos links.

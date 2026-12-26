@@ -120,8 +120,8 @@ function selo(ctx: Contexto): HtmlConfiavel {
       `font-family:${fonte};font-size:clamp(14.5px,13.6px + .25vw,16px);line-height:1.62;text-align:left`,
   );
   const dentro = blindar(
-    `all:revert;${herdar}display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;" +
-      "box-sizing:border-box;max-width:688px;margin:0 auto;padding:16px 24px 42px`,
+    `all:revert;${herdar}display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 24px;` +
+      "box-sizing:border-box;max-width:688px;margin:0 auto;padding:16px 24px 42px",
   );
   const link = blindar(`all:revert;${herdar}color:inherit;text-decoration:none;padding:3px 0`);
   // A marca tem sempre o mesmo tamanho: altura e largura fixas, em relação à letra do selo.
