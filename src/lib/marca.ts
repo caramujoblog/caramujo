@@ -20,6 +20,20 @@ export function marca(tipo: "fina" | "media", classe = "marca", estilo = ""): st
 
 /**
  * A marca média como arquivo SVG, para o selo dos blogs: o desenho vem do domínio principal (com cache longo)
- * em vez de ir dentro de cada página. As cores seguem o claro e o escuro de quem lê.
+ * em vez de ir dentro de cada página. O "@" fica na fita e o rastro na tinta do tema do blog, no claro e no
+ * escuro de quem lê, como no resto da página. Sem tema, as cores são as da Folha.
  */
-export const MARCA_SELO_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARCA_MEDIA_CAIXA}"><style>.a{fill:#b3261e}.r{fill:none;stroke:#25231f}@media (prefers-color-scheme:dark){.a{fill:#f07a70}.r{stroke:#e8e6e1}}</style>${MARCA_MEDIA_DESENHO.replace(/<path fill="[^"]*"/, '<path class="a"').replace(/style="fill:none;stroke:currentColor;/, 'class="r" style="')}</svg>`;
+export function marcaSeloSvg(claro: CoresDaMarca = FOLHA_CLARO, escuro: CoresDaMarca = FOLHA_ESCURO): string {
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${MARCA_MEDIA_CAIXA}"><style>.a{fill:${claro.fita}}.r{fill:none;stroke:${claro.tinta}}@media (prefers-color-scheme:dark){.a{fill:${escuro.fita}}.r{stroke:${escuro.tinta}}}</style>${MARCA_MEDIA_DESENHO.replace(/<path fill="[^"]*"/, '<path class="a"').replace(/style="fill:none;stroke:currentColor;/, 'class="r" style="')}</svg>`;
+}
+
+/** As duas cores da marca: a fita no "@" e a tinta do texto no rastro "_/". */
+export interface CoresDaMarca {
+  fita: string;
+  tinta: string;
+}
+
+const FOLHA_CLARO: CoresDaMarca = { fita: "#b3261e", tinta: "#25231f" };
+const FOLHA_ESCURO: CoresDaMarca = { fita: "#f07a70", tinta: "#e8e6e1" };
+
+export const MARCA_SELO_SVG = marcaSeloSvg();

@@ -10,7 +10,7 @@ const CSS_SITE = `
 .site .folha:has(.escrivaninha){max-width:1248px}
 .barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:.4rem 1.5rem;font-size:1.05em}
 .barra a{text-decoration:none;padding:.15em 0}
-.marca{display:inline-block;height:1em;width:auto;vertical-align:-.12em;overflow:visible}
+.marca{display:inline-block;height:1em;width:auto;vertical-align:-.12em;overflow:visible;color:var(--tinta)}
 .barra .marca{margin-left:.3em}
 .nav{display:flex;flex-wrap:wrap;gap:0 1.25rem;margin:.5rem 0 clamp(2.2rem,6vw,3.6rem)}
 .nav a{color:var(--fita);text-decoration:none;padding:.3em 0}

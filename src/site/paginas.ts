@@ -4,7 +4,7 @@
 import { confiavel, html, type HtmlConfiavel } from "../lib/html";
 import { CABECA_GRANDE, CONCHA_GRANDE } from "../lib/marca";
 import { creditoDaInspiracao } from "./credito";
-import { RECURSOS, VAGAS_FUNDADOR } from "../lib/planos";
+import { CAMPANHA_CATARSE, RECURSOS, VAGAS_FUNDADOR } from "../lib/planos";
 import type { Idioma } from "../tipos";
 
 // Preços aprovados na Fase 6.
@@ -73,8 +73,10 @@ ${en
     : secao("O blog é seu", "Os textos são de quem escreve. Você muda cores, letra e desenho com CSS próprio, e um clique baixa tudo em Markdown, com as imagens, em qualquer plano e a qualquer hora. O Caramujo não muda os endereços dos seus textos, e os links que outras pessoas fizerem continuam funcionando.")}
 <h2>${en ? "Independent" : "Independente"}</h2>
 <p>${en
-    ? "Caramujo is made by one person, in Brazil. No big tech company owns it or decides what appears on the blogs. The money comes from Concha, the paid plan, and from people who support the project. "
-    : "O Caramujo é feito por uma pessoa só, no Brasil. Nenhuma big tech é dona dele nem decide o que aparece nos blogs. O dinheiro vem da Concha, o plano pago, e de quem apoia o projeto. "}<a href="https://github.com/caramujoblog/caramujo">${en ? "The code is open" : "O código é aberto"}</a>${en
+    ? "Caramujo is made by one person, in Brazil. No big tech company owns it or decides what appears on the blogs. The money comes from "
+    : "O Caramujo é feito por uma pessoa só, no Brasil. Nenhuma big tech é dona dele nem decide o que aparece nos blogs. O dinheiro vem da "}<a href="${en ? "/en/pricing/" : "/planos/"}">Concha</a>${en
+    ? ", the paid plan, and from people who support the project on "
+    : ", o plano pago, e de quem apoia o projeto pelo "}<a href="${CAMPANHA_CATARSE}">Catarse</a>. <a href="https://github.com/caramujoblog/caramujo">${en ? "The code is open" : "O código é aberto"}</a>${en
     ? ", and anyone can read it and check how everything works."
     : ", e qualquer pessoa pode ler e conferir como tudo funciona."}</p>
 ${en
@@ -146,6 +148,7 @@ export function planos(idioma: Idioma, vagas: number = VAGAS_FUNDADOR, emBreve =
 <p>${en
     ? "Every blog starts free and can stay that way. Concha covers what costs money to run, such as sending email and storing images, and keeps Caramujo free of ads. A concha is the shell a snail carries."
     : "Todo blog começa grátis e pode continuar assim. A Concha paga o que custa dinheiro para manter, como o envio de e-mails e o espaço das imagens, e ajuda o Caramujo a seguir sem anúncios."}</p>
+<p>${en ? "To help without subscribing, you can also support Caramujo on " : "Para ajudar sem assinar, também dá para apoiar o Caramujo pelo "}<a href="${CAMPANHA_CATARSE}">Catarse</a>${en ? ", a Brazilian crowdfunding site." : "."}</p>
 <p><a href="/dados-do-vendedor/">${en ? "Seller details" : "Dados do vendedor"}</a></p>
 <section aria-labelledby="precos">
 <h2 id="precos">${en ? "What it costs" : "Quanto custa"}</h2>

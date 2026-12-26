@@ -217,6 +217,22 @@ describe("CSS próprio", () => {
     expect(pagina).toContain('href="/denunciar/"');
   });
 
+  it("a marca do selo segue o tema do blog: o @ na fita, o rastro na tinta", async () => {
+    const { blog } = await novaConta("marca");
+    await ambiente.BANCO.prepare("UPDATE blogs SET tema = 'livro', versao_cache = versao_cache + 1 WHERE id = ?").bind(blog.id).run();
+    const pagina = await (await chamar(urlDoBlog(blog.subdominio))).text();
+    expect(pagina).toContain(`src="${PRINCIPAL}/marca/livro.svg"`);
+    const r = await chamar(`${PRINCIPAL}/marca/livro.svg`);
+    expect(r.status).toBe(200);
+    expect(r.headers.get("content-type")).toBe("image/svg+xml");
+    const svg = await r.text();
+    expect(svg).toContain(".a{fill:#8c3a1b}.r{fill:none;stroke:#2a241e}");
+    expect(svg).toContain(".a{fill:#e8936b}.r{stroke:#ece5da}");
+    expect((await chamar(`${PRINCIPAL}/marca/nenhum.svg`)).status).toBe(404);
+    // No site, o rastro da marca vai na cor do texto, e não na dos links.
+    expect(await (await chamar(`${PRINCIPAL}/planos/`)).text()).toContain(".marca{display:inline-block;height:1em;width:auto;vertical-align:-.12em;overflow:visible;color:var(--tinta)}");
+  });
+
   it("o modelo traz as variáveis do tema", () => {
     expect(modeloCss("datilografado")).toContain("--papel:");
     expect(modeloCss("datilografado")).toContain(".timbre { }");

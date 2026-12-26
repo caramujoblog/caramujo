@@ -125,7 +125,8 @@ function selo(ctx: Contexto): HtmlConfiavel {
     `all:revert;content:normal;display:inline-block;visibility:visible;opacity:1;width:${((1.05 * largura) / altura).toFixed(2)}em;height:1.05em;` +
       "margin:0 0 0 .35em;padding:0;border:0;vertical-align:-.14em;transform:none;filter:none;clip-path:none;mask:none",
   );
-  const marca = html`<img src="${ctx.origemPrincipal}/marca.svg" alt="" style="${estiloMarca}">`;
+  // O arquivo da marca segue o tema do blog: o "@" na fita, o rastro na tinta, no claro e no escuro.
+  const marca = html`<img src="${ctx.origemPrincipal}/marca/${ctx.blog.tema}.svg" alt="" style="${estiloMarca}">`;
   return html`<div class="caramujo-selo" style="${fora}"><div style="${dentro}">
 ${ctx.mostrarAssinatura ? html`<a href="${ctx.origemPrincipal}/" style="${link}">${d.escritoNo} Caramujo${marca}</a>` : html`<span></span>`}
 <a href="/denunciar/" rel="nofollow" style="${link}">${en ? "Report this blog" : "Denunciar este blog"}</a>

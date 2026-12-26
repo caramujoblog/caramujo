@@ -14,7 +14,8 @@ import { rotasDaEscrivaninha } from "../painel/rotas";
 import type { Ambiente, Idioma } from "../tipos";
 import { rotasDoVaral } from "../varal/rotas";
 import { FAVICON_SVG, molduraDoSite, PARES } from "./moldura";
-import { MARCA_SELO_SVG } from "../lib/marca";
+import { MARCA_SELO_SVG, marcaSeloSvg } from "../lib/marca";
+import { TEMAS } from "../temas/temas";
 import { ajuda, apresentacao, oQueE, planos, scriptEndereco } from "./paginas";
 import { blogsDaLista, paginaBlogs } from "./blogs";
 
@@ -57,6 +58,14 @@ rotasPrincipais.get("/sitemap.xml", (c) => {
 rotasPrincipais.get("/marca.svg", () =>
   new Response(MARCA_SELO_SVG, { headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800", "access-control-allow-origin": "*" } }),
 );
+// A marca do selo nas cores de cada tema (a fita no "@", a tinta no rastro), para seguir o blog em volta.
+rotasPrincipais.get("/marca/:arquivo", (c) => {
+  const tema = TEMAS.find((t) => `${t.id}.svg` === c.req.param("arquivo"));
+  if (!tema) return c.notFound();
+  return new Response(marcaSeloSvg(tema.claro, tema.escuro), {
+    headers: { "content-type": "image/svg+xml", "cache-control": "public, max-age=604800", "access-control-allow-origin": "*" },
+  });
+});
 rotasPrincipais.get("/favicon.ico", (c) => c.redirect("/favicon.svg", 301));
 
 // Imagens dos blogs, guardadas no R2.

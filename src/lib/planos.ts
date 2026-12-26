@@ -2,6 +2,9 @@
 
 import type { Ambiente, Plano } from "../tipos";
 
+/** Campanha de apoio recorrente no Catarse, para quem quer ajudar o Caramujo sem assinar a Concha. */
+export const CAMPANHA_CATARSE = "https://www.catarse.com.br/caramujoblog/plans";
+
 export interface Recursos {
   blogs: number;
   bytesImagens: number;

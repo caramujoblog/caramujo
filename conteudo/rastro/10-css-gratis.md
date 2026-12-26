@@ -12,6 +12,6 @@ Mudamos porque a Concha existe para pagar o que tem custo, como o envio de e-mai
 
 Duas regras continuam valendo. O CSS não carrega nada de outros sites, para proteger quem lê, e o rodapé com "Escrito no Caramujo" e "Denunciar este blog" não pode ser escondido.
 
-Quem assina a Concha segue com as Cartas por e-mail, o domínio próprio, até dez blogs, 5 GB de imagens e as estatísticas completas, e ganha PDF e áudio MP3 nos textos.
+Quem assina a [Concha](https://caramujo.blog/planos/) segue com as Cartas por e-mail, o domínio próprio, até dez blogs, 5 GB de imagens e as estatísticas completas, e ganha PDF e áudio MP3 nos textos. Para ajudar o Caramujo sem assinar, também dá para apoiar pelo [Catarse](https://www.catarse.com.br/caramujoblog/plans).
 
 Para ver até onde dá para ir, visite a [Vitrine do Caramujo](https://vitrine.caramujo.blog/). O passo a passo está em [Temas e CSS próprio](/temas-e-css-proprio/).

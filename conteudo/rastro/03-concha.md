@@ -19,4 +19,6 @@ O campo "Receber por e-mail" no fim deste texto é um exemplo das Cartas.
 
 Até 7 dias depois da primeira cobrança, desistir devolve o valor inteiro. As 100 vagas do Lote Fundador valem a Concha para sempre, com pagamento único de R$ 360.
 
+Se você quer ajudar o Caramujo sem assinar, também dá para apoiar pelo [Catarse](https://www.catarse.com.br/caramujoblog/plans).
+
 [Comparar os planos](https://caramujo.blog/planos/)
