@@ -4,7 +4,7 @@ tipo: texto
 data: 2026-12-25T19:44:16Z
 etiquetas: news
 ---
-Every Caramujo blog now has its own CSS field, on the free plan too. It used to be part of [Concha](https://caramujo.blog/en/pricing/), the paid plan. So do the Notebook, Book and Old typewriter themes: every blog can now pick any of the six.
+Every Caramujo blog now has its own CSS field, on the free plan too. It used to be part of [Concha](https://caramujo.blog/en/pricing/), the paid plan. So do the Notebook, Book and Old typewriter themes: every blog can now pick any of the seven.
 
 You will find it under Settings (Ajustes) at the Desk. A starter template sits right below the field, with your theme's colours and the name of each part of the page. Your words stay as they are; only the look changes.
 

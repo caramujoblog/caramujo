@@ -4,7 +4,7 @@ tipo: texto
 data: 2026-12-25T19:44:16Z
 etiquetas: novidades, como usar
 ---
-O campo de CSS próprio passou a valer para todo blog do Caramujo. Antes ele fazia parte da Concha, o plano pago. Os temas Caderno, Livro e Máquina antiga também: agora todo blog escolhe entre os seis.
+O campo de CSS próprio passou a valer para todo blog do Caramujo. Antes ele fazia parte da Concha, o plano pago. Os temas Caderno, Livro e Máquina antiga também: agora todo blog escolhe entre os sete.
 
 CSS é o código que cuida da aparência de uma página. Com ele você troca as cores, a letra, o cabeçalho e a lista de textos, e o que você escreveu continua igual. O campo fica em Ajustes, na Escrivaninha. O "Modelo para começar", logo abaixo dele, já traz as cores do seu tema e o nome de cada parte da página.
 
