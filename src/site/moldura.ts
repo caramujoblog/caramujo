@@ -40,7 +40,7 @@ const CSS_SITE = `
 .corpo{flex:1;min-width:0;display:flex;align-items:last baseline;height:100%;border-bottom:1.5px solid var(--tinta);padding:calc(60px - 1.2em - 11px) 12px 9px;font-size:clamp(1.15rem,.9rem + 1vw,1.5rem);line-height:1.2;white-space:nowrap;cursor:text}
 .corpo input{font:inherit;line-height:1.2;height:1.2em;min-height:0;color:inherit;background:none;border:0;border-radius:0;padding:0;margin:0;field-sizing:content;min-width:1ch;max-width:100%;caret-color:var(--fita)}
 .corpo input::placeholder{color:var(--tinta-2);opacity:.9}
-.corpo:focus-within{outline:2px solid var(--fita);outline-offset:4px}
+.corpo{position:relative}.corpo:focus-within::after{content:"";position:absolute;inset:-6px 0 -1.5px -6px;border:2px solid var(--fita);pointer-events:none}
 .corpo input:focus-visible{outline:0}
 .cabeca{flex:none;width:24px;height:59.3px;margin-left:-1px;overflow:visible}
 .criar{font:inherit;font-size:1.1em;color:var(--fita);background:none;border:0;padding:.3em 0 .15em;margin-left:1.6rem;cursor:pointer;white-space:nowrap;min-height:40px}
