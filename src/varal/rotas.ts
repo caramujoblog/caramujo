@@ -5,7 +5,7 @@ import { Hono, type Context } from "hono";
 import type { Variaveis } from "../contas/rotas";
 import { escapar, html, respostaHtml, type HtmlConfiavel } from "../lib/html";
 import { origemDoSubdominio, origemPrincipal } from "../lib/enderecos";
-import { agoraIso, quantosMostrar, semanaIso } from "../lib/texto-util";
+import { agoraIso, quantosMostrar, rotuloDaSemana, semanaIso } from "../lib/texto-util";
 import { molduraDoSite } from "../site/moldura";
 import type { Ambiente } from "../tipos";
 
@@ -72,7 +72,7 @@ rotasDoVaral.get("/", async (c) => {
     .all<{ url: string; titulo: string }>();
 
   const conteudo = html`<h1>Varal</h1>
-<p>Textos escolhidos à mão nos blogs do Caramujo. Seleção da semana ${semana}. Também dá para acompanhar pelo <a href="/varal/feed/">RSS do Varal</a>.</p>
+<p>Textos escolhidos à mão nos blogs do Caramujo. Seleção da semana de ${rotuloDaSemana(semana)}. Também dá para acompanhar pelo <a href="/varal/feed/">RSS do Varal</a>.</p>
 <nav class="nav nav--secao" style="margin-top:0" aria-label="Partes do Varal">
 <a href="/varal/"${!idioma ? html` aria-current="page"` : ""}>Todos</a>
 <a href="/varal/?idioma=pt-BR"${idioma === "pt-BR" ? html` aria-current="page"` : ""}>Em português</a>
@@ -87,7 +87,7 @@ ${indicados.length
     : ""}
 ${semanas.length > 1
     ? html`<section aria-labelledby="arquivo"><h2 id="arquivo">Semanas anteriores</h2>
-<p>${semanas.map((s) => html`<a href="/varal/?semana=${s.semana}">${s.semana}</a> `)}</p>
+<p>${semanas.map((s) => html`<a href="/varal/?semana=${s.semana}">${rotuloDaSemana(s.semana)}</a><br>`)}</p>
 ${totalSemanas > semanas.length ? html`<p class="mais" style="margin-top:0"><a href="/varal/?semanas=${String(Math.min(quantasSemanas + 12, totalSemanas))}#arquivo">Ver semanas mais antigas</a></p>` : ""}</section>`
     : ""}`;
   return pagina(c, "Varal | Caramujo", conteudo);
@@ -144,7 +144,7 @@ rotasDoVaral.get("/curadoria", async (c) => {
     c,
     "Curadoria do Varal | Caramujo",
     html`<h1>Curadoria do Varal</h1>
-<p>Semana ${semana}. Candidatos: textos publicados no último mês, de blogs com mais de uma semana e e-mail confirmado, com pelo menos 400 caracteres.</p>
+<p>Semana de ${rotuloDaSemana(semana)}. Candidatos: textos publicados no último mês, de blogs com mais de uma semana e e-mail confirmado, com pelo menos 400 caracteres.</p>
 <h2>Pendurados nesta semana</h2>
 ${pendurados.length
       ? html`<ul class="lista-simples">${pendurados.map(

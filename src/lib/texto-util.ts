@@ -48,6 +48,21 @@ export function semanaIso(data = new Date()): string {
   return `${d.getUTCFullYear()}-W${String(semana).padStart(2, "0")}`;
 }
 
+/** "2026-W52" vira "21 a 27 de dezembro de 2026" (ou "28 de dezembro de 2026 a 3 de janeiro de 2027"). */
+export function rotuloDaSemana(semana: string): string {
+  const m = /^(\d{4})-W(\d{2})$/.exec(semana);
+  if (!m) return semana;
+  // A semana 1 é a que contém o dia 4 de janeiro; as semanas começam na segunda.
+  const quatro = new Date(Date.UTC(Number(m[1]), 0, 4));
+  const segunda = new Date(quatro.getTime() - ((quatro.getUTCDay() || 7) - 1) * 86400000 + (Number(m[2]) - 1) * 7 * 86400000);
+  const domingo = new Date(segunda.getTime() + 6 * 86400000);
+  const [a1, m1, d1] = [segunda.getUTCFullYear(), segunda.getUTCMonth(), segunda.getUTCDate()];
+  const [a2, m2, d2] = [domingo.getUTCFullYear(), domingo.getUTCMonth(), domingo.getUTCDate()];
+  if (a1 !== a2) return `${d1} de ${MESES_PT[m1]} de ${a1} a ${d2} de ${MESES_PT[m2]} de ${a2}`;
+  if (m1 !== m2) return `${d1} de ${MESES_PT[m1]} a ${d2} de ${MESES_PT[m2]} de ${a2}`;
+  return `${d1} a ${d2} de ${MESES_PT[m2]} de ${a2}`;
+}
+
 /** "Márta Lins!" vira "marta-lins". */
 export function paraSlug(texto: string, limite = 80): string {
   return texto
