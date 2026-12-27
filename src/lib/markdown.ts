@@ -58,13 +58,17 @@ export function textoSimples(markdown: string): string {
     .replace(/\[\^[^\]]*\]:?/g, " ")
     .replace(/^#{1,6}\s+/gm, "")
     .replace(/^>\s?/gm, "")
+    // Barra no fim da linha é quebra de linha do Markdown (versos), não texto.
+    .replace(/\\(?=[ \t]*(\n|$))/g, "")
     .replace(/[*_`~]/g, "")
     .replace(/\s+/g, " ")
     .trim();
 }
 
 export function resumir(markdown: string, limite = 220): string {
-  const simples = textoSimples(markdown);
+  // A legenda em itálico logo abaixo de uma imagem (o crédito da obra) não entra no resumo.
+  const semLegendas = markdown.replace(/(!\[[^\]]*\]\([^)]*\))[ \t]*\n(?:[ \t]*\n)?[ \t]*([*_])[^\n]+\2[ \t]*(?=\n|$)/g, "$1");
+  const simples = textoSimples(semLegendas);
   if (simples.length <= limite) return simples;
   const corte = simples.slice(0, limite);
   const ultimoEspaco = corte.lastIndexOf(" ");
